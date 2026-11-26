@@ -15,32 +15,32 @@ Retour : [[00 - Index]] | Précédent : [[R07 - Quartiers et fonctions]]
 > [!abstract] Objectif
 > Définir les contraintes de construction qui permettent de passer des références visuelles (notamment les builders Minecraft suivis) à une ville cohérente, construite dans Blender puis intégrée à Roblox.
 
-## 1. Système de construction confirmé
+## 1. Niveau de réalisme et langage visuel confirmé
 
-- [x] **Architecture voxel : les blocs et les constructions suivent une grille 128×128.**
-- [ ] Définir précisément ce que représente le 128×128 : dimensions d'une zone de travail, résolution/grille d'un bloc, ou autre unité du système.
-- [ ] Définir la taille physique d'une cellule voxel en studs Roblox et son équivalent en mètres.
-- [ ] Définir si les dimensions des bâtiments doivent être des multiples stricts de la cellule ou si certaines pièces peuvent utiliser des fractions.
+- [x] **The Last Dawn vise un voxel nettement plus réaliste que Minecraft et Vintage Story.**
+- [x] La comparaison avec Minecraft et Vintage Story décrit une progression du réalisme visuel et architectural, pas une résolution technique de 128×128.
+- [ ] Définir séparément les contraintes techniques réelles du système de construction voxel (taille des cellules, unités Roblox, modularité, etc.).
 
-> [!warning] Ne pas confondre
-> La grille voxel 128×128 décrit le système de construction annoncé pour le jeu. Elle ne signifie pas automatiquement que toutes les textures sont en 128×128 pixels. La résolution des textures reste une question séparée.
+> [!important] Principe directeur
+> **Le voxel est notre technique de construction, pas notre limite de réalisme.** Les blocs et volumes doivent permettre de créer une architecture médiévale crédible, avec des proportions, des détails, des matériaux et des irrégularités convaincants. Éviter l'aspect trop cubique ou simplifié associé à Minecraft.
 
 ## 2. Conséquences pour la conception d'Aldenord
 
-Tant que les unités exactes ne sont pas définies, les points suivants sont des principes de travail, pas encore des dimensions validées :
+La direction recherchée implique notamment :
 
-- Concevoir les maisons, murs, tours, arches, escaliers et toitures à partir d'une grille commune.
-- Vérifier que les largeurs de rues et les passages restent compatibles avec cette grille.
-- Éviter les petits décalages arbitraires qui créent des raccords incohérents entre bâtiments.
-- Prévoir des modules réutilisables (murs, angles, fenêtres, poutres, toits, escaliers) sans rendre les maisons identiques.
-- Adapter les techniques observées chez les builders Minecraft au système voxel du jeu et aux contraintes de Roblox, plutôt que reproduire leurs constructions à l'identique.
-- Tester les silhouettes et la lecture des volumes à distance, à hauteur du joueur et en vue plongeante.
+- Des proportions architecturales crédibles : hauteurs d'étages, épaisseur des murs, dimensions des ouvertures et volumes des toitures.
+- Des façades riches et structurées, sans répétition mécanique des mêmes modules.
+- Des matériaux lisibles et travaillés : pierre, bois, torchis et couvertures, avec variations, usure et imperfections.
+- Des constructions qui paraissent réellement bâties et habitées, plutôt que simplement assemblées à partir de cubes.
+- Des silhouettes et des volumes convaincants à hauteur du joueur, à distance et en vue plongeante.
+- Adapter les références de builders Minecraft à l'ambition visuelle de The Last Dawn : retenir leurs méthodes de composition et de construction, sans reprendre leur niveau de simplification.
+- Garder en tête les contraintes de Roblox et les performances, notamment sur mobile.
 
 ## 3. Échelle et dimensions à clarifier
 
 - [ ] Ancienne référence du vault : personnage de 180 cm = 5,25 studs.
 - [ ] Une réduction de 20 % avait aussi été évoquée ; elle n'est pas considérée comme validée ici.
-- [ ] Convertir la grille voxel en studs seulement après avoir défini l'unité de base.
+- [ ] Définir les unités et dimensions techniques du système voxel avant de fixer les gabarits.
 - [ ] Recalculer ensuite les largeurs des rues du [[R02 - Hiérarchie des rues]], les hauteurs d'étages et les dimensions des portes.
 
 ## 4. Direction visuelle déjà demandée
@@ -69,7 +69,7 @@ Tant que les unités exactes ne sont pas définies, les points suivants sont des
 
 ## 6. Questions ouvertes
 
-- Que représente exactement le « 128×128 » dans le système voxel ?
+- Quelles sont les dimensions techniques réelles du système voxel ?
 - Quelle est la taille d'une cellule en studs ?
 - Le personnage de référence fait-il toujours 5,25 studs pour 180 cm ?
 - La réduction de 20 % s'applique-t-elle à toute la ville ou à certains éléments ?
@@ -77,7 +77,7 @@ Tant que les unités exactes ne sont pas définies, les points suivants sont des
 
 ## Règles proposées (à valider avant [[Décisions validées]])
 
-- La grille voxel 128×128 est la référence de conception des blocs et des constructions.
-- Aucune conversion en studs ni dimension définitive ne sera imposée avant clarification de l'unité de la grille.
+- Le niveau de réalisme visuel et architectural visé est supérieur à celui de Vintage Story, lui-même plus réaliste que Minecraft.
+- Aucune dimension technique de grille ou de cellule voxel n'est considérée comme validée à ce stade.
 - La résolution des textures sera définie indépendamment de la grille voxel.
 - Toute référence issue des vidéos des builders sera analysée puis adaptée à la grille et aux contraintes Roblox.
