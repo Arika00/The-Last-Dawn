@@ -27,7 +27,8 @@ date: 2026-11-25
 ## Références vidéo Synn0
 
 - [[R09 - Corpus de references Synn0]] : liste des huit vidéos reçues.
-- [[R10 - Analyse video Synn0 - City Hall de Middleton]] : première analyse, règles proposées à valider.
+- [[R10 - Analyse video Synn0 - City Hall de Middleton]] : analyse complète de la première vidéo (0:00–32:39), règles proposées à valider.
+- [[R11 - Analyse video Synn0 - World Tour episode 50]] : analyse complète de la deuxième vidéo (0:00–48:11), règles proposées à valider.
 
 ## Suivi
 
