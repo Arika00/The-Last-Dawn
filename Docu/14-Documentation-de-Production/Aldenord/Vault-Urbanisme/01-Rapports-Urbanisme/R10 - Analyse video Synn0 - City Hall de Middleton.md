@@ -18,8 +18,110 @@ Retour : [[00 - Index]] | Corpus : [[R09 - Corpus de references Synn0]] | Techni
 
 - Créateur : **Synn0** (nom prononcé « Sinno » dans la vidéo).
 - Vidéo : [YouTube - Nu-gKbHxtaA](https://www.youtube.com/watch?v=Nu-gKbHxtaA)
-- Passage fourni : **17:27** (présentation du City Hall), avec le contexte de préparation et de construction avant ce passage.
+- Passage fourni : **transcription complète, de 0:00 à environ 32:39**.
+- Le rapport couvre toute la vidéo : introduction, préparation, amélioration du système de jeu, planification du district, collecte des matériaux, construction, présentation du bâtiment et conclusion/Q&A.
 - Analyse fondée sur la transcription fournie. Les observations visuelles fines qui ne sont pas décrites oralement restent à confirmer par visionnage.
+
+## 0. Déroulé complet de la vidéo — du début à la fin
+
+Cette section reprend le fil de la vidéo dans l'ordre. Elle permet de ne pas réduire l'analyse au seul passage où Synn0 présente le City Hall.
+
+### 0:00–2:09 — Fin d'un cycle de construction et préparation
+
+Synn0 commence par revenir sur le travail réalisé pendant plusieurs mois dans son parc naturel. L'objectif de cette zone était surtout de perfectionner ses compétences en jardinage, arbres et aménagement paysager. Il estime avoir progressé grâce aux techniques de feuillage et de végétation découvertes au cours des six derniers mois, puis annonce qu'il est temps de passer à une nouvelle étape de son monde.
+
+Il présente ensuite sa série : il joue dans le même monde survie depuis plus de dix ans. La vidéo s'inscrit donc dans une continuité longue, où les nouveaux quartiers s'ajoutent à un monde déjà développé.
+
+Au début du gameplay, il montre qu'il a miné une importante veine de minerai de fer. Il stocke les ressources car il sait qu'il en aura besoin pour le chantier du jour.
+
+**Ce qu'on peut en tirer :**
+- Un nouveau quartier arrive après une phase de spécialisation : le parc naturel lui a servi à travailler les arbres et le paysage.
+- Le chantier est préparé en amont : il rassemble les matériaux nécessaires avant de commencer.
+- Le monde est pensé comme un projet évolutif sur la durée, pas comme une construction isolée.
+
+### 2:10–5:17 — Amélioration d'un système interactif
+
+Avant de parler de la ville, Synn0 revient sur sa machine distributrice de ragoût de saturation. Il a demandé des idées à sa communauté pour améliorer son fonctionnement et présente plusieurs propositions.
+
+La solution qu'il retient, proposée par Mooncatcher, permet de récupérer le bol après consommation en le renvoyant dans le système. L'utilisation est plus fluide : le joueur marche sur une plaque, reçoit le ragoût, le consomme puis rend le bol sans devoir ouvrir d'inventaire.
+
+Ce passage n'est pas directement architectural, mais il révèle une philosophie de conception importante : Synn0 veut que les installations de son monde soient interactives. Il explique qu'il évite de tout automatiser, car il veut conserver une interaction manuelle avec ses constructions.
+
+**Transposition possible à The Last Dawn :** un bâtiment ou un quartier ne doit pas être uniquement un décor. Quand sa fonction le permet, il peut proposer une interaction lisible et utile au joueur. Cette idée concerne le gameplay autant que l'urbanisme.
+
+### 5:18–7:39 — Définition du nouveau quartier et raccordement au monde existant
+
+Synn0 annonce le passage à un « âge industriel ». Les systèmes existants ne suffisent plus à accompagner le développement de son monde. Il a déjà travaillé sur la logistique avec sa salle de stockage et sur l'organisation de ses idées avec son bureau ; il veut maintenant créer un district, voire une ville, consacré à l'industrie.
+
+Il explique ensuite pourquoi il a créé le chemin vers Middleton. West Plane est un espace ouvert, naturel, presque un parc. Il veut une transition progressive entre cette ambiance et un quartier industriel plus construit.
+
+Pour cela, il resserre les côtés du chemin afin de créer une zone de transition. Le joueur passe sous un pont, puis l'espace s'ouvre de nouveau. Synn0 décrit précisément ce procédé comme un « squeeze and release », inspiré d'une astuce de Disneyland.
+
+Il expérimente aussi une intégration de taches brunes dans la roche, avec différents matériaux, mais précise qu'il n'est pas encore certain de conserver ce traitement.
+
+**Ce qu'on peut en tirer :**
+- Un quartier doit être raccordé au tissu existant par un parcours pensé, pas simplement posé à côté.
+- La transition entre deux ambiances peut être progressive et mise en scène.
+- Les expérimentations de matériaux peuvent rester provisoires tant que le résultat n'est pas validé.
+
+### 7:40–10:27 — Préparer le terrain, choisir le point focal et définir la palette
+
+Une fois le chemin relié à Middleton, Synn0 décide de dégager les arbres et d'aplanir une zone afin de comprendre l'espace réellement disponible pour un grand bâtiment.
+
+Il explique ensuite le concept de *weenie* : dans une ligne de vue, un élément principal attire le regard et devient le point focal. Les arbres et les autres éléments autour servent à mettre ce bâtiment en valeur. Il estime que la nouvelle ville doit elle aussi posséder son propre point focal, et choisit donc un hôtel de ville.
+
+Il définit ensuite la palette avant la construction : une transition entre un brun sombre et délavé et une pierre sable plus claire. Les parties sombres doivent représenter le vieillissement et les altérations du bâtiment. Il décide même d'ajouter du sable suspect à la palette, ce qui l'oblige à partir en exploration.
+
+**Ce qu'on peut en tirer :**
+- Le choix du monument principal intervient avant sa construction.
+- Le terrain est préparé pour répondre à la taille et à l'implantation du bâtiment.
+- La palette est pensée comme un système cohérent et porteuse d'une histoire matérielle, plutôt que choisie bloc par bloc au hasard.
+
+### 10:28–14:14 — Recherche et collecte des matériaux
+
+Synn0 part explorer des temples et des puits du désert pour récolter du sable suspect. Il explique comment il le récupère en utilisant des toiles d'araignée pour ralentir la chute des blocs et les transformer en objets récoltables.
+
+Il inspecte les structures, repère les salles enfouies et répète l'opération sur plusieurs sites. Il dit finalement revenir avec 62 blocs, quantité suffisante pour son chantier. Avant de commencer, il répare aussi son équipement et son élytre.
+
+Ce passage montre que la palette choisie a des conséquences sur la préparation du chantier : le matériau rare n'est pas remplacé arbitrairement, il part le chercher.
+
+**Transposition possible :** pour les bâtiments importants d'Aldenord, la sélection des matériaux peut être définie en amont. Dans la production, cela signifie identifier les matériaux nécessaires, leur disponibilité et les éventuelles variantes avant de lancer la construction.
+
+### 14:15–17:54 — Construction, révélation et aménagement du cadre
+
+Synn0 commence enfin le City Hall. Après la construction, il choisit de présenter le bâtiment en faisant parcourir au spectateur le chemin d'arrivée. Il montre comment l'arbre au premier plan assombrit la zone proche tandis que la ville reste éclairée. Le contraste de luminosité fait ressortir l'ouverture et dirige le regard.
+
+Il détaille ensuite les formations rocheuses inspirées d'une image trouvée sur Pinterest. Il les reproduit avec les escaliers, dalles et variations de matériaux disponibles. Il reconnaît que ces rochers ne sont pas aussi convaincants depuis tous les angles : il les a surtout travaillés pour le point de vue de présentation.
+
+Il raconte aussi avoir d'abord prévu des arbres pour encadrer l'hôtel de ville, avant de changer d'idée parce que leur présence ne correspondait pas à l'ambiance du biome. Il opte pour les rochers et ajoute de petites touches de lilas et de rose/lavande, couleurs qu'il juge complémentaires au vert désaturé du paysage.
+
+**Ce qu'on peut en tirer :**
+- La présentation d'un bâtiment peut être préparée par un parcours et un cadrage précis.
+- Le décor autour du bâtiment doit être cohérent avec le biome.
+- Une petite quantité de couleur complémentaire peut suffire à animer une palette très désaturée.
+- Une composition prévue pour une vue précise doit être vérifiée depuis les autres angles si elle se trouve dans un espace explorable.
+
+### 18:05–23:59 — Présentation détaillée du City Hall
+
+Cette partie correspond à l'analyse architecturale développée dans les sections suivantes : référence néerlandaise, composition gothique, volumes, contreforts, détails, vieillissement des matériaux, traitement des façades secondaires et réflexion sur l'intérieur encore vide.
+
+Synn0 précise que le quartier ne doit pas être entièrement gothique : il veut mélanger des accents Tudor, gothiques et d'autres influences qui peuvent cohabiter de façon cohérente. Il envisage notamment de donner au bâtiment une fonction intérieure de bibliothèque ou de grande salle, sans avoir encore arrêté son choix.
+
+### 24:00–32:39 — Mise à disposition du monde et questions-réponses
+
+Après la présentation, Synn0 annonce que le contenu de l'épisode et une version actualisée du monde sont disponibles via son Patreon. Il célèbre ensuite les 100 000 abonnés et répond à plusieurs questions.
+
+Les points utiles pour notre démarche sont les suivants :
+- Il n'a pas de formation formelle en art, paysage ou architecture ; il attribue une partie de son développement à l'observation et à l'exposition à de nombreuses références.
+- Il explique qu'il évite l'épuisement en prenant du repos après ses épisodes : il regarde des films, sort, marche et cesse temporairement de jouer.
+- Il dit avoir arrêté de regarder beaucoup de vidéos Minecraft, car il se surprend à analyser et critiquer mentalement les constructions ; il apprécie davantage des contenus hors de cette niche.
+- Il souhaite continuer à développer son monde et considère que son parcours de construction est encore au début.
+
+La vidéo se termine sur la volonté de poursuivre le monde et de construire de nouveaux projets, plutôt que de considérer le City Hall comme une fin en soi.
+
+**Ce qu'on peut en tirer :** la progression d'un projet de ville dépend aussi d'un rythme de production durable, d'une bibliothèque de références et d'une pratique régulière. Ces remarques relèvent de la méthode de travail du créateur, pas de règles architecturales à appliquer directement à Aldenord.
+
+---
 
 ## 1. Intention du projet
 
