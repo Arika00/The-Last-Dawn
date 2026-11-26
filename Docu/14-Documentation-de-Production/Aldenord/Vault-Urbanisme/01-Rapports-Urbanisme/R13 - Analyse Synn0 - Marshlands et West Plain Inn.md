@@ -11,97 +11,126 @@ Retour : [[00 - Index]] | Corpus : [[R09 - Corpus de references Synn0]]
 
 ## Source et périmètre
 
-Analyse de la transcription fournie, du début à la fin (environ 31:38). La vidéo couvre l'aménagement d'un marais, la construction d'une écurie et d'une auberge, le modelage du terrain, puis le bilan du quartier West Plane. Le lien exact correspondant dans le corpus reste à recroiser.
+Analyse de la transcription fournie, du début à la fin (environ 31:38). La vidéo porte sur l'extension du quartier West Plane : création d'un marais, construction d'une écurie et d'une auberge, puis terrassement et réflexion sur l'évolution du district. Le lien YouTube précis associé à cette transcription reste à recroiser avec le corpus.
 
 ## 1. Déroulé complet
 
-### 0:00–2:56 — Intention : un monde conçu pour être vécu
+### 0:00–2:14 — Introduction et objectifs du projet
 
-Synn0 ouvre la vidéo avec une question : si le joueur habitait réellement son monde, de quelles infrastructures aurait-il besoin ? Il cite les routes, les lignes de wagonnets, les chemins équestres, les vendeurs de perles et les stands de nourriture. L'objectif est de créer un monde qui nourrit, guide et protège, pas seulement des bases isolées.
+Synn0 présente son monde comme un espace qui doit être vécu : il évoque les routes, les lignes de wagonnets, les chemins pour chevaux, les vendeurs de perles et les stands de nourriture. Il ne veut pas seulement construire des bases, mais créer un monde qui nourrit, guide et protège le joueur.
 
-Il présente ensuite son niveau d'expérience et annonce qu'il travaille dans Pine Rust, une zone déjà bien établie.
+Il indique qu'il développe West Plane en ajoutant des arbres, du terrain personnalisé et de la végétation. Pour commencer, il veut dégager une zone encore couverte d'arbres afin de repartir d'une surface plus lisible.
 
-### 2:24–5:24 — Préparer un nouveau quai et le terrain
+### 2:15–5:24 — Nettoyage du terrain et mémoire des anciens joueurs
 
-Synn0 explique que le grand fantôme volant qui traverse le secteur n'a pas encore de lieu d'amarrage. Il choisit une zone côtière, prévoit un chemin descendant et veut une construction rustique en bois. Il récolte les ressources nécessaires avant de commencer.
+En coupant les arbres, il retrouve une ancienne maison construite par un joueur invité sur son monde plusieurs années auparavant, à l'époque où il avait ouvert sa partie solo à des personnes de Reddit. Il explique qu'il reste plusieurs traces de ces anciennes bases et qu'il ne veut pas tout effacer sans laisser de mémoire. Il décide cependant que certaines structures doivent disparaître pour permettre le développement futur, tout en conservant quelques vestiges.
 
-### 4:24–7:07 — Quai, rivage et petit lieu de pêche
+Il découvre un ancien portail et remercie symboliquement l'ancien joueur d'avoir laissé une trace dans son monde.
 
-Le quai terminé permet d'amarrer le fantôme et d'accéder au niveau inférieur par une échelle. Le bois est travaillé avec des rondins écorcés, des escaliers et des clôtures. Des laisses fixées à des lapins donnent l'impression de cordages de soutien. Synn0 aménage aussi une côte rocheuse avec des boutons de pierre et des murs d'andésite en saillie, puis un sentier discret menant à un point de pêche.
+### 5:25–12:37 — Conception du marais et construction de l'écosystème
 
-Le lieu est complété par un bateau, un siège et des accessoires qui suggèrent une utilisation régulière.
+Synn0 présente un carnet qui contient la liste des choses à construire. Il veut transformer toute la zone peu profonde en marais. Il décrit son idée d'un marais comme un terrain où l'eau reste peu profonde et calme, avec des plantes amphibies, des algues, de l'herbe et des roseaux.
 
-### 7:08–10:52 — Évaluer un vide dans la skyline
+Il construit la végétation par couches :
+- des plaques de mousse ;
+- des feuilles d'azalée pour suggérer des algues ;
+- des panneaux et tapis de mousse pour imiter des racines ou des tiges ;
+- des herbes courtes et hautes, de la seagrass et des plantes aquatiques ;
+- des plantes verticales de différentes tailles ;
+- des bougies brunes pour enrichir certains sommets ;
+- des touches de couleur pour éviter un ensemble trop vert.
 
-Synn0 remarque un manque dans la silhouette urbaine de Pine Rust. Il s'éloigne pour observer la ville et marque la hauteur potentielle du futur bâtiment avec des piliers provisoires. Il vérifie la silhouette depuis une centaine de mètres avant de choisir une référence architecturale sur Pinterest.
+Lorsqu'un élément coloré ressort trop fortement, il ajoute de l'herbe devant pour atténuer le contraste et l'intégrer à la scène. Il ajoute ensuite des feuilles mortes, des nénuphars ou grandes feuilles, des pétales roses et des fleurs de cerisier. Il explique que la construction consiste à trouver des usages inattendus aux objets disponibles : il faut chercher ce qu'un bloc ou un objet peut imiter, plutôt que se limiter à sa fonction prévue.
 
-### 8:59–15:10 — Palette, collecte et chantier
+Il reconnaît que le résultat ne reproduit pas exactement un vrai marais, mais cherche à en donner la sensation. Il veut ensuite appliquer cette méthode à toute la zone humide.
 
-La palette de la grande demeure est construite par zones : socle terreux, premier niveau orangé, transitions vers des bois et cuivres patinés, corps clair destiné à recevoir des ornements Tudor et toiture sombre. Synn0 préfère garder le corps principal simple pour pouvoir travailler les boiseries et les bannières en contraste.
+### 12:38–14:32 — Fin du marais et programme de l'auberge
 
-Il récolte de la dripstone et du corail cerveau pour obtenir les nuances souhaitées. Après une longue session de collecte, il construit le bâtiment et le présente depuis la forêt, avec une ouverture progressive de la ligne de vue. Il vérifie la silhouette, les façades latérales et les ouvertures de l'intérieur.
+Le marais terminé, Synn0 montre une vue du terrain et explique que les zones marécageuses servent de transition entre la terre et l'eau. Il est satisfait d'avoir choisi cet emplacement.
 
-L'espace vide voisin est conservé provisoirement : une construction haute risquerait de masquer les vues sur la demeure et un autre bâtiment. Un canal de transport du bois est envisagé, sans être arrêté.
+Il annonce ensuite la construction de l'auberge locale de West Plane. Il explique que les constructeurs pensent souvent aux lieux où les habitants travaillent et dorment, mais oublient les « troisièmes lieux » : les endroits où les habitants peuvent se détendre et socialiser. Il veut donc créer un lieu de repos et de rencontre.
 
-### 20:12–24:32 — Nourriture, commentaires et méthode
+Avant l'auberge, il décide de construire une écurie afin que les voyageurs puissent laisser leurs chevaux pendant qu'ils entrent dans le bâtiment.
 
-La vidéo montre une installation de nourriture automatisée et des réponses aux commentaires. Synn0 explique qu'il est important de prendre son temps, de créer des infrastructures utiles et de s'inspirer d'images variées. Il décrit son processus comme une suite d'essais et d'ajustements plutôt que comme l'application rigide d'un style préétabli.
+### 14:33–20:11 — Écurie, auberge et composition du quartier
 
-### 24:33–31:38 — Évolution de West Plane et bilan
+L'écurie est conçue avec une ambiance rustique et très boisée. Synn0 cherche à multiplier les lignes horizontales et verticales grâce à deux couches de détails : des trappes horizontales à l'avant, puis des murs et clôtures à l'arrière. L'espace peut accueillir quatre chevaux.
 
-Synn0 revient sur la progression du quartier : rénovation de son ancienne maison, construction d'une serre, développement de ses arbres personnalisés, transformation d'une côte auparavant vide et extension de la forêt vers le parc. Il considère que West Plane approche d'un état suffisamment abouti pour qu'il puisse passer à un nouveau secteur.
+Il construit ensuite l'auberge derrière l'écurie. Il veut qu'elle reprenne certains éléments d'un bâtiment voisin pour maintenir une continuité dans le quartier. Pendant le chantier, il remarque que le bâtiment prend une direction qui rappelle une maison de campagne japonaise. Plutôt que de tout recommencer, il ajoute les constructions voisines et l'écurie pour équilibrer l'ensemble et obtenir une fusion d'influences européennes et japonaises.
 
-Il répond à des questions sur les livres conservés dans sa maison, l'idée d'un parcours de parkour avec plusieurs niveaux de difficulté et les possibilités de collaboration. Il termine en annonçant la fin prochaine du chantier du district et le passage à un nouveau chapitre.
+Il décrit la palette comme relativement simple. Il parle de la difficulté de faire des dégradés avec des escaliers lorsqu'il existe peu de variantes de formes. Un parterre de fleurs roses, tulipes, alliums et lilas apporte de la couleur au premier plan. Des arbres plus anciens et plus fins au niveau du tronc ajoutent une variation à la végétation.
+
+Il explique que des arbres en arrière-plan équilibrent la composition depuis un angle de vue précis. Il reconnaît cependant que cet angle ne sera probablement jamais vu par un joueur et qu'il devrait davantage concevoir depuis les perspectives réellement parcourues.
+
+Il montre aussi un détail de mur : un crâne placé sur un mur de pierre donne l'impression de prolonger sa hauteur. Des formations rocheuses sont ajoutées sur le côté pour éviter que le terrain ne paraisse trop vert.
+
+### 20:12–24:12 — Terrassement et méthode de retouche
+
+Synn0 nettoie une zone autour d'un carrefour afin de lui donner un aspect naturel et simple en attendant de savoir ce qui y sera construit. Il décide ensuite de reprendre les falaises visibles depuis le quartier, car elles comportent des trous et des surfaces inachevées.
+
+Il explique sa méthode : commencer par faire la transition entre la terre et la pierre à l'aide d'un dégradé de dripstone et de corail. Il ajoute ensuite quelques zones plus claires, mais réduit l'intensité si le contraste devient trop fort. Pour les zones sombres, il utilise du tuf afin de suggérer l'ombre.
+
+Il précise que l'exemple est improvisé et que le résultat se construit par intuition et ajustements successifs. Selon lui, bâtir n'est que la moitié du processus ; l'autre moitié consiste à affiner ce qui a déjà été construit.
+
+### 24:13–27:13 — Petits bâtiments, hommage à son cheval et transition
+
+Il ajoute quelques petits hangars près de l'auberge. Ils servent de tampon visuel entre le grand bâtiment et la nature environnante.
+
+Il raconte ensuite la mort de son cheval Solace lors d'un voyage avec des amis. Cette séquence est personnelle et ne fournit pas de règle architecturale directe, mais elle rappelle que les lieux et les animaux peuvent devenir des éléments de mémoire dans un monde persistant.
+
+### 27:14–31:38 — Bilan de West Plane et prochain chapitre
+
+Synn0 revient sur les six derniers mois de transformation de West Plane : rénovation de son ancienne maison, construction d'une serre, développement des arbres personnalisés, réaménagement de la côte et extension de la forêt vers le parc. Il considère que le district approche de son achèvement.
+
+Dans les commentaires, il parle de l'idée d'une zone de parkour avec plusieurs niveaux de difficulté et une ambiance sonore, puis répond à une question sur Hermitcraft. Il conclut en annonçant qu'il est prêt à passer à un nouveau secteur, avec un biome et une ambiance différents.
 
 ## 2. Principes observés
 
-### 2.1 Le paysage est un élément construit
+### 2.1 Le paysage est conçu comme un écosystème
 
-Le marais n'est pas simplement une surface d'eau avec quelques plantes. Synn0 cherche à évoquer un écosystème : eau peu profonde, végétation amphibie, algues, herbes, roseaux, plantes émergentes, feuilles mortes et touches florales.
+Le marais est construit en couches et avec une logique de milieu : eau peu profonde, végétation aquatique, herbes, racines, algues et petites touches de couleur. L'objectif est de donner la sensation d'un milieu crédible, même si chaque élément n'est pas une reproduction botanique exacte.
 
-Il superpose les détails en plusieurs couches : mousse et tapis de mousse, feuilles d'azalée, herbes, herbes hautes, plantes aquatiques, plantes verticales, puis petites touches de couleur. Il atténue les éléments trop contrastés en plaçant de l'herbe devant eux.
+### 2.2 Les transitions géographiques ont une fonction
 
-### 2.2 Les transitions de terrain doivent raconter la géographie
+Synn0 place le marais entre les terres et l'eau. Il ne le traite pas comme un simple décor, mais comme une zone tampon qui explique le terrain.
 
-Synn0 rappelle que les marais servent de transition entre la terre et l'eau. L'emplacement du marais joue donc un rôle de tampon naturel entre deux milieux.
+### 2.3 Les quartiers ont besoin de lieux de sociabilité
 
-### 2.3 Les lieux de loisir sont aussi importants que les fonctions de travail
+L'auberge est pensée comme un « troisième lieu », distinct du logement et du travail. L'écurie complète cette fonction en accueillant les voyageurs et leurs chevaux.
 
-Il explique qu'un quartier doit avoir un « troisième lieu » : un endroit où les habitants peuvent se détendre et socialiser, au-delà du lieu où ils travaillent et de celui où ils dorment. C'est la raison qu'il donne pour construire une auberge, précédée d'une écurie pour les voyageurs.
+### 2.4 Les bâtiments peuvent mélanger des influences
 
-### 2.4 Les constructions doivent rester cohérentes entre elles
+L'auberge évolue vers une fusion d'influences européennes et japonaises. Synn0 ne cherche pas à imposer une étiquette stylistique stricte ; il ajuste les bâtiments et leur environnement jusqu'à ce que l'ensemble soit cohérent.
 
-L'auberge reprend certains éléments de la ferme XP voisine afin de créer une continuité. Le résultat mélange des influences européennes et japonaises sans être une copie stricte d'un style unique.
+### 2.5 Le paysage doit être vérifié depuis les vues du joueur
 
-### 2.5 Le détail doit servir le cadre
+Synn0 reconnaît qu'il travaille parfois pour des angles de vue qui ne seront jamais parcourus. Cette remarque est particulièrement utile pour un jeu explorable : une composition doit être belle depuis les points de vue réellement accessibles.
 
-Le parterre de fleurs, les arbres au second plan et les rochers servent à équilibrer la composition. Synn0 reconnaît toutefois qu'il a parfois tendance à construire pour des angles de vue que le joueur ne verra probablement jamais. Il identifie lui-même cette habitude comme un point à améliorer.
+### 2.6 Le raffinement est une phase à part entière
 
-### 2.6 Le terrain se raffine après le gros œuvre
-
-Pour ses falaises, il commence par fondre la terre dans la pierre avec des taches de dripstone et de corail. Il ajoute des zones plus claires avec parcimonie, puis utilise des matériaux plus sombres pour les zones d'ombre. Il insiste sur l'importance de revenir en arrière, observer et corriger : la construction n'est que la moitié du travail, le raffinement constitue l'autre moitié.
+Le modelage principal ne suffit pas. Les transitions terre-pierre, les variations de matière et les zones d'ombre sont reprises après coup pour améliorer le résultat.
 
 ## 3. Adaptation à Aldenord
 
-- Penser les zones humides comme des transitions géographiques crédibles, pas comme une décoration aléatoire.
-- Prévoir des lieux de sociabilité : auberge, taverne, place, bancs, petits espaces de rencontre.
-- Associer les fonctions de déplacement à des services : écurie près d'une auberge, abri près d'un chemin, point d'eau près d'un parcours.
-- Définir les palettes de végétation selon les milieux et éviter de répéter les mêmes arbres partout.
-- Construire le relief en couches de transition et le vérifier depuis les rues réellement accessibles.
-- Ne pas sacrifier l'expérience du joueur à un angle de capture isolé.
+- Prévoir des zones de transition crédibles entre les espaces bâtis, les falaises, les berges et les zones humides.
+- Réserver une place aux lieux de sociabilité : auberge, taverne, place, bancs, espaces de rencontre.
+- Associer les fonctions de déplacement à des services : écurie près d'une route ou d'une auberge, abri près d'un chemin.
+- Construire les végétations par couches, avec des silhouettes et palettes propres à chaque milieu.
+- Définir les vues prioritaires à partir des déplacements réels du joueur, pas uniquement de captures ou d'angles de présentation.
+- Prévoir une phase de retouche du relief et des matériaux après la construction des volumes principaux.
 
 ## 4. Règles proposées — à valider
 
-- [ ] Chaque quartier doit inclure au moins un lieu de sociabilité ou de loisir, en plus des bâtiments de travail et de logement.
-- [ ] Les transitions entre milieux naturels (terre, roche, eau, forêt) doivent être traitées comme des zones à part entière.
-- [ ] Le paysage doit être composé en couches de végétation et de matière, adaptées à son environnement.
-- [ ] Les détails de décor doivent rester convaincants depuis les parcours réellement empruntés par le joueur.
-- [ ] Le terrain et les falaises doivent être raffinés après le modelage principal, par retouches successives.
+- [ ] Chaque quartier doit inclure des lieux de sociabilité, en plus des bâtiments de logement et de travail.
+- [ ] Les transitions entre milieux naturels doivent être traitées comme des zones à part entière.
+- [ ] La végétation doit être construite en couches adaptées au milieu.
+- [ ] Les détails de composition doivent être vérifiés depuis les parcours réellement accessibles.
+- [ ] Le terrain et les falaises doivent être affinés après le modelage principal.
 
 ## 5. Questions ouvertes
 
 1. Quels lieux de sociabilité sont indispensables à Aldenord ?
-2. Quels quartiers nécessitent des zones de transition entre ville, falaise, forêt ou rivière ?
+2. Quels quartiers nécessitent des transitions entre ville, falaise, forêt ou rivière ?
 3. Quels parcours de joueur doivent guider le traitement des vues et du paysage ?
 4. Où placer les auberges, écuries, bancs et autres services pour qu'ils correspondent à la logique des déplacements ?
 
