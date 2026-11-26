@@ -35,6 +35,13 @@ date: 2026-11-25
 - [[R15 - Analyse Synn0 - Gare secondaire et preparation du World Tour]] : arrêt ferroviaire, chemin, détails architecturaux et préparation du World Tour.
 - [[R16 - Analyse Synn0 - Extension urbaine et batiment japonais]] : extension de quartier, bâtiment japonais, détails fonctionnels et palettes.
 
+## Guides pratiques — pour passer à la construction
+
+Ces documents sont les outils de production à consulter pendant un chantier :
+
+- [[00 - Manuel opérationnel de construction d'Aldenord]] : procédures « si on construit X, on fait quoi ? » pour rues, îlots, bâtiments, places, quartiers, fortifications, paysages et scènes.
+- [[01 - Fiche de lancement de chantier]] : modèle à dupliquer pour préparer et suivre chaque chantier.
+
 ## Suivi
 
 - [[Décisions validées]] : règles que tu as approuvées (la source de vérité)
@@ -51,7 +58,8 @@ date: 2026-11-25
 
 ## Rangement (pour retrouver tout)
 
-- `01 - Rapports/` : un fichier par sujet, nom `Rxx - Titre`
-- `02 - Décisions/` : décisions validées et rejets
-- `03 - Journal/` : historique des versions
-- `Questions ouvertes` : à la racine, à relire avant chaque session
+- `00-Index-et-Suivi/` : index, questions ouvertes et suivi du vault.
+- `01-Rapports-Urbanisme/` : rapports de fond et analyses de références (R01 à R16).
+- `02-Decisions-et-Rejets/` : décisions validées et rejets / leçons.
+- `03-Journal/` : historique des versions.
+- `04-Guides-de-Construction/` : procédures pratiques et fiches de chantier à utiliser pendant la production.
