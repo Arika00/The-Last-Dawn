@@ -1,5 +1,4 @@
-# References et Glossaire
+# 13 References et Glossaire
 
-Références, lexique et concepts archivés.
-
-> Les pages de cette catégorie seront ajoutées et liées depuis cet index.
+- [Glossaire de LastDawn](glossaire.md) — `mixte`
+- [Mystères et révélations à préserver](mysteres.md) — `mystere`

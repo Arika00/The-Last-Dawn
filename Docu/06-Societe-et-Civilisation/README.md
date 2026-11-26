@@ -1,5 +1,4 @@
-# Societe et Civilisation
+# 06 Societe et Civilisation
 
-Vie quotidienne, métiers et institutions.
-
-> Les pages de cette catégorie seront ajoutées et liées depuis cet index.
+- [L'humanité survivante](humanite.md) — `mixte`
+- [Calendrier et mesure du temps](calendrier.md) — `proposition`

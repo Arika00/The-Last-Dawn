@@ -1,5 +1,3 @@
-# Personnages
+# 12 Personnages
 
-Personnages et biographies.
-
-> Les pages de cette catégorie seront ajoutées et liées depuis cet index.
+- [Personnages et figures récurrentes](personnages.md) — `proposition`

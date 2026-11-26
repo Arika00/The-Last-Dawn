@@ -1,5 +1,4 @@
-# Guide
+# 00 Guide
 
-Guide et index de la documentation.
-
-> Les pages de cette catégorie seront ajoutées et liées depuis cet index.
+- [Archives de LastDawn](accueil.md) — `mixte`
+- [Registre du canon et des propositions](registre-canon.md) — `mixte`

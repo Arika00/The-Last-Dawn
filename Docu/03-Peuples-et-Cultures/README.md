@@ -1,5 +1,4 @@
-# Peuples et Cultures
+# 03 Peuples et Cultures
 
-Peuples, cultures et sociétés.
-
-> Les pages de cette catégorie seront ajoutées et liées depuis cet index.
+- [Peuples, origines et identités culturelles](cultures.md) — `proposition`
+- [Coutumes, fêtes et vie quotidienne](coutumes.md) — `proposition`

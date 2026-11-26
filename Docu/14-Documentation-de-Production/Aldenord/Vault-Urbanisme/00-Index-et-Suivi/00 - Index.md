@@ -1,0 +1,46 @@
+---
+title: Aldenord - Index
+tags:
+  - aldenord
+  - index
+date: 2026-11-25
+---
+
+# Aldenord - Index (hub du vault)
+
+> [!info] Rôle de ce vault
+> Réfléchir et documenter **avant** de modéliser ou de tester en jeu. Chaque rapport finit par des règles que tu valides ; seules les règles validées vont dans [[Décisions validées]], et seules celles-là servent à construire dans Blender.
+
+## Rapports (comment construire une ville)
+
+| N° | Rapport | Statut |
+|---|---|---|
+| 1 | [[R01 - Anatomie d'une ville médiévale]] | rédigé, à valider |
+| 2 | [[R02 - Hiérarchie des rues]] | rédigé, à valider |
+| 3 | [[R03 - Relief et niveaux]] | à rédiger |
+| 4 | [[R04 - Îlots et implantation]] | à rédiger |
+| 5 | [[R05 - Le wow cinématique]] | à rédiger |
+| 6 | [[R06 - Fortifications]] | à rédiger |
+| 7 | [[R07 - Quartiers et fonctions]] | à rédiger |
+| 8 | [[R08 - Rulebook technique]] | à rédiger |
+
+## Suivi
+
+- [[Décisions validées]] : règles que tu as approuvées (la source de vérité)
+- [[Rejets et leçons]] : ce qui a été refusé et pourquoi, pour ne pas le refaire
+- [[Historique des versions]] : v1 à v8 de la ville
+- [[Questions ouvertes]] : ce qui reste à trancher
+
+## Méthode
+
+1. Un rapport = principes réels + références + règles proposées pour Aldenord.
+2. Tu critiques (avec une autre IA si tu veux), je dis d'accord ou pas point par point.
+3. Les règles validées passent dans [[Décisions validées]].
+4. Seulement après : plan, puis Blender, puis un test Roblox.
+
+## Rangement (pour retrouver tout)
+
+- `01 - Rapports/` : un fichier par sujet, nom `Rxx - Titre`
+- `02 - Décisions/` : décisions validées et rejets
+- `03 - Journal/` : historique des versions
+- `Questions ouvertes` : à la racine, à relire avant chaque session

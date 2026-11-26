@@ -1,5 +1,4 @@
-# Magie et Grimoires
+# 09 Magie et Grimoires
 
-Systèmes magiques et grimoires.
-
-> Les pages de cette catégorie seront ajoutées et liées depuis cet index.
+- [La magie](magie.md) — `mixte`
+- [Les grimoires](grimoires.md) — `mixte`

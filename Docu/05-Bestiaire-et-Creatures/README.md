@@ -1,5 +1,3 @@
-# Bestiaire et Creatures
+# 05 Bestiaire et Creatures
 
-Créatures, monstres et bestiaire.
-
-> Les pages de cette catégorie seront ajoutées et liées depuis cet index.
+- [Monstres et territoires sauvages](monstres.md) — `mixte`
