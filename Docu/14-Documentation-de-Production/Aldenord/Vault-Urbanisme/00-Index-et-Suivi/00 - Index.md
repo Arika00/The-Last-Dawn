@@ -27,8 +27,13 @@ date: 2026-11-25
 ## Références vidéo Synn0
 
 - [[R09 - Corpus de references Synn0]] : liste des huit vidéos reçues.
-- [[R10 - Analyse video Synn0 - City Hall de Middleton]] : analyse complète de la première vidéo (0:00–32:39), règles proposées à valider.
-- [[R11 - Analyse video Synn0 - World Tour episode 50]] : analyse complète de la deuxième vidéo (0:00–48:11), règles proposées à valider.
+- [[R10 - Analyse video Synn0 - City Hall de Middleton]] : analyse complète d'une vidéo, de 0:00 à la fin, règles proposées à valider.
+- [[R11 - Analyse video Synn0 - World Tour episode 50]] : analyse complète d'une vidéo, de 0:00 à la fin, règles proposées à valider.
+- [[R12 - Analyse Synn0 - Ghost Dock et Tutor Mansion]] : quai d'amarrage, rivage, test de skyline et grande demeure Tudor.
+- [[R13 - Analyse Synn0 - Marshlands et West Plain Inn]] : marais, écurie, auberge, terrassement et évolution du quartier.
+- [[R14 - Analyse Synn0 - Moulin a eau et construction asymetrique]] : bâtiment à roue à eau, asymétrie, végétation et conception des arbres.
+- [[R15 - Analyse Synn0 - Gare secondaire et preparation du World Tour]] : arrêt ferroviaire, chemin, détails architecturaux et préparation du World Tour.
+- [[R16 - Analyse Synn0 - Extension urbaine et batiment japonais]] : extension de quartier, bâtiment japonais, détails fonctionnels et palettes.
 
 ## Suivi
 
