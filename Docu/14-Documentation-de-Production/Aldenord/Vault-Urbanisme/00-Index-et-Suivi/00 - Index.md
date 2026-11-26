@@ -22,7 +22,12 @@ date: 2026-11-25
 | 5 | [[R05 - Le wow cinématique]] | à rédiger |
 | 6 | [[R06 - Fortifications]] | à rédiger |
 | 7 | [[R07 - Quartiers et fonctions]] | à rédiger |
-| 8 | [[R08 - Rulebook technique]] | à rédiger |
+| 8 | [[R08 - Rulebook technique]] | mis à jour, à valider |
+
+## Références vidéo Synn0
+
+- [[R09 - Corpus de references Synn0]] : liste des huit vidéos reçues.
+- [[R10 - Analyse video Synn0 - City Hall de Middleton]] : première analyse, règles proposées à valider.
 
 ## Suivi
 
