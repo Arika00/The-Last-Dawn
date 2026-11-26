@@ -47,7 +47,8 @@ Pour chaque vidéo, relever séparément :
 - [x] Liste des huit vidéos reçue.
 - [ ] Vérifier les titres et le contenu de chaque vidéo.
 - [ ] Examiner les passages horodatés.
-- [ ] Produire une fiche d'analyse par vidéo.
+- [x] Produire les fiches d'analyse pour les transcriptions effectivement reçues : [[R10 - Analyse video Synn0 - City Hall de Middleton]], [[R11 - Analyse video Synn0 - World Tour episode 50]], [[R12 - Analyse Synn0 - Ghost Dock et Tutor Mansion]], [[R13 - Analyse Synn0 - Marshlands et West Plain Inn]], [[R14 - Analyse Synn0 - Moulin a eau et construction asymetrique]], [[R15 - Analyse Synn0 - Gare secondaire et preparation du World Tour]], [[R16 - Analyse Synn0 - Extension urbaine et batiment japonais]].
+- [ ] Vérifier la correspondance exacte entre chaque transcription reçue et les huit URL du tableau avant de marquer toutes les vidéos comme analysées.
 - [ ] Extraire les principes communs dans les rapports d'urbanisme concernés.
 - [ ] Soumettre les règles proposées à validation avant de les inscrire dans les décisions validées.
 
