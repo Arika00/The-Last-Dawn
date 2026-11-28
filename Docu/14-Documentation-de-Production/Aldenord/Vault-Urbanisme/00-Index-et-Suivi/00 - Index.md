@@ -39,6 +39,17 @@ date: 2026-11-25
 - [[R15 - Analyse Synn0 - Gare secondaire et preparation du World Tour]] : arrêt ferroviaire, chemin, détails architecturaux et préparation du World Tour.
 - [[R16 - Analyse Synn0 - Extension urbaine et batiment japonais]] : extension de quartier, bâtiment japonais, détails fonctionnels et palettes.
 
+## Transcriptions originales
+
+- Dossier : `05-Transcriptions/` — textes sources des vidéos, sans timestamps et conservés dans leur langue d'origine.
+- [[T01 - City Hall de Middleton]]
+- [[T02 - World Tour episode 50]]
+- [[T03 - Ghost Dock et Tutor Mansion]]
+- [[T04 - Marshlands et West Plain Inn]]
+- [[T05 - Moulin a eau et construction asymetrique]]
+- [[T06 - Gare secondaire et preparation du World Tour]]
+- [[T07 - Extension urbaine et batiment japonais]]
+
 ## Guides pratiques — pour passer à la construction
 
 Ces documents sont les outils de production à consulter pendant un chantier :
@@ -67,3 +78,4 @@ Ces documents sont les outils de production à consulter pendant un chantier :
 - `02-Decisions-et-Rejets/` : décisions validées et rejets / leçons.
 - `03-Journal/` : historique des versions.
 - `04-Guides-de-Construction/` : procédures pratiques et fiches de chantier à utiliser pendant la production.
+- `05-Transcriptions/` : transcriptions sources sans timestamps, classées par créateur et conservées dans leur langue d'origine.
