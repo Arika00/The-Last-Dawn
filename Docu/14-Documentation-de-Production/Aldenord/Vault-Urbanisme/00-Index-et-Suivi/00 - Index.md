@@ -24,7 +24,11 @@ date: 2026-11-25
 | 7 | [[R07 - Quartiers et fonctions]] | à rédiger |
 | 8 | [[R08 - Rulebook technique]] | mis à jour, à valider |
 
-## Références vidéo Synn0
+## Références vidéo et créateurs à étudier
+
+- **Viggoman** — [chaîne YouTube](https://www.youtube.com/@Viggoman) : nouveau créateur ajouté au corpus ; vidéos à sélectionner et analyser.
+
+### Synn0
 
 - [[R09 - Corpus de references Synn0]] : liste des huit vidéos reçues.
 - [[R10 - Analyse video Synn0 - City Hall de Middleton]] : analyse complète d'une vidéo, de 0:00 à la fin, règles proposées à valider.
