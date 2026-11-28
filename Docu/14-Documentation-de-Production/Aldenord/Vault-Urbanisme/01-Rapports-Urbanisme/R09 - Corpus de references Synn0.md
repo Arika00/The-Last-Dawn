@@ -41,7 +41,23 @@ Chaîne / créateur indiqué par le créateur du projet : **Synn0**.
 
 > Viggoman vient d'être repéré comme nouvelle référence potentielle. Aucune technique ni aucun principe ne lui est encore attribué : les vidéos devront être examinées avant toute conclusion.
 
-## 3. Méthode d'analyse prévue
+## 3. Transcriptions sources
+
+Les transcriptions reçues sont archivées séparément des rapports d'analyse dans `05-Transcriptions/Synn0/` :
+
+| Fichier | Sujet | Rapport associé |
+|---|---|---|
+| [[T01 - City Hall de Middleton]] | City Hall de Middleton | [[R10 - Analyse video Synn0 - City Hall de Middleton]] |
+| [[T02 - World Tour episode 50]] | Visite complète du monde, épisode 50 | [[R11 - Analyse video Synn0 - World Tour episode 50]] |
+| [[T03 - Ghost Dock et Tutor Mansion]] | Ghost Dock et Tutor Mansion | [[R12 - Analyse Synn0 - Ghost Dock et Tutor Mansion]] |
+| [[T04 - Marshlands et West Plain Inn]] | Marécages et auberge | [[R13 - Analyse Synn0 - Marshlands et West Plain Inn]] |
+| [[T05 - Moulin a eau et construction asymetrique]] | Moulin à eau et construction asymétrique | [[R14 - Analyse Synn0 - Moulin a eau et construction asymetrique]] |
+| [[T06 - Gare secondaire et preparation du World Tour]] | Gare secondaire, préparation de l'épisode 50 | [[R15 - Analyse Synn0 - Gare secondaire et preparation du World Tour]] |
+| [[T07 - Extension urbaine et batiment japonais]] | Extension urbaine et bâtiment japonais | [[R16 - Analyse Synn0 - Extension urbaine et batiment japonais]] |
+
+**Règle d'archivage pour toutes les prochaines vidéos :** créer un fichier par vidéo dans le sous-dossier du créateur ; indiquer le titre, le créateur et un court résumé ; retirer tous les timestamps ; conserver intégralement la langue originale sans traduction ; relier le rapport d'analyse correspondant. Les titres ci-dessus sont des titres de classement descriptifs et ne sont pas présentés comme les titres YouTube officiels lorsque ceux-ci n'ont pas été vérifiés.
+
+## 4. Méthode d'analyse prévue
 
 Pour chaque vidéo, relever séparément :
 
@@ -52,13 +68,12 @@ Pour chaque vidéo, relever séparément :
 5. **Adaptation à Aldenord** : ce qu'on peut reprendre, transformer ou éviter pour The Last Dawn.
 6. **Contraintes Roblox** : lisibilité en jeu, modularité, budget de géométrie et performances.
 
-## 4. Statut
+## 5. Statut
 
 - [x] Liste des huit vidéos reçue.
-- [ ] Vérifier les titres et le contenu de chaque vidéo.
-- [ ] Examiner les passages horodatés.
+- [ ] Vérifier les titres YouTube officiels et la correspondance exacte des huit URL avec les transcriptions.
 - [x] Produire les fiches d'analyse pour les transcriptions effectivement reçues : [[R10 - Analyse video Synn0 - City Hall de Middleton]], [[R11 - Analyse video Synn0 - World Tour episode 50]], [[R12 - Analyse Synn0 - Ghost Dock et Tutor Mansion]], [[R13 - Analyse Synn0 - Marshlands et West Plain Inn]], [[R14 - Analyse Synn0 - Moulin a eau et construction asymetrique]], [[R15 - Analyse Synn0 - Gare secondaire et preparation du World Tour]], [[R16 - Analyse Synn0 - Extension urbaine et batiment japonais]].
-- [ ] Vérifier la correspondance exacte entre chaque transcription reçue et les huit URL du tableau avant de marquer toutes les vidéos comme analysées.
+- [ ] Identifier les vidéos de la liste initiale qui ne disposent pas encore d'une transcription archivée.
 - [ ] Extraire les principes communs dans les rapports d'urbanisme concernés.
 - [ ] Soumettre les règles proposées à validation avant de les inscrire dans les décisions validées.
 
