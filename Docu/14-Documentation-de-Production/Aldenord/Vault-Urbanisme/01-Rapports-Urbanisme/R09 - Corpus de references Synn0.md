@@ -4,17 +4,19 @@ tags:
   - aldenord
   - rapport
   - references
+  - createurs
   - synn0
+  - viggoman
 statut: corpus reçu, analyse à faire
 date: 2026-11-26
 ---
 
-# R09 - Corpus de références Synn0
+# R09 - Corpus de références de créateurs
 
 Retour : [[00 - Index]] | Précédent : [[R08 - Rulebook technique]]
 
 > [!abstract] Objectif
-> Centraliser les vidéos de Synn0 transmises comme références pour la conception et la construction d'Aldenord. Les timestamps indiquent les passages à examiner en priorité ; ils ne limitent pas l'analyse au reste de la vidéo.
+> Centraliser les créateurs et vidéos de construction transmis comme références pour la conception et la construction d'Aldenord. Les timestamps indiquent les passages à examiner en priorité ; ils ne limitent pas l'analyse au reste de la vidéo.
 
 ## 1. Vidéos reçues
 
@@ -31,7 +33,15 @@ Retour : [[00 - Index]] | Précédent : [[R08 - Rulebook technique]]
 
 Chaîne / créateur indiqué par le créateur du projet : **Synn0**.
 
-## 2. Méthode d'analyse prévue
+## 2. Autres créateurs à étudier
+
+| Créateur | Chaîne | Statut |
+|---|---|---|
+| Viggoman | [YouTube - @Viggoman](https://www.youtube.com/@Viggoman) | Ajouté à la liste ; vidéos à sélectionner et analyser |
+
+> Viggoman vient d'être repéré comme nouvelle référence potentielle. Aucune technique ni aucun principe ne lui est encore attribué : les vidéos devront être examinées avant toute conclusion.
+
+## 3. Méthode d'analyse prévue
 
 Pour chaque vidéo, relever séparément :
 
@@ -42,7 +52,7 @@ Pour chaque vidéo, relever séparément :
 5. **Adaptation à Aldenord** : ce qu'on peut reprendre, transformer ou éviter pour The Last Dawn.
 6. **Contraintes Roblox** : lisibilité en jeu, modularité, budget de géométrie et performances.
 
-## 3. Statut
+## 4. Statut
 
 - [x] Liste des huit vidéos reçue.
 - [ ] Vérifier les titres et le contenu de chaque vidéo.
