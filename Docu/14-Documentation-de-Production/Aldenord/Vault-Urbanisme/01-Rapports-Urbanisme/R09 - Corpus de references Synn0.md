@@ -7,6 +7,7 @@ tags:
   - createurs
   - synn0
   - viggoman
+  - moderatablelive
 statut: corpus reçu, analyse à faire
 date: 2026-11-26
 ---
@@ -38,8 +39,9 @@ Chaîne / créateur indiqué par le créateur du projet : **Synn0**.
 | Créateur | Chaîne | Statut |
 |---|---|---|
 | Viggoman | [YouTube - @Viggoman](https://www.youtube.com/@Viggoman) | Ajouté à la liste ; vidéos à sélectionner et analyser |
+| ModeratableLIVE | [YouTube - @moderatableLIVE](https://www.youtube.com/@moderatableLIVE/videos) | Ajouté à la liste ; monde survie détaillé, aménagements immersifs et développement d'une ville d'inspiration japonaise à étudier |
 
-> Viggoman vient d'être repéré comme nouvelle référence potentielle. Aucune technique ni aucun principe ne lui est encore attribué : les vidéos devront être examinées avant toute conclusion.
+ > Viggoman et ModeratableLIVE sont des références potentielles ajoutées récemment. Pour ModeratableLIVE, les descriptions publiques mettent notamment en avant un monde survie très détaillé, des aménagements immersifs et un projet de ville japonaise. Ce sont des pistes de visionnage, pas encore des conclusions d'analyse. Aucune technique ni aucun principe ne leur est attribué avant examen des vidéos.
 
 ## 3. Transcriptions sources
 
