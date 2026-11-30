@@ -26,7 +26,8 @@ date: 2026-11-25
 
 ## Références vidéo et créateurs à étudier
 
-- **Viggoman** — [chaîne YouTube](https://www.youtube.com/@Viggoman) : nouveau créateur ajouté au corpus ; vidéos à sélectionner et analyser.
+- **Viggoman** — [chaîne YouTube](https://www.youtube.com/@Viggoman) : créateur ajouté au corpus ; vidéos à sélectionner et analyser.
+- **ModeratableLIVE** — [chaîne YouTube](https://www.youtube.com/@moderatableLIVE/videos) : créateur ajouté au corpus ; monde survie détaillé, aménagements immersifs et ville d'inspiration japonaise à étudier.
 
 ### Synn0
 
