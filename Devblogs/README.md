@@ -6,7 +6,7 @@ Cette section regroupe les journaux de développement du projet. Chaque entrée 
 
 Les rapports sont classés par date, du plus récent au plus ancien.
 
-- [2026-12-01 — À venir](2026-12-01.md)
+Aucun rapport n'a encore été publié. Le premier sera ajouté après réception des échanges de développement.
 
 ## Format des rapports
 
