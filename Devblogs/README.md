@@ -1,21 +1,35 @@
 # The Last Dawn — Devblogs
 
-Cette section regroupe les journaux de développement du projet. Chaque entrée donne une vue rapide des changements, du travail en cours et de la répartition des tâches entre les membres de l'équipe.
+Cette section regroupe les journaux de développement du projet. Chaque journée possède son propre dossier, nommé au format `YYYY-MM-DD`.
 
-## Entrées
+## Organisation
 
-Les rapports sont classés par date, du plus récent au plus ancien.
+```text
+Devblogs/
+├── README.md
+├── 2026-12-01/
+│   └── README.md
+└── YYYY-MM-DD/
+    └── README.md
+```
 
-Aucun rapport n'a encore été publié. Le premier sera ajouté après réception des échanges de développement.
+Chaque dossier quotidien contient le rapport de la journée. Plusieurs contributions reçues le même jour sont regroupées dans ce rapport, en conservant clairement leur auteur.
+
+## Signatures et attribution
+
+- Les conversations envoyées par **Arika** sont analysées et leurs tâches/décisions sont attribuées à **Arika** lorsqu'elles le concernent.
+- Les contributions envoyées par **Desno** sont attribuées à **Desno**.
+- Ne jamais attribuer une tâche à quelqu'un sur une simple supposition. Si l'auteur ou le responsable n'est pas clair, noter **À confirmer**.
+- Les signatures identifient l'auteur de la contribution ; elles ne signifient pas automatiquement que cette personne réalise toutes les tâches évoquées.
 
 ## Format des rapports
 
 Chaque rapport reste volontairement synthétique :
 
 - **Date** : date du point de développement, sans heure.
-- **Changements** : sujets modifiés ou ajoutés, sans entrer dans les détails techniques inutiles.
-- **Répartition** : qui prend en charge quoi.
+- **Changements** : sujets modifiés ou ajoutés, sans détails techniques superflus.
+- **Répartition des tâches** : qui fait quoi.
 - **État** : à faire, en cours, terminé ou bloqué.
-- **Suite** : prochaines étapes ou points à reprendre.
+- **Prochaines étapes** : ce qu'il reste à faire.
 
-Les rapports sont rédigés à partir des échanges et informations transmis par l'équipe. Aucune tâche ni attribution ne doit être inventée ; les éléments incertains sont indiqués comme à confirmer.
+Les rapports sont rédigés à partir des échanges transmis par l'équipe. Ne rien inventer. Distinguer les décisions confirmées, les idées et les éléments à confirmer. Ne pas supprimer ni écraser les anciens rapports.
