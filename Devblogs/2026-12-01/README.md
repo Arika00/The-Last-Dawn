@@ -1,7 +1,5 @@
 # Devblog — 1er décembre 2026
 
-> **Statut :** en attente des premières conversations de développement.
+Aucun rapport de développement n’est encore renseigné pour cette date.
 
-Ce dossier rassemble les contributions et le suivi du développement pour cette journée.
-
-Le rapport sera complété à partir des conversations transmises par Arika et/ou Desno. Les auteurs et responsables seront indiqués explicitement ; les informations incertaines resteront marquées **À confirmer**.
+Ce fichier sera complété lorsque des changements ou décisions de projet confirmés seront disponibles.
