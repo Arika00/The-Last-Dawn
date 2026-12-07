@@ -2,4 +2,4 @@
 
 Documentation technique et production du jeu.
 
-> Les pages de cette catégorie seront ajoutées et liées depuis cet index.
+- [Interface et HUD](Interface-et-HUD/README.md) — HUD, cartes, roue rapide, menu et inventaire.
