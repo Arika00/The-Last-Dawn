@@ -11,6 +11,8 @@ Devblogs/
 │   └── README.md
 ├── 2026-12-02/
 │   └── README.md
+├── 2026-12-05/
+│   └── README.md
 └── YYYY-MM-DD/
     └── README.md
 ```
