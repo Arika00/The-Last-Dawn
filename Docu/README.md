@@ -22,6 +22,7 @@ Cette section classe le lore et la documentation de production par catégories. 
 - [References et Glossaire](13-References-et-Glossaire/README.md) — Références, lexique et concepts archivés.
   - [ArdaCraft — Références de construction](13-References-et-Glossaire/ArdaCraft/README.md) — Paysages, arbres, végétation, palettes et relief.
 - [Documentation de Production](14-Documentation-de-Production/README.md) — Documentation technique et production du jeu.
+  - [Interface et HUD](14-Documentation-de-Production/Interface-et-HUD/README.md) — HUD, cartes, roue rapide, menu et inventaire.
 
 ## Sources de travail
 
