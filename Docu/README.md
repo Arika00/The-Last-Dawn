@@ -23,6 +23,9 @@ Cette section classe le lore et la documentation de production par catégories. 
   - [ArdaCraft — Références de construction](13-References-et-Glossaire/ArdaCraft/README.md) — Paysages, arbres, végétation, palettes et relief.
 - [Documentation de Production](14-Documentation-de-Production/README.md) — Documentation technique et production du jeu.
   - [Interface et HUD](14-Documentation-de-Production/Interface-et-HUD/README.md) — HUD, cartes, roue rapide, menu et inventaire.
+  - [Roblox](14-Documentation-de-Production/Roblox/README.md) — Production Roblox et contraintes de réalisation.
+  - [Rendu et Ambiance](14-Documentation-de-Production/Roblox/Rendu-et-Ambiance/README.md) — Études détaillées de Bliss et adaptation à Roblox.
+- [Vetements](16-Vetements/README.md) — Vêtements et équipements.
 
 ## Sources de travail
 
