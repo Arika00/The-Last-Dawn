@@ -1,6 +1,14 @@
 # Locomotion de The Last Dawn
 
-**Statut au 11 décembre 2026** · Audit et plan de conception. Les réglages proposés attendent un essai en jeu.
+**Statut au 11 décembre 2026** · Audit, plan et premier prototype testé dans Roblox Studio.
+
+## Prototype livré dans Studio
+
+- `ReplicatedStorage.Combat.Trajectory` calcule trois positions et vitesses horizontales à +0,15, +0,30 et +0,60 s. La prédiction est rafraîchie à 30 Hz et part de la position et de la vitesse mesurées. Le modèle estime le plafond d’allure à partir de la vitesse configurée par CombatClient et de l’intensité courante. Sur la trajectoire de locomotion libre, la rotation prévue intervient dans la mise en vitesse. Pendant un pivot animé, la prévision suit la courbe de déplacement de la capture jusqu’à la fin du clip.
+- `ReplicatedStorage.Combat.Locomotion` applique ce même modèle au lissage de la commande. Les taux de départ et de freinage sont distincts et les inversions franches commencent par une phase de freinage quand la locomotion libre pilote le mouvement. Les réglages de poids, d’allure et de contrôle en l’air restent les entrées du modèle.
+- Pour afficher les trois points dans un test solo, ajouter ou mettre à `true` l’attribut booléen `DH_TrajectoryDebug` sur Workspace. Le script `TrajectoryStudioDebug` affiche les repères uniquement dans Studio.
+- **Vérifié en Play solo sur sol plat avec commandes automatisées.** Au départ en marche, environ 2,1 studs/s après 0,10 s, puis 6,0 studs/s à 0,65 s. Après relâchement, environ 1,5 stud/s à +0,10 s et 0,08 stud/s à +0,30 s. La vitesse mesurée revient à zéro. Un essai distinct déclenche le demi-tour animé en pleine marche et affiche les points pendant le pivot. Les contrôles du module couvrent accélération, freinage, inversion, 30/120 Hz, horizons, arrêt, rotation et interpolation de la capture.
+- **Périmètre de la vérification.** La prédiction extrapole la commande courante et ne prévoit pas encore les collisions futures. Le sprint, les pentes et la réplication en multijoueur restent à valider. Pose History et Motion Matching restent des étapes de conception.
 
 ## Décision de conception
 
