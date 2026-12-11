@@ -8,7 +8,7 @@
 - `ReplicatedStorage.Combat.Locomotion` applique ce même modèle au lissage de la commande. Les taux de départ et de freinage sont distincts et les inversions franches commencent par une phase de freinage quand la locomotion libre pilote le mouvement. Les réglages de poids, d’allure et de contrôle en l’air restent les entrées du modèle.
 - Pour afficher les trois points dans un test solo, ajouter ou mettre à `true` l’attribut booléen `DH_TrajectoryDebug` sur Workspace. Le script `TrajectoryStudioDebug` affiche les repères uniquement dans Studio.
 - **Vérifié en Play solo sur sol plat avec commandes automatisées.** Au départ en marche, environ 2,1 studs/s après 0,10 s, puis 6,0 studs/s à 0,65 s. Après relâchement, environ 1,5 stud/s à +0,10 s et 0,08 stud/s à +0,30 s. La vitesse mesurée revient à zéro. Un essai distinct déclenche le demi-tour animé en pleine marche et affiche les points pendant le pivot. Les contrôles du module couvrent accélération, freinage, inversion, 30/120 Hz, horizons, arrêt, rotation et interpolation de la capture.
-- **Périmètre de la vérification.** La prédiction extrapole la commande courante et ne prévoit pas encore les collisions futures. Les pentes et la réplication en multijoueur restent à valider.
+- **Périmètre de la vérification.** La prédiction extrapole la commande courante. La projection des obstacles et du sol est décrite ci-dessous. Une première rampe a été testée. La réplication en multijoueur reste à valider.
 
 ## Pose History et sélection d’image pour la marche
 
@@ -18,7 +18,15 @@ Le module `ReplicatedStorage.Combat.LocomotionMatching` conserve jusqu’à huit
 
 En Play solo, deux départs ont sélectionné l’image 4. Les deux arrêts ont sélectionné les images 0 et 4. Des assertions supplémentaires couvrent la capacité du tampon, sa remise à zéro après déplacement discontinu et la sélection d’image sur une pose connue. Avec le vrai raccourci de sprint sur sol plat, le personnage a atteint 19,5 studs/s et s’est immobilisé au relâchement. L’attribut de debug `DH_Match` sur le personnage indique le clip et l’image d’entrée lorsque `DH_TrajectoryDebug` est actif.
 
-La recherche actuelle couvre deux transitions. La recherche continue dans plusieurs clips, les variantes de sprint ou de strafe, les pentes et la validation multijoueur restent à traiter.
+Le départ et l’arrêt utilisent une recherche d’image dans leur clip. La marche avant et arrière bénéficient aussi d’un recalage de cycle décrit ci-dessous. La recherche libre entre clips, les variantes de sprint ou de strafe et la validation multijoueur restent à traiter.
+
+## Géométrie du terrain et continuité de la trajectoire
+
+`TrajectoryGeometry` projette les points sur les surfaces praticables et limite la trajectoire à l’approche d’un obstacle solide. Les points bloqués ont une vitesse prédite nulle. Il s’agit d’une projection locale prudente, tandis que Roblox résout le déplacement et les collisions réels. Elle ne modélise pas encore le glissement futur le long d’un mur ni la sortie d’une impulsion après son horizon de fin. Les pivots suivent la capture. Les autres impulsions, dont le freinage glissé, emploient l’intégrale du même profil de vitesse que le contrôleur.
+
+Les boucles de marche avant et arrière complètent l’index (37 et 29 images). À 10 Hz, le système peut corriger la phase locale de 0,5 image au maximum, dans une fenêtre de trois images de part et d’autre de la phase courante. Il écarte la correction si la trajectoire prévoit un blocage, un freinage ou un changement marqué de direction. La transition entre marche avant et arrière conserve les fondus du jeu.
+
+En Play solo, une rampe de 15° et un mur ont été créés uniquement dans la session de test. L’indicateur à 0,60 s anticipait environ 0,95 stud de montée au milieu de la rampe et s’arrêtait à X ≈ 15,16 devant la face du mur à X = 15,5. Le même test a mesuré environ 5,8 studs/s sur la pente. Un autre essai a confirmé la présence de la trajectoire pendant un demi-tour en marche. Les assertions couvrent aussi l’intégrale du freinage impulsé et la conservation de la phase en cas de blocage. Validation à deux clients, essais sur une plus grande variété de terrains et couverture des nouveaux clips de sprint restent à effectuer.
 
 ## Décision de conception
 
