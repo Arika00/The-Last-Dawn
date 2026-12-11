@@ -36,6 +36,12 @@ Au relâchement à haute vitesse, si la trajectoire montre une baisse franche de
 
 En Play solo sur plat, le sprint a atteint 19,5 studs/s. Au relâchement, `brake:stopM:1` s’est déclenché à 16,85 studs/s et le personnage est revenu à zéro. En inversant la commande pendant le sprint, la glissade a été déclenchée et le marqueur à 0,60 s est resté visible. Un contrôle en simulation confirme la sélection d’une pose miroir et les tailles d’index. La marche et le sprint à pied sont utilisables sur le prototype. Une banque de captures dédiées aux départs de sprint, aux virages à 90° et aux déplacements latéraux permettrait d’étendre le choix. La validation à deux clients et l’évaluation visuelle de tous les équipements restent ouvertes.
 
+## Correction de la démarche par défaut
+
+Jusqu’à la version 5, le cycle Catwalk restait la marche jouée par défaut. Les premiers changements concernaient surtout la trajectoire, le freinage et le raccord entre animations. La marche et l’arrêt par défaut chargent désormais les captures Standard Walk déjà adaptées au rig du jeu, depuis `Combat.NeutralWalkClips`. La marche utilise sa foulée de 4,6183 studs par cycle et ses propres mouvements de bras et de bassin. Pour lancer un test de comparaison avec Catwalk, définir l’attribut booléen `DH_CompareCatwalk` sur Workspace avant d’appuyer sur Play.
+
+En Play, le nouveau cycle de 35 images et le nouvel arrêt de 35 images sont chargés. Un essai marche–arrêt atteint 6 studs/s, affiche la trajectoire et revient à zéro. Cette correction remplace la démarche précédente. L’équivalence visuelle avec le sample Epic reste à établir avec une banque de captures adaptée au rig du jeu.
+
 ## Décision de conception
 
 Le premier prototype vise un personnage à pied qui répond dès la commande, pose ses appuis au freinage et tourne de façon lisible. Garder le contrôleur actuel et ses poses pendant le premier essai permet de mesurer le gain de la trajectoire prédite et des transitions sans changer simultanément la physique, le combat et le rig. L'objectif suivant est un véritable Motion Matching, qui choisit un **clip et une image d'entrée** à partir de la trajectoire et de la pose actuelle.
