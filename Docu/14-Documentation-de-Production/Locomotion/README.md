@@ -28,6 +28,14 @@ Les boucles de marche avant et arrière complètent l’index (37 et 29 images).
 
 En Play solo, une rampe de 15° et un mur ont été créés uniquement dans la session de test. L’indicateur à 0,60 s anticipait environ 0,95 stud de montée au milieu de la rampe et s’arrêtait à X ≈ 15,16 devant la face du mur à X = 15,5. Le même test a mesuré environ 5,8 studs/s sur la pente. Un autre essai a confirmé la présence de la trajectoire pendant un demi-tour en marche. Les assertions couvrent aussi l’intégrale du freinage impulsé et la conservation de la phase en cas de blocage. Validation à deux clients, essais sur une plus grande variété de terrains et couverture des nouveaux clips de sprint restent à effectuer.
 
+## Transitions de course et de sprint avec les captures existantes
+
+Les familles de départ et d’arrêt possèdent désormais seize entrées chacune. La recherche compare les huit premières images de la capture originale et celles de sa version miroir, afin de choisir le clip, le pied d’appui et l’image d’entrée. Le miroir est calculé dans le repère du rig et ne nécessite aucun asset importé. La boucle de course à l’épée d’armes rejoint l’index de phase.
+
+Au relâchement à haute vitesse, si la trajectoire montre une baisse franche de vitesse et que le personnage se déplace vers l’avant au sol, le système peut lancer l’arrêt avant d’atteindre la vitesse de marche. Ce freinage adapte une capture existante au bas du corps. Le poids augmente à mesure que le personnage ralentit. Une reprise de commande ou une action impulsée interrompt la transition. Le glissement de demi-tour déjà présent garde son mouvement et sa propre animation, avec prévision active.
+
+En Play solo sur plat, le sprint a atteint 19,5 studs/s. Au relâchement, `brake:stopM:1` s’est déclenché à 16,85 studs/s et le personnage est revenu à zéro. En inversant la commande pendant le sprint, la glissade a été déclenchée et le marqueur à 0,60 s est resté visible. Un contrôle en simulation confirme la sélection d’une pose miroir et les tailles d’index. La marche et le sprint à pied sont utilisables sur le prototype. Une banque de captures dédiées aux départs de sprint, aux virages à 90° et aux déplacements latéraux permettrait d’étendre le choix. La validation à deux clients et l’évaluation visuelle de tous les équipements restent ouvertes.
+
 ## Décision de conception
 
 Le premier prototype vise un personnage à pied qui répond dès la commande, pose ses appuis au freinage et tourne de façon lisible. Garder le contrôleur actuel et ses poses pendant le premier essai permet de mesurer le gain de la trajectoire prédite et des transitions sans changer simultanément la physique, le combat et le rig. L'objectif suivant est un véritable Motion Matching, qui choisit un **clip et une image d'entrée** à partir de la trajectoire et de la pose actuelle.
