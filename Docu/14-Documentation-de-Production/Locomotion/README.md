@@ -42,6 +42,22 @@ Jusqu’à la version 5, le cycle Catwalk restait la marche jouée par défaut. 
 
 En Play, le nouveau cycle de 35 images et le nouvel arrêt de 35 images sont chargés. Un essai marche–arrêt atteint 6 studs/s, affiche la trajectoire et revient à zéro. Cette correction remplace la démarche précédente. L’équivalence visuelle avec le sample Epic reste à établir avec une banque de captures adaptée au rig du jeu.
 
+## Étape 1 — Référence de comparaison GASP
+
+Référence de travail retenue : mannequin UEFN du Game Animation Sample, sol plat, locomotion debout et à mains libres. Prendre le mode orienté par le déplacement pour la marche, le sprint et les virages, puis le strafe pour les déplacements latéraux. Dans le sample local 5.9, les bases Sparse dédiées à la marche et au sprint distinguent départs, boucles, arrêts et pivots. Le mode Relaxed/Mover reste une variante à identifier séparément dans l’éditeur pour éviter de mélanger les réglages.
+
+| Séquence à rejouer | Commande de référence | Critère visuel |
+| --- | --- | --- |
+| Départ, marche, arrêt | Avancer environ 1,45 s, relâcher | Délai du premier appui, posture du bassin en marche, glissement du pied à l’arrêt. |
+| Sprint, relâchement | Avancer en sprint environ 3,1 s, relâcher | Montée en vitesse, cadence, distance de freinage et reprise de posture. |
+| Virage 90° | Avancer environ 0,7 s, basculer à droite | Décalage entre la nouvelle direction, le transfert d’appui et la rotation du bassin. |
+| Demi-tour 180° | Avancer environ 0,8 s, commander l’inverse | Appui de pivot, freinage puis accélération dans le sens opposé. |
+| Strafe gauche/droite | Garder le cap et inverser le déplacement latéral | Conservation du cap, écart des pieds et changement de côté sans saut de pose. |
+
+The Last Dawn V6 a été enregistré en Play, sur une aire plate et avec une caméra de trois quarts. La vidéo de référence dure 15 s. Le déplacement latéral utilise la garde comme situation comparable au strafe. Ce test n’altère pas la place enregistrée. La halle de test et la caméra sont temporaires.
+
+Sources visuelles : [démo officielle GASP](https://www.youtube.com/watch?v=4ag7fSlEeKA) et [présentation officielle du sample](https://www.youtube.com/watch?v=mhVp_cC9MLc). Ces vidéos montrent le sample publié et ne constituent pas une capture synchronisée de la version 5.9. Le dossier local n’inclut pas de vidéo de comparaison de locomotion et Unreal Editor 5.9 n’a pas été détecté. Les mesures de parité avec les mêmes commandes restent donc ouvertes. Point d’arrêt avant toute modification du mouvement.
+
 ## Décision de conception
 
 Le premier prototype vise un personnage à pied qui répond dès la commande, pose ses appuis au freinage et tourne de façon lisible. Garder le contrôleur actuel et ses poses pendant le premier essai permet de mesurer le gain de la trajectoire prédite et des transitions sans changer simultanément la physique, le combat et le rig. L'objectif suivant est un véritable Motion Matching, qui choisit un **clip et une image d'entrée** à partir de la trajectoire et de la pose actuelle.
