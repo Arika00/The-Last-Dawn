@@ -8,7 +8,17 @@
 - `ReplicatedStorage.Combat.Locomotion` applique ce même modèle au lissage de la commande. Les taux de départ et de freinage sont distincts et les inversions franches commencent par une phase de freinage quand la locomotion libre pilote le mouvement. Les réglages de poids, d’allure et de contrôle en l’air restent les entrées du modèle.
 - Pour afficher les trois points dans un test solo, ajouter ou mettre à `true` l’attribut booléen `DH_TrajectoryDebug` sur Workspace. Le script `TrajectoryStudioDebug` affiche les repères uniquement dans Studio.
 - **Vérifié en Play solo sur sol plat avec commandes automatisées.** Au départ en marche, environ 2,1 studs/s après 0,10 s, puis 6,0 studs/s à 0,65 s. Après relâchement, environ 1,5 stud/s à +0,10 s et 0,08 stud/s à +0,30 s. La vitesse mesurée revient à zéro. Un essai distinct déclenche le demi-tour animé en pleine marche et affiche les points pendant le pivot. Les contrôles du module couvrent accélération, freinage, inversion, 30/120 Hz, horizons, arrêt, rotation et interpolation de la capture.
-- **Périmètre de la vérification.** La prédiction extrapole la commande courante et ne prévoit pas encore les collisions futures. Le sprint, les pentes et la réplication en multijoueur restent à valider. Pose History et Motion Matching restent des étapes de conception.
+- **Périmètre de la vérification.** La prédiction extrapole la commande courante et ne prévoit pas encore les collisions futures. Les pentes et la réplication en multijoueur restent à valider.
+
+## Pose History et sélection d’image pour la marche
+
+Le module `ReplicatedStorage.Combat.LocomotionMatching` conserve jusqu’à huit échantillons des rotations de hanche, genou et cheville ainsi que de la rotation et de la position locale du bassin. L’échantillonnage se fait à intervalle minimal d’un trentième de seconde, après les couches mocap et avant l’IK. L’historique repart de zéro après un déplacement discontinu, une pause d’échantillonnage ou une sortie du contexte de marche libre.
+
+À l’entrée d’un départ ou d’un arrêt au sol, la trajectoire détermine si la recherche est pertinente. Le score compare la pose et son évolution aux huit premières images du clip correspondant. Pour le départ, il compare aussi les distances cumulées de la capture aux positions prédites. La capture actuelle d’arrêt ne fournit pas de courbe de déplacement. Sa sélection repose donc sur la pose et la continuité, avec la vitesse future comme condition. Le lecteur existant reprend à l’image sélectionnée en conservant ses fondus. Le choix par image reste local au joueur. Les autres personnages utilisent leurs transitions existantes.
+
+En Play solo, deux départs ont sélectionné l’image 4. Les deux arrêts ont sélectionné les images 0 et 4. Des assertions supplémentaires couvrent la capacité du tampon, sa remise à zéro après déplacement discontinu et la sélection d’image sur une pose connue. Avec le vrai raccourci de sprint sur sol plat, le personnage a atteint 19,5 studs/s et s’est immobilisé au relâchement. L’attribut de debug `DH_Match` sur le personnage indique le clip et l’image d’entrée lorsque `DH_TrajectoryDebug` est actif.
+
+La recherche actuelle couvre deux transitions. La recherche continue dans plusieurs clips, les variantes de sprint ou de strafe, les pentes et la validation multijoueur restent à traiter.
 
 ## Décision de conception
 
