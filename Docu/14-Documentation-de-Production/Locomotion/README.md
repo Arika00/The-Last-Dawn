@@ -1,0 +1,75 @@
+# Locomotion de The Last Dawn
+
+**Statut au 11 décembre 2026** · Audit et plan de conception. Les réglages proposés attendent un essai en jeu.
+
+## Décision de conception
+
+Le premier prototype vise un personnage à pied qui répond dès la commande, pose ses appuis au freinage et tourne de façon lisible. Garder le contrôleur actuel et ses poses pendant le premier essai permet de mesurer le gain de la trajectoire prédite et des transitions sans changer simultanément la physique, le combat et le rig. L'objectif suivant est un véritable Motion Matching, qui choisit un **clip et une image d'entrée** à partir de la trajectoire et de la pose actuelle.
+
+## Ce que montre le sample Epic
+
+L’audit croise l’article fourni et le dossier GameAnimationSample décompressé. Le fichier `GameAnimationSample.uproject` indique Unreal **5.9** et active notamment PoseSearch, Chooser, AnimationWarping et Mover. L’inventaire de Content et Config compte 3 891 fichiers `.uasset` et cinq cartes `.umap`. L’examen des symboles dans les fichiers binaires confirme les deux variantes ci-dessous. Les graphes visuels et les réglages exacts des bases restent à inspecter dans Unreal Editor 5.9, dont aucune installation n’a été identifiée sur le poste lors de l’audit. Le sample a été étudié sans exécution.
+
+| Partie | Éléments identifiés et fonctionnement |
+| --- | --- |
+| Déplacement CMC | `Content/Blueprints/SandboxCharacter_CMC.uasset` contient des références à `CalculateMaxAcceleration`, `CalculateBrakingDeceleration` et `CalculateBrakingFriction`. L’AnimBP `SandboxCharacter_CMC_ABP` référence `PoseSearchGenerateTransformTrajectory`. |
+| Déplacement Mover | `SandboxCharacter_Mover` et `SandboxCharacter_Mover_ABP` sont présents. L’AnimBP référence `PoseSearchGenerateTransformTrajectoryWithPredictor` et le Chooser Relaxed. Les deux variantes figurent dans `GM_Sandbox`. |
+| Trajectoire et Pose History | Les deux AnimBP référencent le collecteur Pose History et le nœud Motion Matching. L’article décrit une requête qui combine la trajectoire et un cache de poses échantillonnées sur des os choisis. |
+| Choix de pose | Le Chooser filtre les bases selon le contexte. Pose Search compare ensuite les images indexées suivant le schéma. Les réglages de blend, interruptions et préférence pour la pose en cours limitent les coupures et permettent de réagir rapidement aux changements d’état. |
+| Variété et appuis | `Content/Characters/UEFN_Mannequin/Animations/MotionMatchingData` contient Choosers, schémas, bases et ensembles de normalisation. Les noms identifient des familles dédiées aux départs, arrêts, pivots, boucles et rotations sur place. L’article détaille le steering, le warping, le décalage visuel de la racine et l’IK. |
+
+L’article utilise les anciens noms `CBP_SandboxCharacter` et `ABP_SandboxCharacter`. Pour retrouver les assets locaux, commencer par les noms CMC et Mover ci-dessus. Dans Unreal Editor, les vérifications restantes seraient de relever les horizons de trajectoire, les os du schéma, les poids, les règles exactes des Choosers et de comparer les variantes via leurs outils de debug. Ces valeurs servent de référence, tandis que le réglage de The Last Dawn doit suivre ses propres vitesses et son rig.
+
+## État actuel dans Roblox Studio
+
+Audit statique en mode édition de la place `12112026_2` (92614806784138). Les points ci-dessous décrivent les scripts de cette place et leur configuration. La vérification du comportement en jeu demeure à faire.
+
+| Élément | Déjà présent et point d’intégration |
+| --- | --- |
+| Rig | `StarterPlayer.StarterCharacter` personnalisé, Humanoid R15 avec 15 Motor6D dans le modèle enregistré. Les proportions, chaussures et attaches du jeu font partie du contrôle visuel. |
+| Mouvement | `StarterPlayer.StarterPlayerScripts.CombatClient` alimente le lissage, écrit `WalkSpeed`, gère orientation libre/garde, sprint, freinages et déclenchements de pivots. `ReplicatedStorage.Combat.Locomotion` lisse l’entrée, adapte l’intensité du stick et possède un repli natif si le lissage échoue. |
+| Poses | `Locomotion` utilise `MocapLoco` et les couches procédurales. Marche avant/arrière, départ, arrêt, demi-tour, escaliers, saut et réception sont déjà traités. La phase de marche suit la distance réellement parcourue, et le module applique l’IK des pieds après assemblage des couches. Certaines courses armées disposent de clips dédiés. |
+| Combat et réseau | `CombatClient` et `CombatServer` contrôlent ou consomment des impulsions et des états. Les pivots et glissades ont déjà un chemin d’effets `LocoFx`. Endurance, poids, monture et caméra interagissent avec le déplacement. La locomotion de base doit céder pendant les actions qui prennent la main. |
+
+## Faisabilité et réutilisation
+
+| Fonction | Portage Roblox proposé |
+| --- | --- |
+| Trajectoire | Module Luau prédictif partagé avec le modèle de déplacement. Entrées distinctes pour direction demandée, vitesse mesurée et orientation. Échantillonner position et cap futurs en espace local, par exemple à 0,15 / 0,30 / 0,60 s. Intégrer accélération, freinage et vitesse angulaire avec pas de temps borné. Démarrer avec le sol et limiter les prédictions vers les murs après mesure des écarts. |
+| Accélération et décélération | Mesurer le lissage existant et utiliser le même modèle pour prédire. Vitesse cible issue des règles actuelles, freinage distinct de la montée en vitesse et rotation contrôlée. Tester `ControllerManager` / `GroundController` via la Character Controller Library dans une copie si le contrôleur en place limite le résultat. Évaluer collisions, pentes, saut et impulsions avant toute migration. |
+| Pivots et rotations | Détecter un changement d’appui en comparant vitesse réelle et direction future au-dessus d’une vitesse minimale. Petits angles traités par rotation progressive, virages serrés par pivots signés et freinage, rotations sur place réservées aux contextes où un cap est demandé à faible vitesse. Une animation commencée peut être interrompue par une action prioritaire ou une nouvelle intention nette. |
+| Pose History | Tampon circulaire par personnage suivi, échantillonné initialement à 30 Hz. Conserver positions locales et vitesses de bassin, pieds et éventuellement genoux, phase et état d’appui. Échantillonner la pose de locomotion effectivement mélangée, avant l’IK et les gestes de combat pour la comparer avec les mêmes caractéristiques hors ligne. Réinitialiser sur respawn, téléportation et sortie de monture. |
+| Chooser | Filtrage Luau par locomotion au sol/en l’air, allure, mode de rotation et famille de transition. Garde et actions prioritaires entrent dans le filtrage ou prennent la main selon le contexte. |
+| Motion Matching | Préindexer les images des clips autorisés hors ligne. Chercher à cadence bornée dans la famille choisie et dès un changement d’intention important. Score pondéré sur la trajectoire, la pose, le pied d’appui et la continuité. Le résultat donne clip, image d’entrée, profil de fondu et phase. Roblox exécute la recherche via Luau. |
+| Lecture, rotation visuelle et IK | Réutiliser le lecteur de poses et la couche IK du rig pour le prototype. Les Animation Graphs peuvent servir aux mélanges et états d’une future voie native si le test confirme l’entrée à l’image requise et la cohabitation avec les couches existantes. `AnimationTrack.TimePosition` est locale et requiert un track déjà en lecture. La translation réelle reste pilotée par la simulation, avec animation sur place et cadence alignée sur la distance parcourue. |
+
+**Scripts Epic directement réutilisables dans Roblox : aucun identifié.** Les graphes et bases sont des assets binaires Unreal, les nœuds référencent des API Unreal, et le dossier contient un binaire d’éditeur sans source C++ de projet inventoriée. Réécrire en Luau le principe de `GenerateTrajectory`, `UpdateStates`, `IsStarting`, `IsPivoting`, du Chooser et du score de pose. Réemployer en priorité les modules du jeu `Locomotion` et `MocapLoco`, leurs données de distance et leur gestion des appuis.
+
+**Provenance des clips.** La page publique du sample Fab affiche un champ de licence sans valeur exploitable. Le régime applicable à la copie acquise et à une utilisation Roblox reste à confirmer d’après le reçu, la licence associée et, si nécessaire, les précisions d’Epic. Le plan repose sur les animations du jeu dont les droits sont vérifiés et sur de nouvelles animations originales ou autorisées. Le dépôt GitHub est public. Tout dépôt d’assets sources nécessiterait des droits de redistribution adaptés.
+
+## Plan d’action
+
+1. **Établir la référence.** Capturer une marche, une course, un sprint, un arrêt au relâchement, les virages à 45°/90°/180°, la garde, un saut et une réception. Mesurer délai entrée → changement de vitesse, distance d’arrêt, délai de rotation, glissement du pied planté et fréquence de changement de clip. Relever les limites actuelles d’endurance et de poids. Faire ces essais sur plat, pente, escaliers et contre un obstacle.
+2. **Brancher l’observation sur le système actuel.** Séparer commande brute, déplacement physique et intention d’animation à partir des entrées déjà traitées par `CombatClient` et `Locomotion`. Visualiser trajectoire et cap, comparer chaque point prédit à la position réellement atteinte, puis affiner accélération, freinage et rotations. Conserver une bascule locale pour comparer avec l’état actuel.
+3. **Prototyper les transitions au sol.** Sur le rig existant, choisir par contexte départ, boucle, arrêt et pivot. Synchroniser les poses avec la vitesse et les appuis. Réutiliser l’IK et les clips présents. Tester les reprises de commande pendant un arrêt ou un pivot et les transitions rapides près d’un mur. Cette étape valide la sensation et fournit une référence pour la recherche de poses.
+4. **Préparer et essayer le Motion Matching.** Générer les caractéristiques de chaque clip hors ligne avec le même repère, les mêmes horizons et les mêmes articulations que la requête Luau. Extraire ou annoter la trajectoire avant de retirer le déplacement des clips. Exclure les fins sans horizon valide, sauf boucles refermées ou arrêts correctement annotés. Normaliser les familles de caractéristiques et favoriser la poursuite du clip actuel si l’amélioration est faible. Démarrer par une recherche linéaire sur le sous-ensemble actif à 10–15 Hz, puis profiler avant de complexifier l’index. Afficher score, clip, image, phase et raison du changement. Comparer les résultats au prototype de l’étape 3.
+5. **Valider l’intégration multijoueur.** Le joueur local calcule les poses sans attente réseau. Tester le chemin existant et, si nécessaire, synchroniser un événement de transition avec clip, instant et phase de départ, à fréquence bornée. Éviter la diffusion des poses ou de la trajectoire à chaque image. La simulation et les règles de combat restent indépendantes du choix du clip. Vérifier les vues locale et distante avec deux clients, puis à plusieurs fréquences d’images et sur un appareil modeste. Contrôler sprint/endurance, poids, garde, attaque, esquive, équipement, mort/respawn, monture et couverture clavier/manette/tactile.
+
+La première livraison vise la locomotion libre à pied. La garde et les actions actuelles restent dans la matrice de compatibilité. Des clips supplémentaires de garde, les transitions complexes et le choix d’un éventuel nouveau contrôleur viennent après la comparaison des prototypes.
+
+## Animations à prévoir
+
+| Priorité | Clips |
+| --- | --- |
+| Réutiliser pour le prototype | Idle, marche avant/arrière, départ et arrêt de marche, demi-tours existants, course existante, saut et réception. Vérifier chaque clip sur le rig et avec les vêtements utilisés en jeu. |
+| Produire si l’audit visuel confirme le manque | Départ et freinage de course/sprint, variantes pied gauche/droit, pivots de course à 90° et 180° avec reprise d’appui. Vérifier la couverture de `turnrun` avant d’en refaire. Miroir acceptable pour un mouvement symétrique sans arme après vérification. |
+| Étendre après validation | Départs et arrêts latéraux, déplacements de garde gauche/droite et diagonaux, rotations sur place 90°/180°, ainsi que les réceptions plus lourdes si le jeu distingue ces cas. |
+
+Chaque nouveau clip documente son rig, son origine, sa durée, l’allure, le cap, les contacts de pieds, la vitesse naturelle et la trajectoire de référence. Un rig R15 personnalisé justifie une passe d’adaptation avec la morphologie et les vêtements du jeu.
+
+## Références
+
+- [Epic Games · Game Animation Sample](https://dev.epicgames.com/documentation/unreal-engine/game-animation-sample-project-in-unreal-engine)
+- [Fab · Fiche du sample](https://www.fab.com/listings/880e319a-a59e-4ed2-b268-b32dac7fa016) et [conditions standard Fab](https://www.fab.com/eula?lang=fr)
+- [Roblox · Character Controller Library](https://create.roblox.com/docs/characters/character-controller-library/quick-start) et [GroundController](https://create.roblox.com/docs/reference/engine/classes/GroundController)
+- [Roblox · Animation Graph Editor](https://create.roblox.com/docs/animation/graph-editor), [Animator](https://create.roblox.com/docs/reference/engine/classes/Animator) et [AnimationTrack](https://create.roblox.com/docs/reference/engine/classes/AnimationTrack)
