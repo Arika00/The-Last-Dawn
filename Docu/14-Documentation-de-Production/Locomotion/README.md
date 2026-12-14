@@ -58,6 +58,14 @@ The Last Dawn V6 a été enregistré en Play, sur une aire plate et avec une cam
 
 Sources visuelles : [démo officielle GASP](https://www.youtube.com/watch?v=4ag7fSlEeKA) et [présentation officielle du sample](https://www.youtube.com/watch?v=mhVp_cC9MLc). Ces vidéos montrent le sample publié et ne constituent pas une capture synchronisée de la version 5.9. Le dossier local n’inclut pas de vidéo de comparaison de locomotion et Unreal Editor 5.9 n’a pas été détecté. Les mesures de parité avec les mêmes commandes restent donc ouvertes. Point d’arrêt avant toute modification du mouvement.
 
+## Étape 2 — Aperçu des allures sur le R15
+
+La marche Standard Walk de la V6 a servi de base. Deux prises originales générées avec AutoAnim (assets Roblox 87527345917798 et 103848946180164) ont fourni des cycles de course et de sprint de 20 et 18 poses. Les cycles ont été raccordés et adaptés au R15 personnalisé dans une session de la place `12112026_2`.
+
+Le test sur sol plat a atteint environ 6 studs/s en marche et 19,5 en sprint. La cadence visuelle rapide est plafonnée à 1,95–2,25 cycles/s. Ce plafond peut laisser du glissement aux pieds. La comparaison chiffrée avec GASP reste ouverte.
+
+La vidéo de profil sert à la validation de cette étape. La connexion à la place de test n’était plus disponible lors de la sauvegarde, qui reste non confirmée. Aucune modification n’a été appliquée à la place `010` pendant cette étape.
+
 ## Décision de conception
 
 Le premier prototype vise un personnage à pied qui répond dès la commande, pose ses appuis au freinage et tourne de façon lisible. Garder le contrôleur actuel et ses poses pendant le premier essai permet de mesurer le gain de la trajectoire prédite et des transitions sans changer simultanément la physique, le combat et le rig. L'objectif suivant est un véritable Motion Matching, qui choisit un **clip et une image d'entrée** à partir de la trajectoire et de la pose actuelle.
