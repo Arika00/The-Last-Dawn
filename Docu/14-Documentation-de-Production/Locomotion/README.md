@@ -66,6 +66,8 @@ Le test sur sol plat a atteint environ 6 studs/s en marche et 19,5 en sprint. La
 
 La version 8 a été sauvegardée sur la place de test `12112026_2`. Les bras des deux cycles ont été corrigés dans `Combat.UnarmedGaits`. Les épaules s’ouvrent de 4°, le balancement suit la jambe opposée et les mains restent dans l’axe des avant-bras. Un contrôle géométrique des poses clés et intermédiaires montre un dégagement latéral minimal d’environ 0,056 stud entre la largeur du torse et les avant-bras ou les mains. Une nouvelle capture de profil en Play est disponible pour validation. La place `010` n’a pas reçu ces modifications.
 
+Le réglage suivant reprend le mouvement des bras de la vidéo de référence fournie par Samy : main avant remontée vers le bas de la poitrine et coude opposé vers l’arrière. La flexion varie de 64° à 94° en course et de 70° à 100° en sprint. Le dégagement minimal mesuré aux poses clés et aux quarts d’interpolation est d’environ 0,045 stud pour les avant-bras et les mains sur le rig de base. Le test Play a été filmé de profil. Validation visuelle de l’étape 2 en attente.
+
 ## Décision de conception
 
 Le premier prototype vise un personnage à pied qui répond dès la commande, pose ses appuis au freinage et tourne de façon lisible. Garder le contrôleur actuel et ses poses pendant le premier essai permet de mesurer le gain de la trajectoire prédite et des transitions sans changer simultanément la physique, le combat et le rig. L'objectif suivant est un véritable Motion Matching, qui choisit un **clip et une image d'entrée** à partir de la trajectoire et de la pose actuelle.
