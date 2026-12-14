@@ -64,7 +64,7 @@ La marche Standard Walk de la V6 a servi de base. Deux prises originales génér
 
 Le test sur sol plat a atteint environ 6 studs/s en marche et 19,5 en sprint. La cadence visuelle rapide est plafonnée à 1,95–2,25 cycles/s. Ce plafond peut laisser du glissement aux pieds. La comparaison chiffrée avec GASP reste ouverte.
 
-La vidéo de profil sert à la validation de cette étape. La connexion à la place de test n’était plus disponible lors de la sauvegarde, qui reste non confirmée. Aucune modification n’a été appliquée à la place `010` pendant cette étape.
+La version 8 a été sauvegardée sur la place de test `12112026_2`. Les bras des deux cycles ont été corrigés dans `Combat.UnarmedGaits`. Les épaules s’ouvrent de 4°, le balancement suit la jambe opposée et les mains restent dans l’axe des avant-bras. Un contrôle géométrique des poses clés et intermédiaires montre un dégagement latéral minimal d’environ 0,056 stud entre la largeur du torse et les avant-bras ou les mains. Une nouvelle capture de profil en Play est disponible pour validation. La place `010` n’a pas reçu ces modifications.
 
 ## Décision de conception
 
