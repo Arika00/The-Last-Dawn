@@ -1,5 +1,5 @@
 -- ClassesServer (23/12) : choix de classe et progression par attributs, payée en PIÈCES D'ARGENT. LE SERVEUR FAIT FOI :
--- l'interface (ClassesProgression) n'envoie que la liste des niveaux voulus ; plafonds, ordre de l'arbre et prix sont recalculés ici.
+-- l'interface (ClassesProgression) n'envoie que la liste des niveaux voulus ; plafonds et prix sont recalculés ici.
 -- Commandes : /classe [nom]   /ameliorer <attribut> [nombre]
 --   admin (AdminMenu.Config) : /attributs   /argent <n>   /rang <1-8>   /reinit
 -- Sauvegarde : DataStore "Classes_v1", clé User_<UserId> (bourse du joueur, et niveaux gardés séparément pour chaque classe).
@@ -46,7 +46,11 @@ local function nettoyer(d)
 		if R.CLASSE[id] and type(f) == "table" then
 			local g = { at = {} }
 			for a, n in pairs(type(f.at) == "table" and f.at or {}) do
-				if R.ATTRIBUTS[a] then g.at[a] = entier(n, C.NIVEAU_MIN, C.NIVEAU_MIN, R.plafond(id, a)) end
+				if a == "Execution" and type(n) == "number" then -- attribut supprimé le 23/12 : ce qu'il a coûté est rendu
+					for x = C.NIVEAU_MIN + 1, math.min(n, C.NIVEAU_MAX) do
+						for _, t in ipairs(C.COUTS) do if x <= t[1] then pr.pieces += t[2] * C.PRIX_POINT break end end
+					end
+				elseif R.ATTRIBUTS[a] then g.at[a] = entier(n, C.NIVEAU_MIN, C.NIVEAU_MIN, R.plafond(id, a)) end
 			end
 			pr.classes[id] = g
 		end
@@ -89,7 +93,7 @@ local function publier(p)
 	local nom, k, part
 	if pr.classe then nom, k, part = R.symbole(R.general(pr.classe, niv)) end
 	p:SetAttribute("Symbole", nom)
-	p:SetAttribute("SymboleIndex", k)   -- 1 à 11 : symbole au-dessus de la tête
+	p:SetAttribute("SymboleIndex", k)   -- 1 à 11 : symbole du niveau général
 	p:SetAttribute("SymbolePart", part) -- 0..1 : chemin vers le symbole suivant
 	p:SetAttribute("Sceau", C.SCEAUX[pr.rang])
 	vie(p, p.Character)
@@ -178,11 +182,6 @@ local function acheter(p, voulu)
 		nb += 1
 	end
 	if nb == 0 then return false, "Rien à améliorer." end
-	local function niv(a) return vise[a] or C.NIVEAU_MIN end
-	for a in pairs(voulu) do
-		local ok, avant = R.ouvert(id, a, niv)
-		if not ok then return false, R.ATTRIBUTS[a].nom .. " : améliore d'abord " .. R.ATTRIBUTS[avant].nom .. "." end
-	end
 	if prix > pr.pieces then return false, ("Il te manque %d pièces d'argent."):format(prix - pr.pieces) end
 	pr.pieces -= prix
 	f.at = vise

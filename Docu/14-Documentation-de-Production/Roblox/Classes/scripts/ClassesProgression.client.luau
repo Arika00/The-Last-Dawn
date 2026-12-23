@@ -19,7 +19,7 @@ local player = Players.LocalPlayer
 local TOUCHE = Enum.KeyCode.N
 local L, H = 1084, 620        -- taille de la fenêtre (référence 1280 x 720)
 local X0, COL, PAS_COL = 276, 154, 160 -- branches : départ, largeur, écart
-local Y0, PAS = 84, 68        -- attributs : départ, écart
+local Y0, PAS = 86, 80        -- attributs : départ, écart
 local hex = Color3.fromHex
 local CHARBON, FER, PIERRE, IVOIRE, AMBRE = hex("171917"), hex("292B28"), hex("8C8A7E"), hex("D8D1BC"), hex("C98A45")
 local VIDE, ETEINT, ROUGE = hex("3B3D36"), hex("0D0E0C"), hex("C25B45")
@@ -110,9 +110,8 @@ for b, cat in ipairs(C.CATEGORIES) do
 	K.box(arbre, x, 64, COL - 10, 2, teinte, 0, 2)
 	noeuds[b] = {}
 	for i = 1, #cat.attributs do
-		local n = { teinte = teinte }
+		local n = {}
 		local y = Y0 + (i - 1) * PAS
-		if i > 1 then n.lien = K.box(arbre, x + 23, y - 20, 2, 18, VIDE, 0, 2) end
 		n.b = K.new("TextButton", { Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(x - 4, y - 4), Size = UDim2.fromOffset(COL, 58),
 			BackgroundColor3 = hex("4A4334"), BackgroundTransparency = 1, ZIndex = 2 }, arbre)
 		K.new("UICorner", { CornerRadius = UDim.new(0, 4) }, n.b)
@@ -161,16 +160,12 @@ local function coutPrevu()
 	return s
 end
 local function argent() return player:GetAttribute("PiecesArgent") or 0 end
--- un attribut préparé dont le précédent est redescendu n'est plus permis
+-- retire ce qui n'est plus une amélioration (déjà payé, classe changée)
 local function nettoyer()
 	local cl = classe()
 	if not cl then prevu = {} return end
-	local encore = true
-	while encore do
-		encore = false
-		for id, n in pairs(prevu) do
-			if n <= reel(id) or not R.ouvert(cl.id, id, niv) then prevu[id] = nil; encore = true break end
-		end
+	for id, n in pairs(prevu) do
+		if n <= reel(id) then prevu[id] = nil end
 	end
 end
 
@@ -207,45 +202,39 @@ local function dessiner()
 			local n = noeuds[b][i]
 			n.id = a.id
 			local r, v, cap = reel(a.id), niv(a.id), cl.max[a.id]
-			local ouvert = R.ouvert(cl.id, a.id, niv)
 			local ks, fr = R.segment(v)
 			local kr, frr = R.segment(r)
 			local kc = R.segment(cap)
 			n.nom.Text = K.txt(a.nom)
-			n.nom.TextColor3 = ouvert and (cap == C.NIVEAU_MAX and AMBRE or IVOIRE) or hex("6A6960")
+			n.nom.TextColor3 = cap == C.NIVEAU_MAX and AMBRE or IVOIRE
 			symbole(n.ico, ks)
-			n.ico.ImageColor3 = ouvert and Color3.new(1, 1, 1) or hex("2B2C28")
 			for j, s in ipairs(n.seg) do
 				s.fond.Visible = j <= kc -- rien après le plafond de la classe
-				s.fond.BackgroundTransparency = ouvert and 0 or 0.45
 				local function largeur(kk, f) return UDim2.new(j < kk and 1 or (j == kk and f or 0), 0, 1, 0) end
-				s.plein.Size = ouvert and largeur(kr, frr) or UDim2.new()
-				s.prevu.Size = ouvert and largeur(ks, fr) or UDim2.new()
+				s.plein.Size = largeur(kr, frr)
+				s.prevu.Size = largeur(ks, fr)
 			end
-			if n.lien then n.lien.BackgroundColor3 = ouvert and n.teinte or VIDE end
-			local aPrix = ouvert and v < cap
+			local aPrix = v < cap
 			n.piece.Visible = aPrix
 			n.prix.Position = UDim2.fromOffset(aPrix and 71 or 54, 37)
 			n.prix.FontFace = aPrix and CHIFFRES or K.FONT
-			n.prix.Text = K.txt(aPrix and nombre(R.prix(cl.id, a.id, v + 1)) or (ouvert and "Plafond atteint" or "Fermé"))
+			n.prix.Text = K.txt(aPrix and nombre(R.prix(cl.id, a.id, v + 1)) or "Plafond atteint")
 			n.b.BackgroundTransparency = choisi == a.id and 0.6 or 1
 		end
 	end
 	-- attribut choisi
 	if not choisi then choisi = cl.arbre[1].attributs[1].id return dessiner() end
 	local a, cap, v = R.ATTRIBUTS[choisi], cl.max[choisi], niv(choisi)
-	local ouvert, avant = R.ouvert(cl.id, choisi, niv)
 	dNom.Text = K.txt(a.nom)
 	dTexte.Text = K.txt(C.DESCRIPTIONS[choisi] or "")
 	local reste = argent() - coutPrevu()
 	local nomA, nomC = R.symbole(v), R.symbole(cap)
 	local etat, coul = nomA .. "  ·  plafond : " .. nomC, PIERRE
-	if not ouvert then etat, coul = "S'ouvre avec " .. R.ATTRIBUTS[avant].nom .. " au symbole " .. R.symbole(C.SEUIL_DEBLOCAGE), AMBRE
-	elseif v >= cap then etat, coul = "Plafond de la classe atteint : " .. nomC, AMBRE end
+	if v >= cap then etat, coul = "Plafond de la classe atteint : " .. nomC, AMBRE end
 	if message then etat, coul = message[1], message[2] end
 	dEtat.Text, dEtat.TextColor3 = K.txt(etat), coul
 	bMoins.maj(prevu[choisi] ~= nil, false)
-	bPlus.maj(ouvert and v < cap and R.prix(cl.id, choisi, v + 1) <= reste, false)
+	bPlus.maj(v < cap and R.prix(cl.id, choisi, v + 1) <= reste, false)
 	bSuiv.maj(bPlus.actif, false)
 	local c = coutPrevu()
 	total.Text = nombre(c)
@@ -258,7 +247,7 @@ local function plus()
 	local cl = classe()
 	if not (cl and choisi) then return false end
 	local v = niv(choisi)
-	if not R.ouvert(cl.id, choisi, niv) or v >= cl.max[choisi] then return false end
+	if v >= cl.max[choisi] then return false end
 	if coutPrevu() + R.prix(cl.id, choisi, v + 1) > argent() then
 		message = { "Pas assez de pièces d'argent.", ROUGE }
 		return false

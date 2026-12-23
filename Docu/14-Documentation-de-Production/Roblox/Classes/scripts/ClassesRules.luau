@@ -34,7 +34,7 @@ function R.m(model, id)
 end
 -- ===== PLAFONDS ET ARBRE DE LA CLASSE =====
 for _, cl in ipairs(C.CLASSES) do
-	cl.max, cl.arbre, cl.avant = {}, {}, {}
+	cl.max, cl.arbre = {}, {}
 	for _, cat in ipairs(C.CATEGORIES) do
 		local branche = {}
 		for i, a in ipairs(cat.attributs) do
@@ -48,7 +48,6 @@ for _, cl in ipairs(C.CLASSES) do
 			if mx ~= my then return mx > my end
 			return rang[x.id] < rang[y.id]
 		end)
-		for i = 2, #branche do cl.avant[branche[i].id] = branche[i - 1].id end
 		table.insert(cl.arbre, { categorie = cat, attributs = branche })
 	end
 end
@@ -56,12 +55,6 @@ function R.plafond(classeId, id)
 	local cl = CLASSE[classeId]
 	return cl and cl.max[id] or C.NIVEAU_MIN
 end
--- attribut ouvert ? niv(id) -> niveau. Renvoie aussi l'attribut qui bloque.
-function R.ouvert(classeId, id, niv)
-	local av = CLASSE[classeId].avant[id]
-	return av == nil or niv(av) >= C.SEUIL_DEBLOCAGE, av
-end
-
 -- ===== PRIX (pièces d'argent) =====
 -- prix du cran qui fait atteindre « niveau »
 function R.prix(classeId, id, niveau)
@@ -120,15 +113,14 @@ end
 function R.multCoutAttaque(player)
 	return 1 - R.v(player, "Enchainement") * R.serie(player)
 end
--- multiplicateur de dégâts d'un joueur. a = { kind, apresParade, apresEsquive } ; vie = part de vie de la cible (0..1)
+-- multiplicateur de dégâts d'un joueur. a = { kind, apresParade, apresEsquive }
 local PAR_COUP = { signature = "ForceBrute", heavy = "ForceBrute", saut = "ForceBrute",
 	light = "Dexterite", dos = "Dexterite", thrust = "Perforation" }
-function R.multDegats(player, a, vie)
+function R.multDegats(player, a)
 	local b = PAR_COUP[a.kind] and R.v(player, PAR_COUP[a.kind]) or 0
 	b += R.v(player, "Elan") * R.serie(player)
 	if a.apresParade then b += R.v(player, "Riposte") end
 	if a.apresEsquive then b += R.v(player, "ContreAttaque") end
-	if vie < C.EXECUTION_SEUIL then b += R.v(player, "Execution") end
 	return 1 + math.min(b, C.DEGATS_BONUS_MAX)
 end
 

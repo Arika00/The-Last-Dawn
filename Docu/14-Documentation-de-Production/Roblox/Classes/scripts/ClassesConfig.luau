@@ -22,11 +22,10 @@ C.PRIX_CLASSE = { { 66, 1.3 }, { 94, 1 }, { 99, 0.8 } } -- { plafond de la class
 -- Chaque classe a son plafond par attribut (table « plafonds » des CLASSES). Un plafond est toujours le DERNIER cran d'un
 -- symbole, pour que « attribut au maximum » corresponde à un symbole entièrement rempli.
 C.PLAFONDS = { S = 99, A = 94, B = 87, C = 80, D = 73, E = 66, F = 59 }
--- Arbre : dans chaque branche (catégorie), les attributs sont rangés du plus fort au plus faible POUR CETTE CLASSE ; le premier
--- est ouvert, chacun des suivants s'ouvre quand le précédent atteint ce niveau (32 = symbole « Épée simple »)
-C.SEUIL_DEBLOCAGE = 32
+-- Aucun verrou : tous les attributs s'améliorent dès le départ, dans l'ordre voulu (le joueur compose son build).
+-- Dans la fenêtre, chaque branche est seulement rangée du plafond le plus haut au plus bas pour la classe.
 
--- coût du point qui fait ATTEINDRE un niveau : { jusqu'à ce niveau, coût }
+-- points de coût du cran qui fait ATTEINDRE un niveau : { jusqu'à ce niveau, coût }
 C.COUTS = { { 50, 1 }, { 70, 2 }, { 80, 3 }, { 90, 5 }, { 95, 8 }, { 99, 12 } }
 
 -- ===== ATTRIBUTS =====
@@ -41,7 +40,6 @@ C.CATEGORIES = {
 		{ id = "Perforation", nom = "Perforation", max = 0.12 },           -- dégâts : estoc
 		{ id = "Impact", nom = "Puissance d'impact", max = 0.20 },         -- endurance retirée à l'adversaire qui bloque
 		{ id = "Elan", nom = "Élan", max = 0.03 },                         -- dégâts PAR coup réussi d'affilée (SERIE.max coups)
-		{ id = "Execution", nom = "Exécution", max = 0.12 },               -- dégâts contre une cible sous EXECUTION_SEUIL (nom provisoire)
 	} },
 	{ id = "Technique", nom = "Technique martiale", attributs = { -- nom de catégorie provisoire
 		{ id = "Enchainement", nom = "Enchaînement", max = 0.06 },         -- coût d'endurance en moins PAR coup réussi d'affilée
@@ -80,7 +78,6 @@ C.DESCRIPTIONS = {
 	ForceBrute = "Renforce le coup imparable et le coup en course.", Dexterite = "Renforce les attaques légères.",
 	Perforation = "Améliore les dégâts des estocs.", Impact = "Retire plus d'endurance à l'adversaire qui bloque.",
 	Elan = "Chaque coup réussi d'affilée frappe plus fort. Perdu si l'adversaire bloque ou pare.",
-	Execution = "Améliore les dégâts contre les ennemis gravement blessés.",
 	Enchainement = "Chaque coup réussi d'affilée réduit le coût du suivant.", Riposte = "Augmente les dégâts après une parade réussie.",
 	Feinte = "Réduit l'endurance dépensée pour annuler une attaque.", ContreAttaque = "Renforce l'attaque qui suit une esquive réussie.",
 	Maitrise = "Améliore la technique propre à l'arme. Sans effet pour l'instant.",
@@ -97,14 +94,12 @@ C.DESCRIPTIONS = {
 -- ===== PLAFONDS ET FENÊTRES =====
 C.DEGATS_BONUS_MAX = 0.25   -- les bonus de dégâts s'ADDITIONNENT et ne dépassent jamais +25 % : l'adresse reste décisive
 C.SERIE = { max = 3, duree = 6 } -- Élan / Enchaînement : coups réussis comptés, s sans toucher avant de tout perdre
-C.EXECUTION_SEUIL = 0.30    -- « gravement blessé » : sous 30 % de vie
 C.CONTRE_FENETRE = 1.5      -- s après une esquive réussie pour lancer la contre-attaque
 
 -- ===== CE QUE LES AUTRES VOIENT =====
--- symbole d'un attribut = son niveau. Symbole au-dessus de la tête = niveau GÉNÉRAL, sur la même échelle de 25 à 100 :
+-- symbole d'un attribut = son niveau. Grand symbole de la fenêtre = niveau GÉNÉRAL, sur la même échelle de 25 à 100 :
 -- part du potentiel de la classe déjà achetée, pondérée par son profil (100 = tous les plafonds de la classe atteints).
 -- Toutes les classes peuvent donc atteindre l'éclipse, chacune par son propre chemin.
-C.SYMBOLE_TETE = true       -- symbole 3D au-dessus de la tête (temporaire) ; false = coupé
 C.SYMBOLES = {
 	{ 25, "Lame brisée" }, { 32, "Épée simple" }, { 39, "Épées croisées" }, { 46, "Bouclier" }, { 53, "Casque" },
 	{ 60, "Casque ailé" }, { 67, "Couronne de lauriers" }, { 74, "Couronne de fer" }, { 81, "Couronne ailée" },
@@ -122,11 +117,11 @@ C.CLASSES = {
 	{ id = "Chevalier", nom = "Chevalier", armes = { { "Épée d'armes", "MainDroite" } },
 		profil = { Offense = 0.2, Technique = 0.25, Defense = 0.25, Mobilite = 0.1, Condition = 0.2 },
 		plafonds = { Offense = "C", Technique = "B", Defense = "B", Mobilite = "D", Condition = "B",
-			Riposte = "S", Parade = "S", Stabilite = "S", Blocage = "A", ContreAttaque = "A", Endurance = "A", Dexterite = "B", Execution = "D", Furtivite = "F" } },
+			Riposte = "S", Parade = "S", Stabilite = "S", Blocage = "A", ContreAttaque = "A", Endurance = "A", Dexterite = "B", Furtivite = "F" } },
 	{ id = "Mercenaire", nom = "Mercenaire", armes = { { "Grande épée nordique", "MainDroite" } },
 		profil = { Offense = 0.35, Technique = 0.15, Defense = 0.15, Mobilite = 0.1, Condition = 0.25 },
 		plafonds = { Offense = "B", Technique = "D", Defense = "C", Mobilite = "D", Condition = "B",
-			ForceBrute = "S", Execution = "S", PortCharge = "S", Impact = "A", Vitalite = "A", Tenacite = "B", Feinte = "E", Furtivite = "F" } },
+			ForceBrute = "S", Impact = "S", PortCharge = "S", Vitalite = "A", Tenacite = "B", Feinte = "E", Furtivite = "F" } },
 	{ id = "Berserker", nom = "Berserker", armes = { { "Hache à une main", "MainDroite" }, { "Hache à une main", "MainGauche" } },
 		profil = { Offense = 0.4, Technique = 0.15, Defense = 0.05, Mobilite = 0.15, Condition = 0.25 },
 		plafonds = { Offense = "B", Technique = "C", Defense = "E", Mobilite = "C", Condition = "B",
@@ -134,7 +129,7 @@ C.CLASSES = {
 	{ id = "Assassin", nom = "Assassin", armes = { { "Dague d'Aldrenord", "MainDroite" }, { "Dague d'Aldrenord", "MainGauche" } },
 		profil = { Offense = 0.2, Technique = 0.35, Defense = 0.05, Mobilite = 0.3, Condition = 0.1 },
 		plafonds = { Offense = "C", Technique = "A", Defense = "F", Mobilite = "A", Condition = "D",
-			ContreAttaque = "S", Furtivite = "S", Esquive = "S", Dexterite = "A", Execution = "A", Souffle = "B", ForceBrute = "F", Impact = "F", PortCharge = "F", Tenacite = "D" } },
+			ContreAttaque = "S", Furtivite = "S", Esquive = "S", Dexterite = "A", Souffle = "B", ForceBrute = "F", Impact = "F", PortCharge = "F", Tenacite = "D" } },
 	{ id = "Gardien", nom = "Gardien", armes = { { "Lance nordique", "MainDroite" }, { "Bouclier nordique", "MainGauche" } },
 		profil = { Offense = 0.1, Technique = 0.15, Defense = 0.4, Mobilite = 0.05, Condition = 0.3 },
 		plafonds = { Offense = "D", Technique = "C", Defense = "A", Mobilite = "E", Condition = "A",
@@ -142,7 +137,7 @@ C.CLASSES = {
 	{ id = "Briseur", nom = "Briseur", armes = { { "Marteau de recrue", "MainDroite" } },
 		profil = { Offense = 0.35, Technique = 0.05, Defense = 0.25, Mobilite = 0.05, Condition = 0.3 },
 		plafonds = { Offense = "B", Technique = "D", Defense = "B", Mobilite = "E", Condition = "A",
-			Impact = "S", ForceBrute = "S", Vitalite = "S", Execution = "A", Robustesse = "A", Stabilite = "A", Dexterite = "E", Perforation = "E", Parade = "D", Feinte = "F", Furtivite = "F" } },
+			Impact = "S", ForceBrute = "S", Vitalite = "S", Robustesse = "A", Stabilite = "A", Dexterite = "E", Perforation = "E", Parade = "D", Feinte = "F", Furtivite = "F" } },
 	{ id = "Duelliste", nom = "Duelliste", sansCoups = true, armes = { { "Rapière", "MainDroite" } },
 		profil = { Offense = 0.2, Technique = 0.4, Defense = 0.1, Mobilite = 0.2, Condition = 0.1 },
 		plafonds = { Offense = "C", Technique = "A", Defense = "D", Mobilite = "B", Condition = "C",
@@ -154,7 +149,7 @@ C.CLASSES = {
 	{ id = "Archer", nom = "Archer", sansCoups = true, armes = { { "Arc nordique", "MainDroite" } },
 		profil = { Offense = 0.3, Technique = 0.15, Defense = 0.05, Mobilite = 0.35, Condition = 0.15 },
 		plafonds = { Offense = "C", Technique = "C", Defense = "E", Mobilite = "A", Condition = "B",
-			Perforation = "S", Vitesse = "S", Esquive = "S", Execution = "A", Souffle = "A", Maitrise = "A", ForceBrute = "F", Impact = "F", Blocage = "F", PortCharge = "E" } },
+			Perforation = "S", Vitesse = "S", Esquive = "S", Souffle = "A", Maitrise = "A", ForceBrute = "F", Impact = "F", Blocage = "F", PortCharge = "E" } },
 	{ id = "Mage", nom = "Mage", sansCoups = true, armes = { { "Bâton de mage", "MainDroite" } },
 		profil = { Offense = 0.3, Technique = 0.3, Defense = 0.1, Mobilite = 0.15, Condition = 0.15 },
 		plafonds = { Offense = "C", Technique = "B", Defense = "D", Mobilite = "C", Condition = "B",
