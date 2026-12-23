@@ -1,5 +1,5 @@
 -- ClassesRules : formules des classes, partagées serveur / client. AUCUNE écriture ici, valeurs dans ClassesConfig.
--- Le serveur (ClassesServer) publie sur le Player : Classe, At_<attribut> (niveau), Symbole, Sceau, ClassePoints ;
+-- Le serveur (ClassesServer) publie sur le Player : Classe, At_<attribut> (niveau), Symbole, SymboleIndex, Sceau, PiecesArgent ;
 -- CombatServer publie SerieCoups (coups réussis d'affilée). Un client qui modifie ces attributs ne trompe que lui-même.
 local Players = game:GetService("Players")
 local C = require(script.Parent:WaitForChild("ClassesConfig"))
@@ -32,35 +32,84 @@ function R.m(model, id)
 	local p = model and Players:GetPlayerFromCharacter(model)
 	return p and R.v(p, id) or 0
 end
--- coût du point qui fait atteindre « niveau »
-function R.cout(niveau)
-	for _, t in ipairs(C.COUTS) do if niveau <= t[1] then return t[2] end end
-	return math.huge
+-- ===== PLAFONDS ET ARBRE DE LA CLASSE =====
+for _, cl in ipairs(C.CLASSES) do
+	cl.max, cl.arbre, cl.avant = {}, {}, {}
+	for _, cat in ipairs(C.CATEGORIES) do
+		local branche = {}
+		for i, a in ipairs(cat.attributs) do
+			cl.max[a.id] = C.PLAFONDS[cl.plafonds[a.id] or cl.plafonds[cat.id]]
+			branche[i] = a
+		end
+		local rang = {}
+		for i, a in ipairs(cat.attributs) do rang[a.id] = i end
+		table.sort(branche, function(x, y)
+			local mx, my = cl.max[x.id], cl.max[y.id]
+			if mx ~= my then return mx > my end
+			return rang[x.id] < rang[y.id]
+		end)
+		for i = 2, #branche do cl.avant[branche[i].id] = branche[i - 1].id end
+		table.insert(cl.arbre, { categorie = cat, attributs = branche })
+	end
 end
--- total dépensé pour être à « niveau » en partant du minimum
-function R.depense(niveau)
+function R.plafond(classeId, id)
+	local cl = CLASSE[classeId]
+	return cl and cl.max[id] or C.NIVEAU_MIN
+end
+-- attribut ouvert ? niv(id) -> niveau. Renvoie aussi l'attribut qui bloque.
+function R.ouvert(classeId, id, niv)
+	local av = CLASSE[classeId].avant[id]
+	return av == nil or niv(av) >= C.SEUIL_DEBLOCAGE, av
+end
+
+-- ===== PRIX (pièces d'argent) =====
+-- prix du cran qui fait atteindre « niveau »
+function R.prix(classeId, id, niveau)
+	local pts = math.huge
+	for _, t in ipairs(C.COUTS) do if niveau <= t[1] then pts = t[2] break end end
+	local k, cap = 1, R.plafond(classeId, id)
+	for _, t in ipairs(C.PRIX_CLASSE) do if cap <= t[1] then k = t[2] break end end
+	return math.floor(pts * C.PRIX_POINT * k + 0.5)
+end
+-- prix total pour passer de « de » à « a »
+function R.prixTotal(classeId, id, de, a)
 	local s = 0
-	for n = C.NIVEAU_MIN + 1, niveau do s += R.cout(n) end
+	for n = de + 1, a do s += R.prix(classeId, id, n) end
 	return s
 end
 
--- ===== NIVEAU GÉNÉRAL =====
+-- ===== NIVEAU GÉNÉRAL (25 à 100) =====
 -- niv(id) -> niveau de l'attribut
 function R.general(classeId, niv)
 	local cl = CLASSE[classeId]
 	if not cl then return C.NIVEAU_MIN end
 	local g = 0
 	for _, cat in ipairs(C.CATEGORIES) do
-		local s = 0
-		for _, a in ipairs(cat.attributs) do s += niv(a.id) end
-		g += s / #cat.attributs * (cl.profil[cat.id] or 0)
+		local fait, total = 0, 0
+		for _, a in ipairs(cat.attributs) do
+			local cap = cl.max[a.id]
+			fait += math.clamp(niv(a.id), C.NIVEAU_MIN, cap) - C.NIVEAU_MIN
+			total += cap - C.NIVEAU_MIN
+		end
+		g += fait / total * (cl.profil[cat.id] or 0)
 	end
-	return g
+	return C.NIVEAU_MIN + (100 - C.NIVEAU_MIN) * g
 end
-function R.symbole(general)
+-- symbole d'un niveau : nom, numéro (1 à 11), part déjà remplie de ce symbole (0..1)
+function R.symbole(niveau)
 	local k = 1
-	for i, s in ipairs(C.SYMBOLES) do if general >= s[1] - 1e-6 then k = i end end
-	return C.SYMBOLES[k][2], k
+	for i, s in ipairs(C.SYMBOLES) do if niveau >= s[1] - 1e-6 then k = i end end
+	local bas = C.SYMBOLES[k][1]
+	local haut = C.SYMBOLES[k + 1] and C.SYMBOLES[k + 1][1] or 100
+	return C.SYMBOLES[k][2], k, math.clamp((niveau - bas) / (haut - bas), 0, 1)
+end
+
+-- barre d'un attribut : numéro du symbole en cours et part remplie (1 = dernier cran de ce symbole atteint)
+function R.segment(niveau)
+	local _, k = R.symbole(niveau)
+	local bas = C.SYMBOLES[k][1]
+	local haut = C.SYMBOLES[k + 1] and C.SYMBOLES[k + 1][1] or C.NIVEAU_MAX + 1
+	return k, (niveau - bas + 1) / (haut - bas)
 end
 
 -- ===== COMBAT =====

@@ -1,8 +1,8 @@
--- ClassesServer (23/12) : choix de classe et progression par attributs. LE SERVEUR FAIT FOI : le client n'envoie rien,
--- il passe par les présentoirs (ProximityPrompt) et les commandes du chat, toutes deux traitées ici.
+-- ClassesServer (23/12) : choix de classe et progression par attributs, payée en PIÈCES D'ARGENT. LE SERVEUR FAIT FOI :
+-- l'interface (ClassesProgression) n'envoie que la liste des niveaux voulus ; plafonds, ordre de l'arbre et prix sont recalculés ici.
 -- Commandes : /classe [nom]   /ameliorer <attribut> [nombre]
---   admin (AdminMenu.Config) : /attributs   /points <n>   /rang <1-8>   /reinit
--- Sauvegarde : DataStore "Classes_v1", clé User_<UserId> (points et niveaux gardés séparément pour chaque classe).
+--   admin (AdminMenu.Config) : /attributs   /argent <n>   /rang <1-8>   /reinit
+-- Sauvegarde : DataStore "Classes_v1", clé User_<UserId> (bourse du joueur, et niveaux gardés séparément pour chaque classe).
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local SS = game:GetService("ServerStorage")
@@ -14,12 +14,13 @@ local dossier = RS:WaitForChild("Classes")
 local R = require(dossier:WaitForChild("ClassesRules"))
 local C = R.Config
 local evMessage = dossier:WaitForChild("Message")
+local action = dossier:WaitForChild("Action") -- RemoteFunction de l'interface
 local Admin = require(RS:WaitForChild("AdminMenu"):WaitForChild("Config"))
 
 local store
 pcall(function() store = DSS:GetDataStore("Classes_v1") end)
 
-local profils = {} -- [Player] = { classe, rang, classes = { [id] = { points, at = { [attribut] = niveau } } }, charge, sale }
+local profils = {} -- [Player] = { classe, rang, pieces, classes = { [id] = { at = { [attribut] = niveau } } }, charge, sale }
 
 local function estAdmin(p) return Admin.TOUT_LE_MONDE_ADMIN or table.find(Admin.ADMINS, p.UserId) ~= nil end
 local function dire(p, texte) evMessage:FireClient(p, texte) end
@@ -27,7 +28,7 @@ local function dire(p, texte) evMessage:FireClient(p, texte) end
 -- ===== PROFIL =====
 local function fiche(pr, id)
 	local f = pr.classes[id]
-	if not f then f = { points = C.POINTS_DEPART, at = {} }; pr.classes[id] = f end
+	if not f then f = { at = {} }; pr.classes[id] = f end
 	return f
 end
 local function entier(v, defaut, mini, maxi)
@@ -36,15 +37,16 @@ local function entier(v, defaut, mini, maxi)
 end
 -- données lues : tout ce qui est inconnu ou hors limites est écarté
 local function nettoyer(d)
-	local pr = { classes = {}, rang = 1 }
+	local pr = { classes = {}, rang = 1, pieces = C.PIECES_DEPART }
 	if type(d) ~= "table" then return pr end
 	pr.rang = entier(d.rang, 1, 1, #C.SCEAUX)
+	pr.pieces = entier(d.pieces, C.PIECES_DEPART, 0, 1e9)
 	if R.CLASSE[d.classe] then pr.classe = d.classe end
 	for id, f in pairs(type(d.classes) == "table" and d.classes or {}) do
 		if R.CLASSE[id] and type(f) == "table" then
-			local g = { points = entier(f.points, 0, 0, 1e6), at = {} }
+			local g = { at = {} }
 			for a, n in pairs(type(f.at) == "table" and f.at or {}) do
-				if R.ATTRIBUTS[a] then g.at[a] = entier(n, C.NIVEAU_MIN, C.NIVEAU_MIN, C.NIVEAU_MAX) end
+				if R.ATTRIBUTS[a] then g.at[a] = entier(n, C.NIVEAU_MIN, C.NIVEAU_MIN, R.plafond(id, a)) end
 			end
 			pr.classes[id] = g
 		end
@@ -56,7 +58,7 @@ local function sauver(p)
 	local pr = profils[p]
 	if not (pr and pr.charge and pr.sale and store) then return end -- lecture ratée : on n'écrase jamais la sauvegarde
 	pr.sale = false
-	local d = { classe = pr.classe, rang = pr.rang, classes = pr.classes }
+	local d = { classe = pr.classe, rang = pr.rang, pieces = pr.pieces, classes = pr.classes }
 	enCours += 1
 	local ok, err = pcall(function()
 		store:UpdateAsync("User_" .. p.UserId, function() return d, { p.UserId } end)
@@ -83,8 +85,12 @@ local function publier(p)
 	local function niv(id) return f and f.at[id] or C.NIVEAU_MIN end
 	for _, a in ipairs(R.ORDRE) do p:SetAttribute("At_" .. a.id, niv(a.id)) end
 	p:SetAttribute("Classe", pr.classe)
-	p:SetAttribute("ClassePoints", f and f.points or nil)
-	p:SetAttribute("Symbole", pr.classe and R.symbole(R.general(pr.classe, niv)) or nil)
+	p:SetAttribute("PiecesArgent", pr.pieces)
+	local nom, k, part
+	if pr.classe then nom, k, part = R.symbole(R.general(pr.classe, niv)) end
+	p:SetAttribute("Symbole", nom)
+	p:SetAttribute("SymboleIndex", k)   -- 1 à 11 : symbole au-dessus de la tête
+	p:SetAttribute("SymbolePart", part) -- 0..1 : chemin vers le symbole suivant
 	p:SetAttribute("Sceau", C.SCEAUX[pr.rang])
 	vie(p, p.Character)
 end
@@ -153,48 +159,63 @@ local function choisir(p, id)
 	fiche(pr, id)
 	publier(p)
 	equiper(p)
-	return true, "Tu es maintenant " .. cl.nom .. ". Sors ton arme avec X." .. (cl.sansCoups and " (Cette arme n'a pas encore ses propres coups.)" or "")
+	return true, "Tu es maintenant " .. cl.nom .. ". X : sortir l'arme. N : améliorer la classe." .. (cl.sansCoups and " (Cette arme n'a pas encore ses propres coups.)" or "")
+end
+-- achat groupé : voulu = { [attribut] = niveau visé }. Tout passe ou rien ne passe.
+local function acheter(p, voulu)
+	local pr = profils[p]
+	if not (pr and pr.pret and pr.classe) then return false, "Choisis d'abord une classe." end
+	if type(voulu) ~= "table" then return false, "Demande invalide." end
+	local id, f = pr.classe, fiche(pr, pr.classe)
+	local vise, prix, nb = table.clone(f.at), 0, 0
+	for a, n in pairs(voulu) do
+		if not R.ATTRIBUTS[a] or type(n) ~= "number" or n % 1 ~= 0 then return false, "Demande invalide." end
+		local actuel = f.at[a] or C.NIVEAU_MIN
+		if n <= actuel then return false, "Demande invalide." end
+		if n > R.plafond(id, a) then return false, R.ATTRIBUTS[a].nom .. " : plafond de la classe atteint." end
+		prix += R.prixTotal(id, a, actuel, n)
+		vise[a] = n
+		nb += 1
+	end
+	if nb == 0 then return false, "Rien à améliorer." end
+	local function niv(a) return vise[a] or C.NIVEAU_MIN end
+	for a in pairs(voulu) do
+		local ok, avant = R.ouvert(id, a, niv)
+		if not ok then return false, R.ATTRIBUTS[a].nom .. " : améliore d'abord " .. R.ATTRIBUTS[avant].nom .. "." end
+	end
+	if prix > pr.pieces then return false, ("Il te manque %d pièces d'argent."):format(prix - pr.pieces) end
+	pr.pieces -= prix
+	f.at = vise
+	pr.sale = true
+	publier(p)
+	return true, ("Amélioration payée : %d pièces d'argent."):format(prix)
 end
 local function ameliorer(p, id, nombre)
-	local pr, a = profils[p], R.ATTRIBUTS[id]
+	local pr = profils[p]
 	if not (pr and pr.classe) then return false, "Choisis d'abord une classe." end
-	if not a then return false, "Attribut inconnu." end
-	local f = fiche(pr, pr.classe)
-	local n, gagnes = f.at[id] or C.NIVEAU_MIN, 0
-	for _ = 1, math.clamp(nombre or 1, 1, C.NIVEAU_MAX) do
-		if n >= C.NIVEAU_MAX or R.cout(n + 1) > f.points then break end
-		n += 1
-		f.points -= R.cout(n)
-		gagnes += 1
-	end
-	if gagnes == 0 then return false, n >= C.NIVEAU_MAX and (a.nom .. " est au maximum.") or ("Pas assez de points pour " .. a.nom .. ".") end
-	f.at[id] = n
-	pr.sale = true
-	local avant = p:GetAttribute("Symbole")
-	publier(p)
-	local s = p:GetAttribute("Symbole")
-	return true, ("%s : un cran de plus. Points restants : %d."):format(a.nom, f.points)
-		.. (s ~= avant and (" Nouveau symbole : " .. s .. ".") or "")
-		.. (a.enAttente and " (Sans effet pour l'instant.)" or "")
+	local n = fiche(pr, pr.classe).at[id] or C.NIVEAU_MIN
+	if n >= R.plafond(pr.classe, id) then return false, R.ATTRIBUTS[id].nom .. " : plafond de la classe atteint." end
+	return acheter(p, { [id] = math.min(n + math.clamp(nombre or 1, 1, 99), R.plafond(pr.classe, id)) })
 end
+-- rend les pièces dépensées dans la classe actuelle
 local function reinitialiser(p)
 	local pr = profils[p]
 	if not (pr and pr.classe) then return false, "Aucune classe." end
 	local f = fiche(pr, pr.classe)
-	for _, n in pairs(f.at) do f.points += R.depense(n) end
+	for a, n in pairs(f.at) do pr.pieces += R.prixTotal(pr.classe, a, C.NIVEAU_MIN, n) end
 	f.at = {}
 	pr.sale = true
 	publier(p)
-	return true, ("Attributs remis à zéro. Points : %d."):format(f.points)
+	return true, ("Attributs remis à zéro. Pièces d'argent : %d."):format(pr.pieces)
 end
-local function donnerPoints(p, n)
+-- seule porte d'entrée des pièces d'argent : à appeler aussi par la future économie
+local function donnerPieces(p, n)
 	local pr = profils[p]
-	if not (pr and pr.classe) then return false, "Choisis d'abord une classe." end
-	local f = fiche(pr, pr.classe)
-	f.points = math.clamp(f.points + n, 0, 1e6)
+	if not (pr and pr.pret) then return false, "Personnage en cours de chargement." end
+	pr.pieces = math.clamp(pr.pieces + n, 0, 1e9)
 	pr.sale = true
 	publier(p)
-	return true, ("Points : %d."):format(f.points)
+	return true, ("Pièces d'argent : %d."):format(pr.pieces)
 end
 local function changerRang(p, n)
 	local pr = profils[p]
@@ -203,6 +224,15 @@ local function changerRang(p, n)
 	pr.sale = true
 	publier(p)
 	return true, "Sceau : " .. C.SCEAUX[n] .. "."
+end
+
+-- ===== INTERFACE =====
+action.OnServerInvoke = function(p, quoi, voulu)
+	local pr = profils[p]
+	if not pr or quoi ~= "Acheter" then return false, "Action inconnue." end
+	if os.clock() - (pr.dernierAchat or -10) < 0.25 then return false, "Patiente un instant." end
+	pr.dernierAchat = os.clock()
+	return acheter(p, voulu)
 end
 
 -- ===== COMMANDES DU CHAT =====
@@ -237,7 +267,7 @@ local COMMANDES = {
 		if reste == "" then
 			local s = p:GetAttribute("Symbole")
 			local cl = R.CLASSE[p:GetAttribute("Classe") or ""]
-			return (cl and ("Classe : %s. Symbole : %s. Sceau : %s. Points : %d.\n"):format(cl.nom, s, p:GetAttribute("Sceau"), p:GetAttribute("ClassePoints") or 0) or "")
+			return (cl and ("Classe : %s. Symbole : %s. Sceau : %s. Pièces d'argent : %d.\n"):format(cl.nom, s, p:GetAttribute("Sceau"), p:GetAttribute("PiecesArgent") or 0) or "")
 				.. "/classe suivi de : " .. noms(C.CLASSES)
 		end
 		local cl = trouver(C.CLASSES, reste)
@@ -257,12 +287,12 @@ local COMMANDES = {
 			for _, a in ipairs(cat.attributs) do table.insert(t, a.nom .. " " .. R.niveau(p, a.id)) end
 			table.insert(l, cat.nom .. " : " .. table.concat(t, ", "))
 		end
-		return table.concat(l, "\n") .. ("\nPoints : %d"):format(p:GetAttribute("ClassePoints") or 0)
+		return table.concat(l, "\n") .. ("\nPièces d'argent : %d"):format(p:GetAttribute("PiecesArgent") or 0)
 	end, admin = true },
-	{ "/points", "", function(p, reste)
+	{ "/argent", "", function(p, reste)
 		local n = tonumber(reste)
-		if not n or n ~= n then return "/points suivi d'un nombre" end
-		return select(2, donnerPoints(p, math.floor(math.clamp(n, -1e6, 1e6))))
+		if not n or n ~= n then return "/argent suivi d'un nombre" end
+		return select(2, donnerPieces(p, math.floor(math.clamp(n, -1e6, 1e6))))
 	end, admin = true },
 	{ "/rang", "/rank", function(p, reste) return select(2, changerRang(p, tonumber(reste))) end, admin = true },
 	{ "/reinit", "", function(p) return select(2, reinitialiser(p)) end, admin = true },
@@ -346,7 +376,7 @@ end
 -- ===== JOUEURS =====
 local function arriver(p)
 	if profils[p] then return end
-	local pr = { classes = {}, rang = 1 }
+	local pr = { classes = {}, rang = 1, pieces = 0 }
 	profils[p] = pr
 	local ok, d = false, nil
 	if store then
@@ -359,7 +389,7 @@ local function arriver(p)
 	if not p.Parent then profils[p] = nil return end
 	if ok then
 		local lu = nettoyer(d)
-		pr.classe, pr.rang, pr.classes, pr.charge = lu.classe, lu.rang, lu.classes, true
+		pr.classe, pr.rang, pr.pieces, pr.classes, pr.charge = lu.classe, lu.rang, lu.pieces, lu.classes, true
 	else
 		warn("[Classes] lecture impossible, progression non sauvegardée pour " .. p.Name .. " : " .. tostring(d))
 	end
@@ -397,7 +427,7 @@ if RunService:IsStudio() then
 	local bf = Instance.new("BindableFunction")
 	bf.Name = "TestClasses"
 	bf.OnInvoke = function(p, action, a, b)
-		local f = ({ choisir = choisir, ameliorer = ameliorer, reinit = reinitialiser, points = donnerPoints, rang = changerRang })[action]
+		local f = ({ choisir = choisir, ameliorer = ameliorer, reinit = reinitialiser, argent = donnerPieces, acheter = acheter, rang = changerRang })[action]
 		if action == "commande" then
 			for _, c in ipairs(COMMANDES) do if c[1] == a then return c[3](p, b or "") end end
 		end
