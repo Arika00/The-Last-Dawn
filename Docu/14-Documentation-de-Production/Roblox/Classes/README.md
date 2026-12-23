@@ -44,7 +44,7 @@ Les bonus de dégâts s'additionnent et sont plafonnés à +25 %.
 
 ## Prix en pièces d'argent
 
-Les améliorations se paient en pièces d'argent. Aucune économie pour l'instant : chaque joueur reçoit 2 000 pièces pour tester, et `/argent` en ajoute.
+Les améliorations se paient en pièces d'argent. Aucune économie pour l'instant : chaque joueur reçoit 2 000 pièces pour tester, et l'onglet **Argent** du menu admin (F2) ou `/argent` en ajoute. Tout script serveur peut donner des pièces avec `ServerStorage.DonnerPiecesArgent:Invoke(joueur, montant)`.
 
 | Niveau atteint | Prix de base par cran |
 |---|---|
@@ -135,4 +135,4 @@ Aucun attribut ne modifie la fenêtre de parade, la vitesse des attaques, la vit
 
 `ReplicatedStorage.Classes` contient aussi le RemoteEvent `Message` et la RemoteFunction `Action`. Les modèles 3D des symboles, inutilisés en jeu pour l'instant, sont dans `ServerStorage.Symboles_Classes`.
 
-Scripts existants modifiés pour lire les attributs : `CombatServer`, `CombatClient`, `CombatIA`, `EnduranceService`, `EnduranceRules`, `PoidsRules`, `StatutsService`, `EquipementServer`. `CameraConfig` libère le curseur quand la fenêtre est ouverte. Leur version d'avant (sauf `CameraConfig`) est dans `ServerStorage.Sauvegardes.avant_classes_23_12`.
+Scripts existants modifiés pour lire les attributs : `CombatServer`, `CombatClient`, `CombatIA`, `EnduranceService`, `EnduranceRules`, `PoidsRules`, `StatutsService`, `EquipementServer`. `AdminMenuClient` et `AdminMenuServer` ont l'onglet Argent. `CameraConfig` libère le curseur quand la fenêtre est ouverte. Leur version d'avant (sauf `CameraConfig` et le menu admin) est dans `ServerStorage.Sauvegardes.avant_classes_23_12`.

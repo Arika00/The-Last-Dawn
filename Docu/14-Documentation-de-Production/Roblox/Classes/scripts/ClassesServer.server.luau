@@ -225,6 +225,12 @@ local function changerRang(p, n)
 	return true, "Sceau : " .. C.SCEAUX[n] .. "."
 end
 
+-- autres scripts serveur (menu admin F2, future économie) : ServerStorage.DonnerPiecesArgent:Invoke(joueur, montant)
+local bfPieces = Instance.new("BindableFunction")
+bfPieces.Name = "DonnerPiecesArgent"
+bfPieces.OnInvoke = donnerPieces
+bfPieces.Parent = SS
+
 -- ===== INTERFACE =====
 action.OnServerInvoke = function(p, quoi, voulu)
 	local pr = profils[p]
