@@ -1,0 +1,46 @@
+# Rapière — animations et intégration
+
+Profil de combat : corps de profil, main libre en équilibre (dans le dos), petits pas, pointe stable en bas.
+Tout est fait dans Blender (`D:\1- ROBLOX PROJECT\Perso\Anim_Rapiere`), puis exporté en modules Lua pour le jeu.
+
+## État (23/12/2026)
+
+| Case de la roadmap | Fichier Blender | Module en jeu | État |
+| --- | --- | --- | --- |
+| X · Dégainer, pointe loin du bras libre | `DH_Rapiere_Postures.blend` | `RapiereAnims` (`rapier_draw`, `rapier_sheathe`) | validé dans Blender, intégré |
+| Idle · silhouette au repos, arme en main | `DH_Rapiere_Postures.blend` | `RapiereAnimsBoucles` (`rapier_hold`) | validé dans Blender, intégré |
+| Respiration et transferts de poids | `clips.py` (`vivant`) | `rapier_hold` (boucle de 6 s) | validé dans Blender, intégré |
+| C · posture basse sans collision | `DH_Rapiere_Postures.blend` | `rapier_bas` (haut du corps) | validé dans Blender, intégré |
+| Pas latéraux et inversions sans croiser les pieds | `DH_Rapiere_PasLateraux.blend` | `RapiereAnimsPas` + `Locomotion` | validé dans Blender, intégré |
+
+Les cases restent à cocher par Fafa après ses notes en jeu.
+
+## Décisions
+
+- **Fourreau** : à la hanche gauche, plus en arrière et plus incliné qu'au départ (position `(-0.8, 0, -0.45)`,
+  inclinaison 72°, écart 8°) pour ne plus faire « canne » vu de dos (`CombatData.FOURREAUX_HANCHE.rapiere`).
+- **Idle** : pointe portée en avant, lame lisible depuis la caméra du jeu, main gauche dans le dos.
+- **Dégainé** : la main gauche tient et recule le fourreau, la lame glisse dans son axe ; après la sortie,
+  le coude reste sous l'épaule.
+- **Pas en garde (clic droit)** : pas chassés de profil. Le pied du côté du déplacement part en premier, l'autre
+  le rejoint ; en avançant le pied avant mène, en reculant le pied arrière. Les pieds ne se croisent jamais
+  (écart mini mesuré en jeu : 0,5 à 0,7 stud, pied droit toujours devant). Bassin bas, garde immobile.
+- **Garde provisoire** : en attendant la section « Gardes » de la roadmap, la rapière garde sa tenue en garde
+  (`gardeTenue = true` dans `CombatData.Weapons.Rapier`).
+
+## Modifications du jeu (place 010)
+
+- `ReplicatedStorage.Combat.RapiereAnims`, `RapiereAnimsBoucles`, `RapiereAnimsPas` : générés par
+  `export_rapiere.py` (copies dans `sources/`).
+- `ReplicatedStorage.Combat.Locomotion` :
+  - `HOME = PI.home or …` : une arme peut donner ses pieds au repos (rapière : pied droit devant) ;
+  - `PI.mener` : le pied mené est choisi selon la direction (pas chassés) ;
+  - `lo.pasMener` : pendant ces pas, `L.LeadBias` n'échange plus la profondeur des pieds (sinon, en allant à
+    gauche, le pied gauche passait devant).
+- `ReplicatedStorage.Combat.CombatData` : fourreau de rapière déplacé, `gardeTenue = true`.
+- Sauvegarde avant ces changements : `ServerStorage.Sauvegardes.avant_rapiere_pas_lateraux_20261223`.
+
+## Contrôles faits
+
+- Blender : aucun contact lame / bras / corps sur toutes les images (dégainé, Idle, C, pas), poignet ≤ 59°.
+- Jeu : pas à droite et à gauche, inversion droite → gauche → droite ; pied droit toujours devant, aucun croisement.
