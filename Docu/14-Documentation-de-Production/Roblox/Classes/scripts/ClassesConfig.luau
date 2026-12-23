@@ -71,7 +71,7 @@ C.CATEGORIES = {
 	} },
 }
 
--- ===== TEXTES ET IMAGES DE L'INTERFACE (touche N, script ClassesProgression) =====
+-- ===== TEXTES ET IMAGES DE L'INTERFACE (touche F4, script ClassesProgression) =====
 C.ATLAS = "rbxassetid://72201195050273" -- icônes rendues dans Blender (HUD/Symboles_Classes) : cases de 256 px, 4 par ligne ; 1 à 11 = symboles, 12 = pièce d'argent
 C.COULEURS = { Offense = "9C4636", Technique = "B07A3E", Defense = "5F7F9A", Mobilite = "6F8A55", Condition = "B79A4A" }
 C.DESCRIPTIONS = {

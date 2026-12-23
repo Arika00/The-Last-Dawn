@@ -1,4 +1,4 @@
--- ClassesProgression : fenêtre d'amélioration de la classe (touche N), payée en pièces d'argent.
+-- ClassesProgression : fenêtre d'amélioration de la classe (touche F4), payée en pièces d'argent.
 -- Arbre propre à chaque classe (5 branches). Aucun niveau chiffré n'est montré : seulement les symboles (échelle cachée sur 100).
 -- On prépare ses améliorations (+ / -), le total s'affiche, puis on paie. Le serveur (ClassesServer) recalcule tout.
 -- Le curseur est libéré par ThirdPersonCamera (CameraConfig.CURSOR_WINDOWS).
@@ -16,7 +16,7 @@ local action = dossier:WaitForChild("Action")
 local player = Players.LocalPlayer
 
 -- ===================== RÉGLAGES =====================
-local TOUCHE = Enum.KeyCode.N
+local TOUCHE = Enum.KeyCode.F4
 local L, H = 1084, 620        -- taille de la fenêtre (référence 1280 x 720)
 local X0, COL, PAS_COL = 276, 154, 160 -- branches : départ, largeur, écart
 local Y0, PAS = 86, 80        -- attributs : départ, écart

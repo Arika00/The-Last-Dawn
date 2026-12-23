@@ -163,7 +163,7 @@ local function choisir(p, id)
 	fiche(pr, id)
 	publier(p)
 	equiper(p)
-	return true, "Tu es maintenant " .. cl.nom .. ". X : sortir l'arme. N : améliorer la classe." .. (cl.sansCoups and " (Cette arme n'a pas encore ses propres coups.)" or "")
+	return true, "Tu es maintenant " .. cl.nom .. ". X : sortir l'arme. F4 : améliorer la classe." .. (cl.sansCoups and " (Cette arme n'a pas encore ses propres coups.)" or "")
 end
 -- achat groupé : voulu = { [attribut] = niveau visé }. Tout passe ou rien ne passe.
 local function acheter(p, voulu)

@@ -104,7 +104,7 @@ Modèles 3D, textures et icônes : dossier `symboles/` (fichier Blender, GLB, at
 
 ## Interface
 
-Touche **N**. On choisit un attribut, on prépare avec + et - (ou « Symbole suivant »), puis on paie le total. Le serveur recalcule les prix et les plafonds.
+Touche **F4**. On choisit un attribut, on prépare avec + et - (ou « Symbole suivant »), puis on paie le total. Le serveur recalcule les prix et les plafonds.
 
 ![L'interface](interface.jpg)
 
