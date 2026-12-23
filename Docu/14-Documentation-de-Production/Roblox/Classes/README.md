@@ -55,26 +55,27 @@ Les améliorations se paient en pièces d'argent. Aucune économie pour l'instan
 | 91 à 95 | 80 |
 | 96 à 99 | 120 |
 
-La classe change le prix : -20 % sur ses 3 spécialités, +30 % sur ses points faibles (plafond de 66 ou moins). Monter une classe à fond coûte entre 27 000 et 32 000 pièces environ.
+La classe change le prix : -20 % sur ses 3 spécialités, +30 % sur ses 3 points faibles.
 
-## Plafonds et build
+## Plafond général et build
 
-- Chaque classe a un plafond par attribut : 59, 66, 73, 80, 87, 94 ou 99. Un plafond est toujours le dernier cran d'un symbole.
-- Chaque classe a 3 spécialités plafonnées à 99. Le total des plafonds est proche d'une classe à l'autre (environ 2 000 à 2 120).
-- Aucun verrou : tous les attributs s'améliorent dès le départ, dans l'ordre voulu. Le joueur compose son build ; les plafonds et les prix dépendent de la classe.
+- **Attributs** : tous peuvent monter jusqu'à « Éclipse lunaire » (99), dans toutes les classes et sans verrou.
+- **Général** : c'est lui qui est plafonné. Une classe ne peut acheter que 925 crans en tout, sur 1 850 possibles (`BUDGET` dans `ClassesConfig`). Cela fait environ 12 attributs au maximum, ou plus d'attributs à mi-hauteur.
+- **Build** : quand le plafond est atteint, la fenêtre affiche « Build complet » et plus rien ne s'achète. Deux joueurs de la même classe peuvent donc avoir des builds différents.
+- Chaque classe garde son propre build.
 
-| Classe | Spécialités |
-|---|---|
-| Chevalier | Riposte, Parade, Stabilité |
-| Mercenaire | Force brute, Puissance d'impact, Port de charge |
-| Berserker | Élan, Dextérité, Enchaînement |
-| Assassin | Contre-attaque, Furtivité, Esquive |
-| Gardien | Blocage, Stabilité, Robustesse |
-| Briseur | Puissance d'impact, Force brute, Vitalité |
-| Duelliste | Perforation, Riposte, Feinte |
-| Flagellant | Puissance d'impact, Ténacité, Résilience |
-| Archer | Perforation, Vitesse, Esquive |
-| Mage | Maîtrise technique, Souffle, Endurance |
+| Classe | Spécialités (-20 %) | Points faibles (+30 %) |
+|---|---|---|
+| Chevalier | Riposte, Parade, Stabilité | Vitesse, Élan, Furtivité |
+| Mercenaire | Force brute, Puissance d'impact, Port de charge | Feinte, Agilité, Furtivité |
+| Berserker | Dextérité, Élan, Enchaînement | Blocage, Parade, Furtivité |
+| Assassin | Contre-attaque, Esquive, Furtivité | Force brute, Blocage, Robustesse |
+| Gardien | Blocage, Stabilité, Robustesse | Élan, Vitesse, Furtivité |
+| Briseur | Force brute, Puissance d'impact, Vitalité | Dextérité, Vitesse, Esquive |
+| Duelliste | Perforation, Riposte, Feinte | Force brute, Robustesse, Port de charge |
+| Flagellant | Puissance d'impact, Ténacité, Résilience | Perforation, Feinte, Furtivité |
+| Archer | Perforation, Vitesse, Esquive | Force brute, Blocage, Robustesse |
+| Mage | Maîtrise technique, Endurance, Souffle | Force brute, Puissance d'impact, Blocage |
 
 ## Symboles
 
@@ -92,10 +93,10 @@ La classe change le prix : -20 % sur ses 3 spécialités, +30 % sur ses points f
 | 74 | Couronne de fer |
 | 81 | Couronne ailée |
 | 88 | Soleil divin |
-| 95 | Éclipse animée |
+| 95 | Éclipse lunaire |
 
 - **Attribut** : son symbole suit son niveau.
-- **Grand symbole de la fenêtre** : le niveau général, c'est-à-dire la part du potentiel de la classe déjà achetée, pondérée par son profil. 100 correspond à tous les plafonds atteints ; chaque classe peut donc arriver à l'éclipse.
+- **Grand symbole de la fenêtre** : le niveau général, c'est-à-dire la part du plafond général déjà utilisée. 100 correspond à un build complet.
 - **Sceau** : rang du joueur (8 apparences), à définir.
 
 ![Les symboles](symboles/planche.png)
@@ -104,9 +105,9 @@ Modèles 3D, textures et icônes : dossier `symboles/` (fichier Blender, GLB, at
 
 ## Interface
 
-Touche **F4**. On choisit un attribut, on prépare avec + et - (ou « Symbole suivant »), puis on paie le total. Le serveur recalcule les prix et les plafonds.
+Touche **F4**. On choisit un attribut, on prépare avec + et - (ou « Symbole suivant »), puis on paie le total. Le serveur recalcule les prix et le plafond général.
 
-![L'interface](interface.jpg)
+![L'interface, build complet](interface.jpg)
 
 ## Mécaniques protégées
 

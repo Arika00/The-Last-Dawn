@@ -1,5 +1,5 @@
 -- ClassesServer (23/12) : choix de classe et progression par attributs, payée en PIÈCES D'ARGENT. LE SERVEUR FAIT FOI :
--- l'interface (ClassesProgression) n'envoie que la liste des niveaux voulus ; plafonds et prix sont recalculés ici.
+-- l'interface (ClassesProgression) n'envoie que la liste des niveaux voulus ; plafond général et prix sont recalculés ici.
 -- Commandes : /classe [nom]   /ameliorer <attribut> [nombre]
 --   admin (AdminMenu.Config) : /attributs   /argent <n>   /rang <1-8>   /reinit
 -- Sauvegarde : DataStore "Classes_v1", clé User_<UserId> (bourse du joueur, et niveaux gardés séparément pour chaque classe).
@@ -50,7 +50,12 @@ local function nettoyer(d)
 					for x = C.NIVEAU_MIN + 1, math.min(n, C.NIVEAU_MAX) do
 						for _, t in ipairs(C.COUTS) do if x <= t[1] then pr.pieces += t[2] * C.PRIX_POINT break end end
 					end
-				elseif R.ATTRIBUTS[a] then g.at[a] = entier(n, C.NIVEAU_MIN, C.NIVEAU_MIN, R.plafond(id, a)) end
+				elseif R.ATTRIBUTS[a] then g.at[a] = entier(n, C.NIVEAU_MIN, C.NIVEAU_MIN, C.NIVEAU_MAX) end
+			end
+			-- au-dessus du plafond général (ancien système) : attributs remis à zéro, pièces rendues
+			if R.utilise(function(a) return g.at[a] or C.NIVEAU_MIN end) > C.BUDGET then
+				for a, n in pairs(g.at) do pr.pieces += R.prixTotal(id, a, C.NIVEAU_MIN, n) end
+				g.at = {}
 			end
 			pr.classes[id] = g
 		end
@@ -91,7 +96,7 @@ local function publier(p)
 	p:SetAttribute("Classe", pr.classe)
 	p:SetAttribute("PiecesArgent", pr.pieces)
 	local nom, k, part
-	if pr.classe then nom, k, part = R.symbole(R.general(pr.classe, niv)) end
+	if pr.classe then nom, k, part = R.symbole(R.general(niv)) end
 	p:SetAttribute("Symbole", nom)
 	p:SetAttribute("SymboleIndex", k)   -- 1 à 11 : symbole du niveau général
 	p:SetAttribute("SymbolePart", part) -- 0..1 : chemin vers le symbole suivant
@@ -176,12 +181,15 @@ local function acheter(p, voulu)
 		if not R.ATTRIBUTS[a] or type(n) ~= "number" or n % 1 ~= 0 then return false, "Demande invalide." end
 		local actuel = f.at[a] or C.NIVEAU_MIN
 		if n <= actuel then return false, "Demande invalide." end
-		if n > R.plafond(id, a) then return false, R.ATTRIBUTS[a].nom .. " : plafond de la classe atteint." end
+		if n > C.NIVEAU_MAX then return false, R.ATTRIBUTS[a].nom .. " est déjà au maximum." end
 		prix += R.prixTotal(id, a, actuel, n)
 		vise[a] = n
 		nb += 1
 	end
 	if nb == 0 then return false, "Rien à améliorer." end
+	if R.utilise(function(a) return vise[a] or C.NIVEAU_MIN end) > C.BUDGET then
+		return false, "Build complet : le plafond général de ta classe est atteint."
+	end
 	if prix > pr.pieces then return false, ("Il te manque %d pièces d'argent."):format(prix - pr.pieces) end
 	pr.pieces -= prix
 	f.at = vise
@@ -193,8 +201,8 @@ local function ameliorer(p, id, nombre)
 	local pr = profils[p]
 	if not (pr and pr.classe) then return false, "Choisis d'abord une classe." end
 	local n = fiche(pr, pr.classe).at[id] or C.NIVEAU_MIN
-	if n >= R.plafond(pr.classe, id) then return false, R.ATTRIBUTS[id].nom .. " : plafond de la classe atteint." end
-	return acheter(p, { [id] = math.min(n + math.clamp(nombre or 1, 1, 99), R.plafond(pr.classe, id)) })
+	if n >= C.NIVEAU_MAX then return false, R.ATTRIBUTS[id].nom .. " est déjà au maximum." end
+	return acheter(p, { [id] = math.min(n + math.clamp(nombre or 1, 1, 99), C.NIVEAU_MAX) })
 end
 -- rend les pièces dépensées dans la classe actuelle
 local function reinitialiser(p)

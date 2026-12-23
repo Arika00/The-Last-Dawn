@@ -32,36 +32,29 @@ function R.m(model, id)
 	local p = model and Players:GetPlayerFromCharacter(model)
 	return p and R.v(p, id) or 0
 end
--- ===== PLAFONDS ET ARBRE DE LA CLASSE =====
+-- ===== RANGEMENT ET PRIX PAR CLASSE =====
 for _, cl in ipairs(C.CLASSES) do
-	cl.max, cl.arbre = {}, {}
+	cl.prix, cl.arbre = {}, {}
+	for _, id in ipairs(cl.forts) do cl.prix[id] = C.PRIX_FORT end
+	for _, id in ipairs(cl.faibles) do cl.prix[id] = C.PRIX_FAIBLE end
 	for _, cat in ipairs(C.CATEGORIES) do
-		local branche = {}
-		for i, a in ipairs(cat.attributs) do
-			cl.max[a.id] = C.PLAFONDS[cl.plafonds[a.id] or cl.plafonds[cat.id]]
-			branche[i] = a
-		end
-		local rang = {}
+		local branche, rang = table.clone(cat.attributs), {}
 		for i, a in ipairs(cat.attributs) do rang[a.id] = i end
-		table.sort(branche, function(x, y)
-			local mx, my = cl.max[x.id], cl.max[y.id]
-			if mx ~= my then return mx > my end
+		table.sort(branche, function(x, y) -- points forts en haut, points faibles en bas
+			local px, py = cl.prix[x.id] or 1, cl.prix[y.id] or 1
+			if px ~= py then return px < py end
 			return rang[x.id] < rang[y.id]
 		end)
 		table.insert(cl.arbre, { categorie = cat, attributs = branche })
 	end
 end
-function R.plafond(classeId, id)
-	local cl = CLASSE[classeId]
-	return cl and cl.max[id] or C.NIVEAU_MIN
-end
+
 -- ===== PRIX (pièces d'argent) =====
 -- prix du cran qui fait atteindre « niveau »
 function R.prix(classeId, id, niveau)
 	local pts = math.huge
 	for _, t in ipairs(C.COUTS) do if niveau <= t[1] then pts = t[2] break end end
-	local k, cap = 1, R.plafond(classeId, id)
-	for _, t in ipairs(C.PRIX_CLASSE) do if cap <= t[1] then k = t[2] break end end
+	local k = CLASSE[classeId].prix[id] or 1
 	return math.floor(pts * C.PRIX_POINT * k + 0.5)
 end
 -- prix total pour passer de « de » à « a »
@@ -73,20 +66,13 @@ end
 
 -- ===== NIVEAU GÉNÉRAL (25 à 100) =====
 -- niv(id) -> niveau de l'attribut
-function R.general(classeId, niv)
-	local cl = CLASSE[classeId]
-	if not cl then return C.NIVEAU_MIN end
-	local g = 0
-	for _, cat in ipairs(C.CATEGORIES) do
-		local fait, total = 0, 0
-		for _, a in ipairs(cat.attributs) do
-			local cap = cl.max[a.id]
-			fait += math.clamp(niv(a.id), C.NIVEAU_MIN, cap) - C.NIVEAU_MIN
-			total += cap - C.NIVEAU_MIN
-		end
-		g += fait / total * (cl.profil[cat.id] or 0)
-	end
-	return C.NIVEAU_MIN + (100 - C.NIVEAU_MIN) * g
+function R.utilise(niv) -- crans achetés en tout
+	local s = 0
+	for _, a in ipairs(ORDRE) do s += math.max(niv(a.id) - C.NIVEAU_MIN, 0) end
+	return s
+end
+function R.general(niv)
+	return C.NIVEAU_MIN + (100 - C.NIVEAU_MIN) * math.min(R.utilise(niv) / C.BUDGET, 1)
 end
 -- symbole d'un niveau : nom, numéro (1 à 11), part déjà remplie de ce symbole (0..1)
 function R.symbole(niveau)

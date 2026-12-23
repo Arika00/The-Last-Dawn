@@ -1,5 +1,5 @@
 -- ClassesProgression : fenêtre d'amélioration de la classe (touche F4), payée en pièces d'argent.
--- Arbre propre à chaque classe (5 branches). Aucun niveau chiffré n'est montré : seulement les symboles (échelle cachée sur 100).
+-- Tous les attributs montent jusqu'à l'éclipse ; le général (à gauche) est plafonné : le joueur compose son build. Aucun niveau chiffré n'est montré : seulement les symboles (échelle cachée sur 100).
 -- On prépare ses améliorations (+ / -), le total s'affiche, puis on paie. Le serveur (ClassesServer) recalcule tout.
 -- Le curseur est libéré par ThirdPersonCamera (CameraConfig.CURSOR_WINDOWS).
 local Players = game:GetService("Players")
@@ -88,6 +88,8 @@ for i = 1, #C.SYMBOLES do
 end
 local curseur = K.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(6, 6), Rotation = 45, BackgroundColor3 = AMBRE, ZIndex = 4 }, gauche)
 texte(gauche, "Spécialités de la classe", 15, 392, 220, 18, 14, PIERRE, M)
+local complet = ajuste(texte(gauche, "Build complet", 15, 268, 220, 20, 15, AMBRE, M), 15)
+complet.Visible = false
 local special = {}
 for i = 1, 3 do special[i] = ajuste(texte(gauche, "", 15, 392 + i * 25, 220, 22, 18, IVOIRE, M), 18) end
 K.box(gauche, 40, 520, 170, 1, PIERRE, 0.6, 2)
@@ -175,13 +177,14 @@ local function dessiner()
 	bourse.Text = nombre(argent())
 	nomClasse.Text = cl and K.txt(cl.nom) or ""
 	for _, o in ipairs({ grand, nomSymbole, fondPart, suivant, curseur }) do o.Visible = cl ~= nil end
+	if not cl then complet.Visible = false end
 	for i = 1, 3 do special[i].Text = "" end
 	if not cl then
 		for _, e in ipairs(echelons) do e.ImageColor3 = ETEINT end
 		return
 	end
 	-- symbole général (celui qu'on aurait après paiement)
-	local nom, k, p = R.symbole(R.general(cl.id, niv))
+	local nom, k, p = R.symbole(R.general(niv))
 	symbole(grand, k)
 	nomSymbole.Text = K.txt(nom)
 	part.Size = UDim2.new(p, 0, 1, 0)
@@ -192,49 +195,48 @@ local function dessiner()
 		e.ImageTransparency = i <= k and 0 or 0.25
 		if i == k then curseur.Position = e.Position + UDim2.fromOffset(16, 37) end
 	end
-	local ns = 0
-	for _, a in ipairs(R.ORDRE) do
-		if cl.max[a.id] == C.NIVEAU_MAX and ns < 3 then ns += 1; special[ns].Text = K.txt(a.nom) end
-	end
+	for i, id in ipairs(cl.forts) do if special[i] then special[i].Text = K.txt(R.ATTRIBUTS[id].nom) end end
+	local reste = C.BUDGET - R.utilise(niv) -- crans encore permis par le plafond général
+	complet.Visible = reste <= 0
 	-- arbre
 	for b, br in ipairs(cl.arbre) do
 		for i, a in ipairs(br.attributs) do
 			local n = noeuds[b][i]
 			n.id = a.id
-			local r, v, cap = reel(a.id), niv(a.id), cl.max[a.id]
+			local r, v = reel(a.id), niv(a.id)
 			local ks, fr = R.segment(v)
 			local kr, frr = R.segment(r)
-			local kc = R.segment(cap)
 			n.nom.Text = K.txt(a.nom)
-			n.nom.TextColor3 = cap == C.NIVEAU_MAX and AMBRE or IVOIRE
+			n.nom.TextColor3 = cl.prix[a.id] == C.PRIX_FORT and AMBRE or IVOIRE
 			symbole(n.ico, ks)
 			for j, s in ipairs(n.seg) do
-				s.fond.Visible = j <= kc -- rien après le plafond de la classe
 				local function largeur(kk, f) return UDim2.new(j < kk and 1 or (j == kk and f or 0), 0, 1, 0) end
 				s.plein.Size = largeur(kr, frr)
 				s.prevu.Size = largeur(ks, fr)
 			end
-			local aPrix = v < cap
+			local aPrix = v < C.NIVEAU_MAX and reste > 0
 			n.piece.Visible = aPrix
 			n.prix.Position = UDim2.fromOffset(aPrix and 71 or 54, 37)
 			n.prix.FontFace = aPrix and CHIFFRES or K.FONT
-			n.prix.Text = K.txt(aPrix and nombre(R.prix(cl.id, a.id, v + 1)) or "Plafond atteint")
+			n.prix.Text = K.txt(aPrix and nombre(R.prix(cl.id, a.id, v + 1)) or (v >= C.NIVEAU_MAX and "Au maximum" or "Build complet"))
 			n.b.BackgroundTransparency = choisi == a.id and 0.6 or 1
 		end
 	end
 	-- attribut choisi
 	if not choisi then choisi = cl.arbre[1].attributs[1].id return dessiner() end
-	local a, cap, v = R.ATTRIBUTS[choisi], cl.max[choisi], niv(choisi)
+	local a, v = R.ATTRIBUTS[choisi], niv(choisi)
 	dNom.Text = K.txt(a.nom)
 	dTexte.Text = K.txt(C.DESCRIPTIONS[choisi] or "")
-	local reste = argent() - coutPrevu()
-	local nomA, nomC = R.symbole(v), R.symbole(cap)
-	local etat, coul = nomA .. "  ·  plafond : " .. nomC, PIERRE
-	if v >= cap then etat, coul = "Plafond de la classe atteint : " .. nomC, AMBRE end
+	local bourseReste = argent() - coutPrevu()
+	local etat, coul = R.symbole(v), PIERRE
+	if reste <= 0 then etat, coul = "Build complet : plafond général atteint", AMBRE
+	elseif v >= C.NIVEAU_MAX then etat, coul = "Attribut au maximum", AMBRE
+	elseif cl.prix[choisi] == C.PRIX_FORT then etat, coul = etat .. "  ·  spécialité, moins chère", AMBRE
+	elseif cl.prix[choisi] == C.PRIX_FAIBLE then etat = etat .. "  ·  point faible, plus cher" end
 	if message then etat, coul = message[1], message[2] end
 	dEtat.Text, dEtat.TextColor3 = K.txt(etat), coul
 	bMoins.maj(prevu[choisi] ~= nil, false)
-	bPlus.maj(v < cap and R.prix(cl.id, choisi, v + 1) <= reste, false)
+	bPlus.maj(v < C.NIVEAU_MAX and reste > 0 and R.prix(cl.id, choisi, v + 1) <= bourseReste, false)
 	bSuiv.maj(bPlus.actif, false)
 	local c = coutPrevu()
 	total.Text = nombre(c)
@@ -247,7 +249,7 @@ local function plus()
 	local cl = classe()
 	if not (cl and choisi) then return false end
 	local v = niv(choisi)
-	if v >= cl.max[choisi] then return false end
+	if v >= C.NIVEAU_MAX or R.utilise(niv) >= C.BUDGET then return false end
 	if coutPrevu() + R.prix(cl.id, choisi, v + 1) > argent() then
 		message = { "Pas assez de pièces d'argent.", ROUGE }
 		return false
