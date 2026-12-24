@@ -2,7 +2,7 @@
 
 **Statut au 11 décembre 2026** · Audit, plan et premier prototype testé dans Roblox Studio.
 
-## Pas de garde (clic droit) — version 8.8, place `010`
+## Pas de garde (clic droit) — version 9.0, place `010`
 
 Statut au 24 décembre 2026 : avance, recul, pas chassés et déroulé du pied validés en jeu par Fafa. Le code des appuis est dans [`scripts/AppuisV8.lua`](scripts/AppuisV8.lua), copie de `ReplicatedStorage.Combat.Locomotion.AppuisV8`.
 
@@ -39,7 +39,15 @@ Pentes et escaliers (testés à l'épée d'armes, à la rapière et au marteau, 
 - Sur des marches, le point d'appui est décalé si un coin de semelle entrerait dans la marche. Le pied en l'air est relevé au-dessus des bords.
 - Le bassin descend quand un pied est, ou va se poser, plus bas que l'autre. Il amortit aussi les à-coups de hauteur de la capsule.
 
-Reste à faire : coin de semelle qui entre parfois dans une marche en remontant à reculons, pas de côté dans l'escalier, vue par un autre joueur. Le goupillon n'a pas encore de garde ni de coups ; reporté.
+Arrêt en plein escalier, avec ou sans garde (`stairs` et `M.perch`) :
+
+- Avec au moins deux marches autour du personnage, un pied va sur la marche du haut et l'autre sur celle du bas. Une pente, une marche isolée ou une rampe invisible ne déclenche rien.
+- Le pied déjà devant prend la marche du haut. En garde, le choix suit la posture de l'arme.
+- `CombatClient` n'est pas modifié. `Locomotion.footLock` appelle `M.perch`, et `HachesX` laisse alors les jambes et le bassin à ce module.
+
+Les autres joueurs et les PNJ passent par le même calcul. Vérifié avec un double piloté par le serveur, pas encore avec deux vrais joueurs.
+
+Reste à faire : marche et course sans garde sur les pentes et dans les escaliers. Le goupillon n'a pas encore de garde ni de coups ; reporté.
 
 ## Prototype livré dans Studio
 
