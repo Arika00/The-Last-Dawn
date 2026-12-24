@@ -12,6 +12,7 @@ Tout est fait dans Blender (`D:\1- ROBLOX PROJECT\Perso\Anim_Rapiere`), puis exp
 | Respiration et transferts de poids | `clips.py` (`vivant`) | `rapier_hold` (boucle de 6 s) | validé dans Blender, intégré |
 | C · posture basse sans collision | `DH_Rapiere_Postures.blend` | `rapier_bas` (haut du corps) | validé dans Blender, intégré |
 | Pas latéraux et inversions sans croiser les pieds | `DH_Rapiere_PasLateraux.blend` | `RapiereAnimsPas` + `Locomotion` | validé, intégré, coché |
+| Garde droite (clic droit, axe droit) | `DH_Rapiere_Gardes.blend` | `RapiereAnimsGardes` (`dir_Rapier_garde_DROITE`) | validé dans Blender, intégré |
 | Avancer, reculer, quatre diagonales | `DH_Rapiere_Deplacements.blend` | `RapiereAnimsPas` + `Locomotion` | validé, intégré, coché |
 
 Les cases restent à cocher par Fafa après ses notes en jeu.
@@ -55,3 +56,11 @@ Les cases restent à cocher par Fafa après ses notes en jeu.
 - Allure en garde de la rapière : `CombatData.Weapons.Rapier.gardeVitesse = 0.75` (lu dans `CombatClient`).
 - Mesures en jeu (garde) : les pieds ne se croisent jamais sur le côté (écart mini 0,48 à 0,96 stud selon la
   direction). En pleine marche avant, l'écart entre les pieds monte par moments à 2,6–3,4 studs.
+
+## Garde droite (24/12/2026)
+
+- Pose `GARDE_D` (poses.py) : bassin plus bas, main à droite à hauteur de poitrine, bras à demi tendu (coude ~110°),
+  lame qui revient vers l'axe, pointe à hauteur du visage adverse ; main gauche dans le dos. Poignet ≤ 55°, aucun contact.
+- En jeu : `dir_Rapier_garde_DROITE` (module `RapiereAnimsGardes`, appelé par `RapiereAnims`). Les axes HAUT et GAUCHE
+  utilisent la tenue en attendant leurs gardes ; `gardeTenue` est retiré de `CombatData.Weapons.Rapier`.
+- Vérifié en jeu : en garde droite, main à (1,12 ; 0 ; −1,33) et lame vers (−0,09 ; 0,54 ; −0,84), comme dans Blender.
