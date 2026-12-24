@@ -123,3 +123,4 @@ Les cases restent à cocher par Fafa après ses notes en jeu.
 - La riposte suit (0,70 s au lieu de 0,82 s) car elle est calculée à partir du coup rapide. Les animations se recalent seules sur ces temps, les raccords aussi.
 - Test en Play : trois coups enchaînés, un toutes les 0,83 s, aucun saut d'image, console sans erreur.
 - Retouche (même jour) : encore 5 % : armement 0,295 s, frappe 0,138 s, retour 0,352 s, soit 0,785 s par coup (riposte 0,66 s).
+- Retouche (même jour) : encore 10 % : armement 0,266 s, frappe 0,124 s, retour 0,317 s, soit 0,707 s par coup (riposte 0,60 s), environ 27 % plus rapide qu'au départ. Test : quatre coups enchaînés, un toutes les 0,7 s, aucun saut d'image.
