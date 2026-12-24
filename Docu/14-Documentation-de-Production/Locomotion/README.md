@@ -2,6 +2,36 @@
 
 **Statut au 11 décembre 2026** · Audit, plan et premier prototype testé dans Roblox Studio.
 
+## Pas de garde (clic droit) — version 8.5, place `010`
+
+Statut au 24 décembre 2026 : avance, recul et pas chassés validés en jeu par Fafa. Le code des appuis est dans [`scripts/AppuisV8.lua`](scripts/AppuisV8.lua), copie de `ReplicatedStorage.Combat.Locomotion.AppuisV8`.
+
+| Direction | Vitesse | Cadence |
+| --- | --- | --- |
+| Côtés | 3,4 studs/s | 3,5 pas/s |
+| Avant | 3,4 studs/s | 3,1 pas/s |
+| Arrière | 3,1 studs/s | 2,8 pas/s |
+
+Mesures à l'épée d'armes, sur sol plat. La rapière est plus lente (facteur 0,75).
+
+Règles du module :
+
+- Un pied posé ne bouge plus. Un seul pied quitte le sol à la fois.
+- En pas chassé, l'écart entre les pieds varie de 0,71 à 2,71 studs.
+- Après un changement de sens, le premier pas est plus court et part de la jambe restée en arrière.
+- Au-delà de 8 studs/s (esquive en garde), les pieds accompagnent le corps, puis les pas reprennent sous 6 studs/s. Ce mode corrige les jambes étirées à l'horizontale.
+- À l'arrêt, les pieds se rassemblent dans la posture de l'arme tenue.
+
+Changements associés dans les autres scripts, non copiés ici :
+
+- `CombatData` : `D.GUARD_FRONT = 0.65`, vitesse d'avance en garde (1 = ancienne vitesse).
+- `CombatClient` : le calcul de la vitesse de garde lit `GUARD_FRONT`.
+- `Locomotion` : la garde reste active quand la vitesse passe par zéro pendant un changement de sens, et la posture de repos de chaque arme est mémorisée.
+
+Sauvegardes dans la place : `ServerStorage.Sauvegardes`, dossiers `avant_lateraux_V83`, `avant_lateraux_V84`, `avant_avance_recul_V85` et `avant_deroule_V86`.
+
+Reste à vérifier : vue par un autre joueur, pentes et escaliers, lances, dagues, marteau et grande épée avec cette version.
+
 ## Prototype livré dans Studio
 
 - `ReplicatedStorage.Combat.Trajectory` calcule trois positions et vitesses horizontales à +0,15, +0,30 et +0,60 s. La prédiction est rafraîchie à 30 Hz et part de la position et de la vitesse mesurées. Le modèle estime le plafond d’allure à partir de la vitesse configurée par CombatClient et de l’intensité courante. Sur la trajectoire de locomotion libre, la rotation prévue intervient dans la mise en vitesse. Pendant un pivot animé, la prévision suit la courbe de déplacement de la capture jusqu’à la fin du clip.

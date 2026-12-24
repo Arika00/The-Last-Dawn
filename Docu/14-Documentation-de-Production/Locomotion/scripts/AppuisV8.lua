@@ -1,0 +1,436 @@
+-- Last Dawn | Phase 1. Coordinates of the sole centre in world space.
+local M={contacts=setmetatable({},{__mode="k"})}
+local V,flat=Vector3.new,Vector3.new(1,0,1)
+local clamp,abs=math.clamp,math.abs
+local function smooth(u) u=clamp(u,0,1) return u*u*(3-2*u) end
+local function opposite(k) return k=="L" and "R" or "L" end
+local function sign(k) return k=="L" and -1 or 1 end
+local profiles={
+ Fists={.95,1,.18,.16},ArmingSword={1.05,1.05,.17,.18},
+ Sword={1.15,1.15,.17,.22},Axe={1.10,1,.18,.18},
+ Dagger={1,.85,.13,.12},Spear={1.05,1.05,.16,.18},
+ SpearShield={1.15,1.1,.15,.22},ArmingSwordShield={1.1,1.05,.16,.20},
+ Hammer={1.2,1.25,.16,.26},Staff={.9,1.15,.15,.20},
+ Rapier={.95,.85,.11,.14},Bow={.95,1,.15,.16}
+}
+local function floorPoint(p,cf,params,sol)
+ if not params then return V(p.X,cf.Y+sol,p.Z) end
+ local hit=workspace:Raycast(V(p.X,cf.Y-.7,p.Z),V(0,-4.8,0),params)
+ return V(p.X,(hit and hit.Position.Y or cf.Y+sol)+.004,p.Z)
+end
+local function yaw(cf,angle)
+ local look=cf.LookVector*flat
+ return CFrame.lookAt(Vector3.zero,look.Magnitude>.01 and look or V(0,0,-1))*CFrame.Angles(0,math.rad(angle),0)
+end
+local function newFoot(k,point,cf,params,sol,angle)
+ return {w=floorPoint(point,cf,params,sol),rot=yaw(cf,angle),u=0}
+end
+-- Each weapon and guard axis has its own standing feet: remembered from the real guard pose.
+function M.homeKey(char)
+ local tool=char and char:FindFirstChildOfClass("Tool")
+ return (tool and tool.Name or "-")..tostring(char and char:GetAttribute("GardeDir"))
+end
+function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
+ if char and char:FindFirstChild("BouclierBras") and profiles[kind.."Shield"] then kind=kind.."Shield" end
+ local pr=profiles[kind] or profiles.Fists
+ local speed=vel.Magnitude
+ local dir=speed>.05 and vel.Unit or Vector3.zero
+ local side=abs(dir.X)
+ local diag=2*side*abs(dir.Z)
+ local back=dir.Z>0
+ local period=(back and .30 or .29)*(1-side*side)+.255*side*side
+ period=clamp(period*pr[2]*(1+.25*clamp(1-speed/4,0,1)),.11,.40)
+ local spreadLimit=.74-.06*(back and diag or 0)
+ period=math.min(period,spreadLimit/math.max(.1,abs(vel.X)),1.60/math.max(.1,abs(vel.Z)))
+ if kind=="Rapier" then period=math.min(period,.65/math.max(1,abs(vel.Z))) end
+ -- Keep a reserve for rounding to the next render frame. Pure strafe only.
+ local lateral=smooth((side-.74)/.26)
+ -- Isolate the shuffle from free walk, forward/back and the four diagonals.
+ local drive=lateral*smooth((speed-.4)/1.35)
+ local travel=.99
+ -- V8.3: long, slower side steps. Same travel speed, about 40 % fewer steps.
+ period+=lateral*(clamp(.285*pr[2]*(1+.10*clamp(1-speed/3,0,1)),.20,.36)-period)
+ period=math.min(period,((1-lateral)*spreadLimit+lateral*travel)/math.max(.1,abs(vel.X)))
+ local reach=abs(vel.X)*period
+ local minSpan=.80-.09*lateral
+ local maxSpan=1.84+.87*lateral+.62*diag*(1-lateral)
+ local width=clamp(math.max(pr[1],minSpan+reach,0),minSpan+reach,maxSpan-reach)
+ width+=lateral*(math.max(1.30,.72+reach)-width)
+ local rap=kind=="Rapier"
+ local function angle(k) return rap and (k=="L" and 72 or -8) or -sign(k)*12-drive*(dir.X*10+sign(k)*2) end
+ local pf=mc.pf
+ if not pf or not pf.v8 or pf.kind~=kind then
+  local params
+  if char then params=RaycastParams.new() params.FilterDescendantsInstances={char} params.RespectCanCollide=true end
+  pf={v8=true,kind=kind,params=params,delay=0,age=0,charge=.5,seq=0}
+  for _,k in {"L","R"} do
+   local foot=char and char:FindFirstChild(k=="L" and "LeftFoot" or "RightFoot")
+   local point=foot and foot.CFrame*V(0,-foot.Size.Y/2,0) or cf*(home and home[k] or V(sign(k)*width/2,0,sign(k)*.18))
+   pf[k]=newFoot(k,point,cf,params,sol,angle(k))
+  end
+  mc.pf=pf
+ end
+ local a=mc.appui
+ if not a or a.owner~=pf then
+  a={owner=pf,phase={},charge={},u={},ancre={},seq=0}
+  mc.appui=a
+ end
+ pf.side=drive
+ local ratio=clamp(pr[4]+(.16-pr[4])*side^4-.04*lateral,.145-.03*lateral,.25)
+ local function target(k,left)
+  local s=sign(k)
+  local other=cf:PointToObjectSpace(pf[opposite(k)].w)
+  local t=left+.5*period*(1+ratio)
+  local x=s*width*.5+vel.X*t
+  -- Limit only the landing site of the airborne foot.
+  x=other.X+s*clamp(s*(x-other.X),minSpan,maxSpan)
+  if lateral>0 then
+   -- Keep the landing under the body when the direction flips mid step.
+   local rel=s*(x-vel.X*left)
+   x+=s*(clamp(rel,math.min(rel,.30),1.42)-rel)*lateral
+  end
+  -- Offset the guard foot in depth. The rear leg stays behind when reversing.
+  local z=vel.Z*t-.085+s*(.035+.055*side+.052*lateral)*(1-diag)
+  z+=s*.171*drive
+  if rap then
+   z=vel.Z*t-.09+(k=="L" and .37 or -.37)
+   z=other.Z-s*math.max(.70,s*(other.Z-z))
+  end
+  return floorPoint(cf*V(x,0,z),cf,pf.params,sol)
+ end
+ pf.age+=dt
+ -- V8.5: quick guard slide (side step, dash, lunge). The body outruns any step, so the
+ -- legs travel with it: lead foot reaches, rear foot pushes, then the lead foot plants and brakes.
+ if speed>8 and not pf.dash then
+  local lead=side>.45 and (dir.X>0 and "R" or "L") or (back and "R" or "L")
+  pf.dash={dir=dir,lead=lead,rel={}}
+  for _,k in {"L","R"} do pf.dash.rel[k]=cf:PointToObjectSpace(pf[k].w)*flat end
+ end
+ local slide=pf.dash
+ if slide then
+  if speed>8 then slide.dir=dir end
+  local push=smooth((speed-2)/9)
+  for _,k in {"L","R"} do
+   local s=sign(k)
+   local f=pf[k]
+   local want=V(s*.58,0,s*.24)+slide.dir*(k==slide.lead and .62 or -.62)*push
+   slide.rel[k]=slide.rel[k]:Lerp(want,1-math.exp(-dt*30))
+   local r=slide.rel[k]
+   f.w=floorPoint(cf*r,cf,pf.params,sol)
+   f.rot=f.rot:Lerp(yaw(cf,angle(k)),1-math.exp(-dt*20))
+   f.u=0 f.pitch=0 f.strength=0
+   f.sole=f.w+V(0,push*(k==slide.lead and .10 or .05),0)
+   a.ancre[k]=CFrame.new(f.sole)*f.rot
+   a.phase[k]="vol" a.u[k]=0
+  end
+  local tail=opposite(slide.lead)
+  pf.charge+=((slide.lead=="L" and 1 or 0)-pf.charge)*(1-math.exp(-dt*12))
+  a.charge.L=pf.charge a.charge.R=1-pf.charge a.porteur=slide.lead
+  local ease=1-math.exp(-dt*16)
+  pf.sway=(pf.sway or 0)*(1-ease)
+  pf.bob=(pf.bob or 0)+(-.20-(pf.bob or 0))*ease
+  pf.turn=(pf.turn or 0)+(-slide.dir.X*12-(pf.turn or 0))*ease
+  pf.active=nil pf.low=1 pf.wave=0 pf.side=0
+  if speed<6 then
+   -- Hand back to the normal steps: lead foot is down, the rear one closes the stance.
+   for _,k in {"L","R"} do pf[k].sole=pf[k].w a.ancre[k]=CFrame.new(pf[k].w)*pf[k].rot end
+   pf.dash=nil pf.last=slide.lead pf.next=tail pf.delay=0 pf.double=.01 pf.dir=dir
+   pf[slide.lead].duration=.15 pf[slide.lead].time=.15 pf[slide.lead].open=side>.3 pf.ratio=ratio
+  end
+  local function rel(k) local p=cf:PointToObjectSpace(pf[k].sole) return V(p.X,sol+pf[k].sole.Y-pf[k].w.Y,p.Z) end
+  return rel("L"),0,rel("R"),0,pf.sway,pf.bob,pf.turn
+ end
+ -- Safety: never keep a contact that the leg cannot reach any more.
+ for _,k in {"L","R"} do
+  local f=pf[k]
+  local p=cf:PointToObjectSpace(f.w)*flat
+  if k~=pf.active and p.Magnitude>1.95 then f.w=floorPoint(cf*(p.Unit*1.6),cf,pf.params,sol) end
+ end
+ -- The first step after a change of side is shorter, then the long stride resumes.
+ if (pf.way or dir.X)*dir.X<0 then pf.flip=.25 end
+ if abs(dir.X)>.3 then pf.way=dir.X end
+ if speed>.4 then
+  if pf.course and pf.course:Dot(dir)<-.15 then pf.flip=.25 end
+  pf.course=dir
+ end
+ pf.flip=math.max(0,(pf.flip or 0)-dt)
+ a.reception=nil
+ if pf.active then
+  local k=pf.active
+  local f=pf[k]
+  f.time+=dt
+  if not rap then
+   -- The other leg is running out of reach: land sooner, so it can leave on time.
+   local far=-cf:PointToObjectSpace(pf[opposite(k)].w):Dot(dir)
+   local due=(.95+(1.40-.95)*lateral-far)/math.max(1,speed)
+   local remain=f.duration-f.time
+   if remain>due and remain>.02 then f.time+=math.min(dt*2,remain-math.max(due,.01)) end
+  end
+  local u=clamp(f.time/f.duration,0,1)
+  if speed>1 and pf.dir:Dot(dir)<.52 and u>.45 and pf.age>dt and (f.goal-cf.Position):Dot(cf:VectorToWorldSpace(dir))<-.2 then
+   -- Avoid planting behind the hip after a late reversal / a long render frame.
+   local corrected=target(k,math.max(0,f.duration-f.time))
+   local diff=(corrected-f.goal)*flat
+   f.goal+=diff*math.min(1,math.max(.02,dt*4)/math.max(.001,diff.Magnitude))
+  end
+  if not f.brake and f.v0 and f.v0>1.5 and speed<f.v0*.6 then
+   -- The body is stopping while this foot is in the air: bring it down close, not at full stride.
+   f.brake=true
+   f.time=math.min(f.time,f.duration*.62)
+   u=clamp(f.time/f.duration,0,1)
+  end
+  if f.brake then
+   f.goal=f.goal:Lerp(target(k,math.max(0,f.duration-f.time)),1-math.exp(-dt*30))
+  elseif u<.82 and speed>.35 then
+   local desired=target(k,f.duration-f.time)
+   f.goal=f.goal:Lerp(desired,(1-math.exp(-dt*36))*(1-smooth((u-.48)/.34)))
+  end
+  f.u=u
+  -- Shorter dwell at maximum spread; the planted foot is never adjusted.
+  local swing=u*u*(3-2*u)
+  local ramp=.27
+  -- Peel off before travelling, and be still before the sole touches down.
+  local g=clamp((u-.04)/.87,0,1)
+  local glide=if g<ramp then g*g/(2*ramp*(1-ramp)) elseif g>1-ramp then 1-(1-g)^2/(2*ramp*(1-ramp)) else (g-ramp*.5)/(1-ramp)
+  f.w=f.from:Lerp(f.goal,swing+(glide-swing)*lateral)
+  f.rot=f.startRot:Lerp(f.endRot,smooth(u))
+  if u>=1 then
+   pf.active=nil pf.last=k pf.next=opposite(k)
+   pf.delay=f.duration*pf.ratio/(1-pf.ratio)-(f.time-f.duration)
+   pf.double=f.duration*pf.ratio/(1-pf.ratio)
+   pf.seq+=1 a.reception=k a.seq=pf.seq
+   f.u=0
+  end
+ else pf.delay-=dt end
+ if not pf.active and pf.delay<=0 and speed>.40 then
+  local lead=side>.60 and (dir.X>0 and "R" or "L") or ((back~=rap) and "R" or "L")
+  local k=pf.rescue or pf.next or lead
+  if not pf.rescue and pf.dir and pf.dir:Dot(dir)<-.15 then
+   local function score(j) return ((target(j,0)-pf[j].w)*flat).Magnitude end
+   k=score("L")>score("R") and "L" or "R"
+  end
+  if lateral>0 and pf.next and not rap then
+   -- After a change of side, push off from the outer leg and bring it back first,
+   -- as long as the leading foot is still in front of the body.
+   local way=dir.X>0 and 1 or -1
+   local trail,front=way>0 and "L" or "R",way>0 and "R" or "L"
+   if -way*cf:PointToObjectSpace(pf[trail].w).X>1.0 and way*cf:PointToObjectSpace(pf[front].w).X>.35 then k=trail end
+  end
+  if lateral==0 and pf.next and not rap and (pf.flip or 0)>0 then
+   -- Same idea for forward / back reversals: gather the leg left behind.
+   local function ahead(j) return cf:PointToObjectSpace(pf[j].w):Dot(dir) end
+   local trail=ahead("L")<ahead("R") and "L" or "R"
+   if ahead(trail)<-.45 then k=trail end
+  end
+  pf.rescue=nil
+  local f=pf[k]
+  f.from=f.w f.startRot=f.rot f.endRot=yaw(cf,angle(k))
+  f.time=clamp(-pf.delay,0,math.min(dt,.024))
+  if not pf.next then f.time=0 end
+  -- Spend slightly longer opening the stance than bringing the other foot in.
+  -- Opposite offsets keep the same total duration for the two steps.
+  f.open=sign(k)*dir.X>0
+  f.strength=drive
+  local bias=if f.open then .07 else -.07
+  f.duration=math.max(.065,period*(1+bias*lateral)*(1-ratio)*(pf.next and 1 or 1-.30*lateral)*(1-.5*clamp((pf.flip or 0)/.25,0,1)))
+  if lateral<1 and not rap and (not pf.last or (pf.flip or 0)>0) then
+   -- Setting off or reversing: a quick first step, before the pushing leg runs out of reach.
+   local far=-cf:PointToObjectSpace(pf[opposite(k)].w):Dot(dir)
+   local cap=clamp((.97-far)/math.min(5.4,speed+3.5),.09,.4)
+   f.duration=math.min(f.duration,cap+(f.duration-cap)*lateral)
+  end
+  f.goal=target(k,f.duration-f.time)
+  f.v0=speed f.brake=nil
+  pf.active=k pf.dir=dir pf.ratio=ratio
+ end
+ -- Standing still with the feet left in mid stride: gather them at once, one at a time.
+ pf.rest=speed<.35 and (pf.rest or 0)+dt or 0
+ if not pf.active and pf.rest>.10 and not rap then
+  local known=char and mc.home8 and mc.home8[M.homeKey(char)]
+  local function gap(k) return (cf*(known and known[k] or V(sign(k)*pr[1]*.5,0,sign(k)*.24))-pf[k].w)*flat end
+  local k=gap("L").Magnitude>gap("R").Magnitude and "L" or "R"
+  local d=gap(k)
+  -- Without a remembered stance, only undo a stride that is clearly too long.
+  if d.Magnitude>((known or not char) and .24 or .75) then
+   local f=pf[k]
+   f.from=f.w f.startRot=f.rot f.endRot=yaw(cf,-sign(k)*12)
+   f.time=0 f.duration=.20 f.goal=floorPoint(f.w+d,cf,pf.params,sol)
+   f.open=false f.strength=0 f.v0=nil f.brake=nil
+   pf.active=k pf.dir=dir pf.ratio=ratio
+  end
+ end
+ local u=pf.active and pf[pf.active].u or 0
+ local transfer=smooth(1-math.max(0,pf.delay)/math.max(pf.double or .01,.001))
+ local targetCharge=pf.charge
+ if pf.active then targetCharge=pf.active=="L" and 0 or 1
+ elseif pf.last then targetCharge=pf.last=="L" and transfer or 1-transfer end
+ pf.charge+=clamp(targetCharge-pf.charge,-dt/.033,dt/.033)
+ a.charge.L=pf.charge a.charge.R=1-pf.charge
+ a.porteur=pf.active and opposite(pf.active) or "LR"
+ a.period=period
+ for _,k in {"L","R"} do
+  local f=pf[k]
+  local flying=k==pf.active
+  a.phase[k]=flying and "vol" or (not pf.active and (pf.last==k and "reception" or "poussee") or "appui")
+  a.u[k]=pf.active and u or transfer
+  if not flying or not a.ancre[k] then a.ancre[k]=CFrame.new(f.w)*f.rot end
+  local arc=math.sin(math.pi*u)^2
+  local style=f.strength or 0
+  local lift=flying and pr[3]*(1-.40*lateral)*arc or 0
+  if flying and style>0 then
+   -- Leading shoe rises just enough to clear the ground. The other skims it.
+   lift=lift*(1-style)+style*pr[3]*(f.open and .80 or .50)*arc*(1+(f.open and .40 or -.25)*(.5-u))
+  end
+  local pitch=flying and math.rad(back and -12 or 14)*math.sin(math.pi*u)*math.sin(2*math.pi*u)*abs(dir.Z) or 0
+  if flying then pitch+=math.rad(f.open and 4 or -3)*style*arc end
+  f.pitch=pitch
+  f.sole=f.w+V(0,lift+abs(math.sin(pitch))*.375,0)
+  if flying and not rap then f.sole+=cf.LookVector*(k=="L" and .044 or -.044)*style*arc end
+ end
+ local blend=1-math.exp(-dt*19)
+ -- Pelvis follows the supporting side, with a small bias toward travel.
+ -- Root.X = -0.115 * sway. Lead the support transfer, not the airborne leg.
+ local sway=(1-2*pf.charge)*((1-lateral)*math.sin(math.pi*u)+lateral*.84)-dir.X*lateral*.32
+ local support=pf.active and -sign(pf.active)*math.cos(math.pi*(u-.30)) or 1-2*pf.charge
+ -- One continuous wave over the two steps: push off, glide, land wide, gather.
+ local cycle=pf.wave or 0
+ if pf.last or pf.active then
+  local f=pf[pf.active or pf.last]
+  local rest=f.duration*pf.ratio/(1-pf.ratio)
+  local p=pf.active and f.time/(f.duration+rest) or (f.duration+rest-math.max(0,pf.delay))/(f.duration+rest)
+  cycle=math.pi*(clamp(p,0,1)+(f.open and 0 or 1))
+  pf.wave=cycle
+ end
+ local glideX=-dir.X*1.35*math.sin(cycle-.25)
+ sway+=drive*(-glideX-.25*dir.X-sway)
+ pf.sway=(pf.sway or 0)+(sway-(pf.sway or 0))*blend
+ -- Lowest when the legs are open, highest as they pass. Side steps use their own wave below.
+ local stride=(1-lateral)*smooth(speed/3)
+ local bob=-.051-.028*(weight-1)-(.034-.028*lateral)*(1-stride)*math.cos(2*math.pi*(u-.22))
+ bob-=stride*(.135+.05*diag+.05*math.cos(2*math.pi*u))
+ -- Stay low through the instant of zero speed in a change of side.
+ pf.low=math.max(drive,(pf.low or lateral)-dt*2.2)
+ pf.bob=pf.bob or -.135*lateral
+ bob+=pf.low*(-.18-.085*(1-math.cos(cycle-.35))-.03*(weight-1)-bob)
+ pf.bob=(pf.bob or 0)+(bob-(pf.bob or 0))*blend
+ local turn=-dir.X*(8+3*lateral+diag*(back and 11 or 18))
+ turn-=drive*dir.X*5
+ pf.turn=(pf.turn or 0)+(turn-(pf.turn or 0))*blend
+ local function pose(k)
+  local f=pf[k]
+  local p=cf:PointToObjectSpace(f.sole)
+  return V(p.X,sol+f.sole.Y-f.w.Y,p.Z)
+ end
+ return pose("L"),pf.L.pitch,pose("R"),pf.R.pitch,pf.sway,pf.bob,pf.turn
+end
+
+-- Two-bone solve on the final joint frames, without scaling the rig.
+local function frame(axis,pole)
+ local y=-axis.Unit
+ local x=pole:Cross(y)
+ if x.Magnitude<.001 then return nil end
+ x=x.Unit
+ return CFrame.fromMatrix(Vector3.zero,x,y,x:Cross(y))
+end
+function M.finish(char,root,mc,C,chain,blend)
+ local pf=mc.pf
+ local a=mc.appui
+ if not pf or not pf.v8 or not a or a.owner~=pf then return false end
+ local goals={}
+ local excess=0
+ local far
+ for k,c in C do
+  local f=pf[k]
+  local foot=c.ma.Part1
+  local rot=f.rot*CFrame.Angles(f.pitch,0,0)
+  local contact=if pf.active==k then f.sole else a.ancre[k].Position
+  local ankle=contact+rot*(V(0,foot.Size.Y/2,0)+c.ma.C1.Position)
+  local hip=(c.LT*c.mh.C0).Position
+  local l1=(c.mk.C0.Position-c.mh.C1.Position).Magnitude
+  local l2=(c.ma.C0.Position-c.mk.C1.Position).Magnitude
+  if math.min(l1,l2)<.01 then return false end
+  goals[k]={ankle,rot,l1,l2}
+  if k~=pf.active then
+   local dist=ankle-hip
+   local y=math.sqrt(math.max(0,(l1+l2-.008)^2-(dist*flat).Magnitude^2))
+   local over=-dist.Y-y
+   if over>excess then excess=over far=k end
+  end
+ end
+ if excess>.12 and far then
+  pf.rescue=far
+  if not pf.active and far~=pf.last then pf.delay=0 end
+ end
+ if excess>0 then
+  local m=char.LowerTorso.Root
+  m.Transform=m.Transform+ (root.CFrame*m.C0):VectorToObjectSpace(V(0,-math.min(.12,excess)*blend,0))
+  C.L=chain(char,"L") C.R=chain(char,"R")
+ end
+ for k,c in C do
+  local goal=goals[k]
+  local ankle,rot,l1,l2=table.unpack(goal)
+  local hcf=c.LT*c.mh.C0
+  local h=hcf.Position
+  local line=ankle-h
+  local d=clamp(line.Magnitude,math.abs(l1-l2)+.005,l1+l2-.005)
+  if line.Magnitude<.001 then continue end
+  local axis=line.Unit
+  local pole=root.CFrame.LookVector:Lerp(rot.LookVector,pf.kind=="Rapier" and .65 or .80)
+  if pf.side and pf.side>0 and pf.kind~="Rapier" then
+   -- Aim the knees outward while the feet gather, relaxing as they open.
+   local span=(pf.R.w-pf.L.w):Dot(root.CFrame.RightVector)
+   local open=smooth((span-.90)/1.65)
+   pole+=root.CFrame.RightVector*sign(k)*pf.side*(.17-.23*open)
+  end
+  local perp=pole-axis*pole:Dot(axis)
+  if perp.Magnitude<.001 then continue end
+  local along=(d*d+l1*l1-l2*l2)/(2*d)
+  local thigh=axis*along+perp.Unit*math.sqrt(math.max(0,l1*l1-along*along))
+  local upper=frame(thigh,perp)
+  local lower=frame(axis*d-thigh,perp)
+  if not upper or not lower then continue end
+  local hipT=hcf.Rotation:Inverse()*upper*c.mh.C1.Rotation
+  local kneeT=(upper*c.mk.C0.Rotation):Inverse()*lower*c.mk.C1.Rotation
+  local ankleT=(lower*c.ma.C0.Rotation):Inverse()*rot*c.ma.C1.Rotation
+  c.mh.Transform=c.mh.Transform:Lerp(hipT,blend)
+  c.mk.Transform=c.mk.Transform:Lerp(kneeT,blend)
+  c.ma.Transform=c.ma.Transform:Lerp(ankleT,blend)
+ end
+ if blend>.6 then
+  local hit=M.contacts[char] or {n=0}
+  M.contacts[char]=hit hit.t=os.clock()
+  if a.reception then hit.n+=1 hit.side=a.reception end
+ end
+ return true
+end
+-- Keep sole contact as the existing idle settle takes over, including its little recovery step.
+function M.still(char,root,mc,C,chain,locks,stepTime,lift)
+ local pf=mc.still8
+ if not pf then
+  local params=RaycastParams.new()
+  params.FilterDescendantsInstances={char}
+  params.RespectCanCollide=true
+  pf={v8=true,params=params,L={},R={}}
+  mc.still8=pf
+  pf.state={pf=pf,appui={owner=pf,ancre={}}}
+ end
+ pf.active=nil
+ for k in C do
+  local c=chain(char,k)
+  C[k]=c
+  local f=pf[k]
+  local foot=locks[k]
+  local p=foot.p or c.sole
+  if foot.pas or ((p-c.sole)*flat).Magnitude>.2 then p=c.sole end
+  f.w=floorPoint(p,root.CFrame,pf.params,-3)
+  f.rot=yaw(c.FT,0)
+  f.pitch=0
+  pf.state.appui.ancre[k]=CFrame.new(f.w)*f.rot
+  if foot.pas then
+   pf.active=k
+   f.sole=f.w+V(0,lift*math.sin(math.pi*clamp(foot.pas.t/stepTime,0,1)),0)
+  end
+ end
+ M.finish(char,root,pf.state,C,chain,1)
+end
+return M
