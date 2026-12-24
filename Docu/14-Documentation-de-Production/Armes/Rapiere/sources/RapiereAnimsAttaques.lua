@@ -1,12 +1,14 @@
 -- RAPIERE : coups (générés dans Blender, estoc_droite.py / export_rapiere.py ; ne pas modifier à la main)
 -- light DROITE : « pointe extérieure » : part de la garde droite, armement court, fente du pied avant, bras tendu et lame
 -- dans l'axe de l'avant-bras (Grip : la poignée tourne dans le poing, 0 -> 50° à l'armement -> 80° à la frappe), retour en garde.
--- riposte DROITE : le même coup recalé sur les temps de la riposte.
+-- light GAUCHE : « dégagement intérieur » : part de la garde gauche, la pointe passe en dessous (cercle du poignet) et ressort
+-- sur la ligne intérieure, fente, bras tendu dans l'axe du corps, main en supination (quarte), retour par le centre (estoc_gauche.py).
+-- riposte DROITE / GAUCHE : les mêmes coups recalés sur les temps de la riposte.
 return function(A)
 local CR = require(script.Parent:WaitForChild("CombatRules"))
 local rad = math.rad
 local function cfOf(v) return CFrame.new(v[4] or 0, v[5] or 0, v[6] or 0) * CFrame.fromEulerAnglesYXZ(rad(v[1] or 0), rad(v[2] or 0), rad(v[3] or 0)) end
-local K = {
+local KD = {
 	{0,{ Root={-4,32,0,0,-0.38,0},Waist={-8,10,0},Neck={5,-38,0},RS={-14.7,-60.7,37.6},RE={120.9,55.4,51.2},RW={-46.6,-1,-28.5},LS={-22.2,-86.9,42.5},LE={75.2,-31.6,-30.7},LW={24.1,-2.7,6.6},RH={43.7,12.1,17.3},RK={-59.7,0,0},RA={6.4,-40,-21.5},LH={29.3,-6.9,-13.9},LK={-62.7,0,0},LA={20.1,42.9,33.5},Grip={0,0,0} },"lin"},
 	{0.0345,{ Root={-4,32,0,0,-0.381,0.003},Waist={-8,10,0},Neck={5,-38,0},RS={-15.3,-61.1,37.7},RE={121.1,54.8,50.5},RW={-45.9,-1.6,-27.4},LS={-22.2,-86.9,42.5},LE={75.4,-32,-31.1},LW={23.8,-2.7,6.7},RH={43.7,12.2,17.3},RK={-59.7,0,0},RA={6.3,-40.1,-21.5},LH={29.4,-6.9,-13.9},LK={-62.8,0,0},LA={20.1,42.9,33.4},Grip={1.2,0,0} },"lin"},
 	{0.069,{ Root={-4,32.2,0,0,-0.383,0.01},Waist={-7.9,10.2,0},Neck={4.9,-38.2,0},RS={-16.9,-62,38},RE={121.5,53.1,48.6},RW={-43.7,-3.4,-24.5},LS={-22.3,-86.9,42.5},LE={75.8,-33,-32.2},LW={23.2,-2.7,7.1},RH={43.9,12.4,17.6},RK={-59.8,0,0},RA={6.1,-40.1,-21.6},LH={29.9,-7,-13.9},LK={-63.2,0,0},LA={20.2,42.8,33.3},Grip={4.4,0,0} },"lin"},
@@ -38,6 +40,7 @@ local K = {
 	{0.9655,{ Root={-4,32.6,0,0,-0.383,-0.008},Waist={-8,10,0},Neck={5,-38.6,0},RS={-13.6,-60.6,37.4},RE={121.8,55.3,50.9},RW={-47.5,-2.5,-25.4},LS={-22.6,-87.3,42.7},LE={75.3,-32.9,-32},LW={24.1,-2.8,6.8},RH={43.7,12.4,17.7},RK={-59.7,0,0},RA={5.9,-40.6,-21.8},LH={29.4,-7.1,-14.2},LK={-62.8,0,0},LA={20.3,42.3,33.5},Grip={1.9,0,0} },"lin"},
 	{1,{ Root={-4,32,0,0,-0.38,0},Waist={-8,10,0},Neck={5,-38,0},RS={-14.7,-60.7,37.6},RE={120.9,55.4,51.2},RW={-46.6,-1,-28.5},LS={-22.2,-86.9,42.5},LE={75.2,-31.6,-30.7},LW={24.1,-2.7,6.6},RH={43.7,12.1,17.3},RK={-59.7,0,0},RA={6.4,-40,-21.5},LH={29.3,-6.9,-13.9},LK={-62.7,0,0},LA={20.1,42.9,33.5},Grip={0,0,0} },"lin"},
 }
+PLACEHOLDER
 -- temps de Blender : armement 0 -> 11/29, frappe -> 16/29, retour -> 1
 local SRC = { fw = 11 / 29, fa = 5 / 29 }
 local function recale(u, Td)
@@ -47,7 +50,7 @@ local function recale(u, Td)
 	if u <= a2 then return b1 + (u - a1) / (a2 - a1) * (b2 - b1) end
 	return b2 + (u - a2) / (1 - a2) * (1 - b2)
 end
-local function coup(akind)
+local function coup(K, dir, akind)
 	local T = CR.timing("Rapier", akind)
 	local keys = {}
 	for i, k in ipairs(K) do
@@ -57,8 +60,10 @@ local function coup(akind)
 		keys[i] = key
 	end
 	return { dur = T.total, keys = keys, blendIn = 0.1, blendOut = 0.12, dirAtk = true, fw = T.fw, fa = T.fa,
-		chainSide = "R", weaponType = "Rapier", akind = akind, dir = "DROITE", estocRapiere = true }
+		chainSide = "R", weaponType = "Rapier", akind = akind, dir = dir, estocRapiere = true }
 end
-A.dir_Rapier_light_DROITE = coup("light")
-A.dir_Rapier_riposte_DROITE = coup("riposte")
+A.dir_Rapier_light_DROITE = coup(KD, "DROITE", "light")
+A.dir_Rapier_riposte_DROITE = coup(KD, "DROITE", "riposte")
+A.dir_Rapier_light_GAUCHE = coup(KG, "GAUCHE", "light")
+A.dir_Rapier_riposte_GAUCHE = coup(KG, "GAUCHE", "riposte")
 end

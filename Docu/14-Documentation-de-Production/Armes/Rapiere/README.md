@@ -16,6 +16,7 @@ Tout est fait dans Blender (`D:\1- ROBLOX PROJECT\Perso\Anim_Rapiere`), puis exp
 | Garde gauche (axe gauche) | `DH_Rapiere_Gardes.blend` | `dir_Rapier_garde_GAUCHE` | validé, intégré, coché |
 | Garde haute (axe haut) | `DH_Rapiere_Gardes.blend` | `dir_Rapier_garde_HAUT` | validé, intégré, coché |
 | Droite · Pointe extérieure (estoc, clic gauche en garde droite) | `DH_Rapiere_Attaques.blend` (`estoc_droite.py`) | `RapiereAnimsAttaques` (`dir_Rapier_light_DROITE`, `dir_Rapier_riposte_DROITE`) | validé, intégré, coché |
+| Gauche · Dégagement intérieur (clic gauche en garde gauche) | `DH_Rapiere_EstocGauche.blend` (`estoc_gauche.py`) | `RapiereAnimsAttaques` (`dir_Rapier_light_GAUCHE`, `dir_Rapier_riposte_GAUCHE`) | validé, intégré, coché |
 | Avancer, reculer, quatre diagonales | `DH_Rapiere_Deplacements.blend` | `RapiereAnimsPas` + `Locomotion` | validé, intégré, coché |
 
 Les cases restent à cocher par Fafa après ses notes en jeu.
@@ -87,3 +88,12 @@ Les cases restent à cocher par Fafa après ses notes en jeu.
 - Le module `RapiereAnimsAttaques` recale les clés sur les temps de `CombatRules.timing` (light et riposte).
 - Test en Play : pointe à 6,8 studs devant les hanches à la frappe, lame (0,06 ; 0,08 ; −1,00) droit devant, retour exact en garde, console sans erreur.
 - Sauvegarde : `ServerStorage.Sauvegardes.avant_estoc_droite_rapiere_20261224`.
+
+## Estoc gauche · Dégagement intérieur (24/12/2026)
+
+- Blender : `DH_Rapiere_EstocGauche.blend`, script `estoc_gauche.py`. Depuis la garde gauche, la pointe passe en dessous d'un petit cercle du poignet (images 0-6), ressort horizontale sur la ligne intérieure (6-11), fente (11-16), tenue, retour.
+- Bras tendu dans l'axe du corps (main x 0,15 au lieu de 0,38 pour l'estoc droite), pointe au centre, buste tourné un peu plus (64°).
+- Main en supination (quarte) tout le coup : la tranche de fente est choisie dans la même famille que la garde gauche, donc l'avant-bras ne roule pas pendant la frappe.
+- Retour en deux temps (la main repasse au centre puis remonte en garde) : le retour direct pliait le poignet jusqu'à 85°.
+- Contrôles Blender : aucun contact, poignet ≤ 38° sur tout le coup, 17° bras tendu.
+- Test en Play : la pointe plonge à −0,75 sous la ligne puis remonte, portée 6,7 studs, pointe au centre (x ≈ 0), retour exact en garde gauche, console sans erreur.
