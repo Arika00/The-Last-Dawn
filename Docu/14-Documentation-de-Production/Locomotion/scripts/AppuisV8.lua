@@ -38,6 +38,14 @@ function M.homeKey(char)
  local tool=char and char:FindFirstChildOfClass("Tool")
  return (tool and tool.Name or "-")..tostring(char and char:GetAttribute("GardeDir"))
 end
+-- Share of the way travelled by an airborne foot. Peel off before travelling, and be still before the sole touches down.
+local function travelled(u,lateral)
+ local swing=u*u*(3-2*u)
+ local ramp=.27
+ local g=clamp((u-.04)/.87,0,1)
+ local glide=if g<ramp then g*g/(2*ramp*(1-ramp)) elseif g>1-ramp then 1-(1-g)^2/(2*ramp*(1-ramp)) else (g-ramp*.5)/(1-ramp)
+ return swing+(glide-swing)*lateral
+end
 function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
  if char and char:FindFirstChild("BouclierBras") and profiles[kind.."Shield"] then kind=kind.."Shield" end
  local pr=profiles[kind] or profiles.Fists
@@ -167,12 +175,12 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
   local k=pf.active
   local f=pf[k]
   f.time+=dt
-  if not rap then
+  do
    -- The other leg is running out of reach: land sooner, so it can leave on time.
    local far=-cf:PointToObjectSpace(pf[opposite(k)].w):Dot(dir)
-   local due=(.95+(1.40-.95)*lateral-far)/math.max(1,speed)
+   local due=((rap and 1.15 or .95)+(1.40-.95)*lateral-far)/math.max(1,speed)
    local remain=f.duration-f.time
-   if remain>due and remain>.02 then f.time+=math.min(dt*2,remain-math.max(due,.01)) end
+   if remain>due and remain>.02 then f.time+=math.min(dt*1.4,remain-math.max(due,.01)) end
   end
   local u=clamp(f.time/f.duration,0,1)
   if speed>1 and pf.dir:Dot(dir)<.52 and u>.45 and pf.age>dt and (f.goal-cf.Position):Dot(cf:VectorToWorldSpace(dir))<-.2 then
@@ -184,8 +192,12 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
   if not f.brake and f.v0 and f.v0>1.5 and speed<f.v0*.6 then
    -- The body is stopping while this foot is in the air: bring it down close, not at full stride.
    f.brake=true
-   f.time=math.min(f.time,f.duration*.62)
-   u=clamp(f.time/f.duration,0,1)
+   if u>.62 then
+    -- Give the foot time to come back, starting from exactly where it is now.
+    f.time=f.duration*.62 u=.62
+    local s=travelled(u,lateral)
+    f.from=(f.w-f.goal*s)/(1-s)
+   end
   end
   if f.brake then
    f.goal=f.goal:Lerp(target(k,math.max(0,f.duration-f.time)),1-math.exp(-dt*30))
@@ -195,12 +207,7 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
   end
   f.u=u
   -- Shorter dwell at maximum spread; the planted foot is never adjusted.
-  local swing=u*u*(3-2*u)
-  local ramp=.27
-  -- Peel off before travelling, and be still before the sole touches down.
-  local g=clamp((u-.04)/.87,0,1)
-  local glide=if g<ramp then g*g/(2*ramp*(1-ramp)) elseif g>1-ramp then 1-(1-g)^2/(2*ramp*(1-ramp)) else (g-ramp*.5)/(1-ramp)
-  f.w=f.from:Lerp(f.goal,swing+(glide-swing)*lateral)
+  f.w=f.from:Lerp(f.goal,travelled(u,lateral))
   f.rot=f.startRot:Lerp(f.endRot,smooth(u))
   if u>=1 then
    pf.active=nil pf.last=k pf.next=opposite(k)
@@ -254,13 +261,24 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
  end
  -- Standing still with the feet left in mid stride: gather them at once, one at a time.
  pf.rest=speed<.35 and (pf.rest or 0)+dt or 0
+ pf.gather=nil
+ if pf.rest>0 and pf.rest<.9 and not rap then
+  local spread=((pf.L.w-pf.R.w)*flat).Magnitude
+  local at=char and mc.home8 and mc.home8[M.homeKey(char)]
+  pf.gather=pf.active~=nil or spread>(at and ((at.L-at.R)*flat).Magnitude or pr[1]*1.1)+.35
+ end
  if not pf.active and pf.rest>.10 and not rap then
-  local known=char and mc.home8 and mc.home8[M.homeKey(char)]
-  local function gap(k) return (cf*(known and known[k] or V(sign(k)*pr[1]*.5,0,sign(k)*.24))-pf[k].w)*flat end
+  local held=mc.hold8
+  local known=not held and char and mc.home8 and mc.home8[M.homeKey(char)]
+  local function gap(k) return (cf*(known and known[k] or V(sign(k)*pr[1]*(held and .54 or .5),0,sign(k)*(held and .32 or .24)))-pf[k].w)*flat end
   local k=gap("L").Magnitude>gap("R").Magnitude and "L" or "R"
   local d=gap(k)
+  -- Turning on the spot in a held guard: the feet follow the body, one after the other.
+  if held and d.Magnitude<=.2 then
+   for _,j in {"L","R"} do if pf[j].rot.LookVector:Dot(yaw(cf,-sign(j)*12).LookVector)<.90 then k=j d=gap(j) held="turn" break end end
+  end
   -- Without a remembered stance, only undo a stride that is clearly too long.
-  if d.Magnitude>((known or not char) and .24 or .75) then
+  if held=="turn" or d.Magnitude>(held and .2 or (known or not char) and .24 or .75) then
    local f=pf[k]
    f.from=f.w f.startRot=f.rot f.endRot=yaw(cf,-sign(k)*12)
    f.time=0 f.duration=.20 f.goal=floorPoint(f.w+d,cf,pf.params,sol)
@@ -281,8 +299,8 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
  pf.fz=(pf.fz or 0)+(-dir.Z*smooth(speed/2.2)-(pf.fz or 0))*(1-math.exp(-dt*13))
  pf.fx=(pf.fx or 0)+(drive-(pf.fx or 0))*(1-math.exp(-dt*13))
  local fz=rap and pf.fz*.45 or pf.fz
- local off=fz>0 and -19*fz or -8*fz
- local down=fz>0 and 13*fz or 12*fz
+ local off=fz>0 and -23*fz or -10*fz
+ local down=fz>0 and 16*fz or 14*fz
  local toGo=math.huge
  if pf.active then local s=pf[pf.active] toGo=math.max(0,s.duration-s.time)+s.duration*pf.ratio/(1-pf.ratio)
  elseif pf.last then toGo=math.max(0,pf.delay) end
@@ -311,7 +329,10 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
   end
   local pitch=math.rad(off*push+down*land+extra)
   if flying then pitch+=math.rad(f.open and 4 or -3)*style*arc end
-  local roll=rap and 0 or math.rad(sign(k)*pf.fx*((sign(k)*dir.X<0 and 6 or 0)*push+(sign(k)*dir.X>0 and 5 or 0)*land))
+  local roll=rap and 0 or math.rad(sign(k)*pf.fx*((sign(k)*dir.X<0 and 7.5 or 0)*push+(sign(k)*dir.X>0 and 6 or 0)*land))
+  -- A cut-short step must not snap the ankle.
+  local most=math.rad(480)*dt
+  pitch=(f.pitch or 0)+clamp(pitch-(f.pitch or 0),-most,most)
   f.sole=tilt(f,pitch,roll,lift) f.rolled=true
   if flying and not rap then f.sole+=cf.LookVector*(k=="L" and .044 or -.044)*style*arc end
  end
@@ -338,13 +359,13 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
  bob-=stride*(.135+.05*diag+.05*math.cos(2*math.pi*u))
  -- Stay low through the instant of zero speed in a change of side.
  pf.low=math.max(drive,(pf.low or lateral)-dt*2.2)
- pf.bob=pf.bob or -.135*lateral
+ pf.bob=pf.bob or math.min(-.12,-.135*lateral)
  bob+=pf.low*(-.18-.085*(1-math.cos(cycle-.35))-.03*(weight-1)-bob)
  -- Weight acceptance: a short dip just after each landing, deeper with a heavy weapon.
  if pf.hit then
   pf.hit+=dt
   local q=pf.hit/.065
-  bob-=.034*weight*weight*(pf.hitK or 0)*q*math.exp(1-q)
+  bob-=.040*weight*weight*(pf.hitK or 0)*q*math.exp(1-q)
   if pf.hit>.5 then pf.hit=nil end
  end
  pf.bob=(pf.bob or 0)+(bob-(pf.bob or 0))*blend

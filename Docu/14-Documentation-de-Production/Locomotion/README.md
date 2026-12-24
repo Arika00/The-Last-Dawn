@@ -2,7 +2,7 @@
 
 **Statut au 11 décembre 2026** · Audit, plan et premier prototype testé dans Roblox Studio.
 
-## Pas de garde (clic droit) — version 8.6, place `010`
+## Pas de garde (clic droit) — version 8.7, place `010`
 
 Statut au 24 décembre 2026 : avance, recul, pas chassés et déroulé du pied validés en jeu par Fafa. Le code des appuis est dans [`scripts/AppuisV8.lua`](scripts/AppuisV8.lua), copie de `ReplicatedStorage.Combat.Locomotion.AppuisV8`.
 
@@ -31,9 +31,9 @@ Changements associés dans les autres scripts, non copiés ici :
 
 Sauvegardes dans la place : `ServerStorage.Sauvegardes`, dossiers `avant_lateraux_V83`, `avant_lateraux_V84`, `avant_avance_recul_V85` et `avant_deroule_V86`.
 
-En cours, pas encore dans ce dépôt : version 8.7 (déroulé un peu plus marqué, réglage de toutes les armes).
+Neuf armes testées en jeu sur sol plat, dans les quatre directions : rapière, lance, hache, dague, marteau, bâton, arc, grande épée et épée d'armes. L'arc et le bâton n'ont pas de pose de jambes propre : le module tient leur posture de garde, même à l'arrêt (`mc.hold8` dans `Locomotion`).
 
-Reste à vérifier : vue par un autre joueur, pentes et escaliers, lances, dagues, marteau et grande épée avec cette version.
+Reste à faire : dague (jambe arrière tendue environ 0,15 s à l'arrêt), pentes et escaliers, vue par un autre joueur. Le goupillon n'a pas encore de garde ni de coups ; reporté.
 
 ## Prototype livré dans Studio
 
