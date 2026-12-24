@@ -17,6 +17,7 @@ Tout est fait dans Blender (`D:\1- ROBLOX PROJECT\Perso\Anim_Rapiere`), puis exp
 | Garde haute (axe haut) | `DH_Rapiere_Gardes.blend` | `dir_Rapier_garde_HAUT` | validé, intégré, coché |
 | Droite · Pointe extérieure (estoc, clic gauche en garde droite) | `DH_Rapiere_Attaques.blend` (`estoc_droite.py`) | `RapiereAnimsAttaques` (`dir_Rapier_light_DROITE`, `dir_Rapier_riposte_DROITE`) | validé, intégré, coché |
 | Gauche · Dégagement intérieur (clic gauche en garde gauche) | `DH_Rapiere_EstocGauche.blend` (`estoc_gauche.py`) | `RapiereAnimsAttaques` (`dir_Rapier_light_GAUCHE`, `dir_Rapier_riposte_GAUCHE`) | validé, intégré, coché |
+| Haut · Pique haute (clic gauche en garde haute) | `DH_Rapiere_PiqueHaute.blend` (`estoc_haut.py`) | `RapiereAnimsAttaques` (`dir_Rapier_light_HAUT`, `dir_Rapier_riposte_HAUT`) | validé, intégré, coché |
 | Avancer, reculer, quatre diagonales | `DH_Rapiere_Deplacements.blend` | `RapiereAnimsPas` + `Locomotion` | validé, intégré, coché |
 
 Les cases restent à cocher par Fafa après ses notes en jeu.
@@ -97,3 +98,11 @@ Les cases restent à cocher par Fafa après ses notes en jeu.
 - Retour en deux temps (la main repasse au centre puis remonte en garde) : le retour direct pliait le poignet jusqu'à 85°.
 - Contrôles Blender : aucun contact, poignet ≤ 38° sur tout le coup, 17° bras tendu.
 - Test en Play : la pointe plonge à −0,75 sous la ligne puis remonte, portée 6,7 studs, pointe au centre (x ≈ 0), retour exact en garde gauche, console sans erreur.
+
+## Pique haute (24/12/2026)
+
+- Blender : `DH_Rapiere_PiqueHaute.blend`, script `estoc_haut.py`. Depuis la garde haute, la main recule un peu et la pointe monte vers le visage (images 0-11), fente (11-16), tenue, retour direct en garde haute.
+- Fente : main à hauteur d'épaule (y 0,98 contre 0,74 pour l'estoc droite), pointe qui vise la tête, légèrement montante.
+- Main en demi-supination (celle de la garde haute) tout le coup : pas de roulis de l'avant-bras.
+- Contrôles Blender : aucun contact, poignet 16-37° pendant le coup (47° = la garde haute elle-même), coude 50° bras tendu.
+- Test en Play : la pointe arrive à 6,5 studs devant et 1,7 stud de haut (hauteur de tête), main à 1,0, retour exact en garde haute, console sans erreur.
