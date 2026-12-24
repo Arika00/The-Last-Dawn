@@ -13,6 +13,8 @@ Tout est fait dans Blender (`D:\1- ROBLOX PROJECT\Perso\Anim_Rapiere`), puis exp
 | C · posture basse sans collision | `DH_Rapiere_Postures.blend` | `rapier_bas` (haut du corps) | validé dans Blender, intégré |
 | Pas latéraux et inversions sans croiser les pieds | `DH_Rapiere_PasLateraux.blend` | `RapiereAnimsPas` + `Locomotion` | validé, intégré, coché |
 | Garde droite (clic droit, axe droit) | `DH_Rapiere_Gardes.blend` | `RapiereAnimsGardes` (`dir_Rapier_garde_DROITE`) | validé dans Blender, intégré |
+| Garde gauche (axe gauche) | `DH_Rapiere_Gardes.blend` | `dir_Rapier_garde_GAUCHE` | validé, intégré, coché |
+| Garde haute (axe haut) | `DH_Rapiere_Gardes.blend` | — | en attente de validation |
 | Avancer, reculer, quatre diagonales | `DH_Rapiere_Deplacements.blend` | `RapiereAnimsPas` + `Locomotion` | validé, intégré, coché |
 
 Les cases restent à cocher par Fafa après ses notes en jeu.
@@ -64,3 +66,12 @@ Les cases restent à cocher par Fafa après ses notes en jeu.
 - En jeu : `dir_Rapier_garde_DROITE` (module `RapiereAnimsGardes`, appelé par `RapiereAnims`). Les axes HAUT et GAUCHE
   utilisent la tenue en attendant leurs gardes ; `gardeTenue` est retiré de `CombatData.Weapons.Rapier`.
 - Vérifié en jeu : en garde droite, main à (1,12 ; 0 ; −1,33) et lame vers (−0,09 ; 0,54 ; −0,84), comme dans Blender.
+
+## Garde gauche et garde haute (24/12/2026)
+
+- `GARDE_G` : main passée devant la poitrine, à gauche de l'axe (−0,5 ; 0,15 ; −1,5), lame vers l'axe depuis la gauche,
+  pointe à hauteur du visage. Poignet 18°. Intégrée (`dir_Rapier_garde_GAUCHE`), vérifiée en jeu.
+- `GARDE_H` : main au-dessus et à droite de la tête (1,2 ; 1,9 ; −1,3), tête dégagée, lame qui plonge vers la poitrine.
+  Poignet 10°, coude 112°.
+- Passages d'une garde à l'autre : le jeu interpole les articulations (pas la main). Contrôlé dans Blender avec la même
+  interpolation : aucun contact sur H↔D, H↔G, D↔G, attente→H.
