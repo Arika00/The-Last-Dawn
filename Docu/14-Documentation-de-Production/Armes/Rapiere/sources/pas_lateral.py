@@ -11,7 +11,10 @@ GAP = 1         # images en double appui entre deux pas
 LIFT = 0.10
 BAS_PAS = -0.12  # bassin plus bas qu'au repos pendant les pas (garde d'escrime)
 # sens -> (direction x, z ; pied qui part en premier)
-SENS = {'D': ((1, 0), 'R'), 'G': ((-1, 0), 'L'), 'AV': ((0, -1), 'R'), 'AR': ((0, 1), 'L')}
+_k = math.sqrt(0.5)
+# diagonales : en avançant le pied avant (droit) mène, en reculant le pied arrière (gauche) mène
+SENS = {'D': ((1, 0), 'R'), 'G': ((-1, 0), 'L'), 'AV': ((0, -1), 'R'), 'AR': ((0, 1), 'L'),
+        'AVD': ((_k, -_k), 'R'), 'AVG': ((-_k, -_k), 'R'), 'ARD': ((_k, _k), 'L'), 'ARG': ((-_k, _k), 'L')}
 def ease(u): u = max(0.0, min(1.0, u)); return u * u * (3 - 2 * u)
 def pas_seq(plan):
     ev = []; f = 0
@@ -60,3 +63,12 @@ def cycle(sens, amorti=1.0):
         u = f / n
         o, _ = pose_f(ev, f, ip=(vx * STEP * u, vz * STEP * u), t_viv=f / 180.0, amorti=amorti); out.append(o)
     return out
+
+def demo_deplacements():
+    plan = ['AV', 'AV', ('pause', 4), 'AR', 'AR', ('pause', 4), 'AVD', 'AVD', ('pause', 4), 'ARG', 'ARG', ('pause', 4),
+            'AVG', 'AVG', ('pause', 4), 'ARD', 'ARD', ('pause', 6)]
+    ev, n = pas_seq(plan)
+    out = []
+    for f in range(n):
+        o, _ = pose_f(ev, f, t_viv=f / 180.0); out.append(o)
+    return out, ev, n

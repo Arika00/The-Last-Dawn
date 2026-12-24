@@ -11,7 +11,8 @@ Tout est fait dans Blender (`D:\1- ROBLOX PROJECT\Perso\Anim_Rapiere`), puis exp
 | Idle · silhouette au repos, arme en main | `DH_Rapiere_Postures.blend` | `RapiereAnimsBoucles` (`rapier_hold`) | validé dans Blender, intégré |
 | Respiration et transferts de poids | `clips.py` (`vivant`) | `rapier_hold` (boucle de 6 s) | validé dans Blender, intégré |
 | C · posture basse sans collision | `DH_Rapiere_Postures.blend` | `rapier_bas` (haut du corps) | validé dans Blender, intégré |
-| Pas latéraux et inversions sans croiser les pieds | `DH_Rapiere_PasLateraux.blend` | `RapiereAnimsPas` + `Locomotion` | validé dans Blender, intégré |
+| Pas latéraux et inversions sans croiser les pieds | `DH_Rapiere_PasLateraux.blend` | `RapiereAnimsPas` + `Locomotion` | validé, intégré, coché |
+| Avancer, reculer, quatre diagonales | `DH_Rapiere_Deplacements.blend` | `RapiereAnimsPas` + `Locomotion` | validé, intégré, coché |
 
 Les cases restent à cocher par Fafa après ses notes en jeu.
 
@@ -44,3 +45,13 @@ Les cases restent à cocher par Fafa après ses notes en jeu.
 
 - Blender : aucun contact lame / bras / corps sur toutes les images (dégainé, Idle, C, pas), poignet ≤ 59°.
 - Jeu : pas à droite et à gauche, inversion droite → gauche → droite ; pied droit toujours devant, aucun croisement.
+
+## Avancer, reculer, diagonales (24/12/2026)
+
+- En avançant (et en diagonale avant), le pied droit (avant) mène ; en reculant (et en diagonale arrière), le pied
+  gauche (arrière) mène. De côté (moins de ~22° d'avance ou de recul), le pied du côté du déplacement mène.
+- Le pied gauche ne passe jamais devant le pied droit au moment de choisir sa cible (`pasIK.ecartZ = 0.7`).
+- Pas plus rapides et plus courts que l'épée : `pasT = 0.2` s, `predK = 0.13`.
+- Allure en garde de la rapière : `CombatData.Weapons.Rapier.gardeVitesse = 0.75` (lu dans `CombatClient`).
+- Mesures en jeu (garde) : les pieds ne se croisent jamais sur le côté (écart mini 0,48 à 0,96 stud selon la
+  direction). En pleine marche avant, l'écart entre les pieds monte par moments à 2,6–3,4 studs.
