@@ -122,3 +122,4 @@ Les cases restent à cocher par Fafa après ses notes en jeu.
 - `CombatConfig.WEAPONS.Rapier.light` : armement 0,31 s, frappe 0,145 s, retour 0,37 s (avant 0,367 / 0,167 / 0,433) : 0,83 s par coup au lieu de 0,97 s, environ 15 % plus rapide. Dégâts et allonge inchangés.
 - La riposte suit (0,70 s au lieu de 0,82 s) car elle est calculée à partir du coup rapide. Les animations se recalent seules sur ces temps, les raccords aussi.
 - Test en Play : trois coups enchaînés, un toutes les 0,83 s, aucun saut d'image, console sans erreur.
+- Retouche (même jour) : encore 5 % : armement 0,295 s, frappe 0,138 s, retour 0,352 s, soit 0,785 s par coup (riposte 0,66 s).
