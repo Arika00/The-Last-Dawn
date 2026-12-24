@@ -18,6 +18,7 @@ Tout est fait dans Blender (`D:\1- ROBLOX PROJECT\Perso\Anim_Rapiere`), puis exp
 | Droite · Pointe extérieure (estoc, clic gauche en garde droite) | `DH_Rapiere_Attaques.blend` (`estoc_droite.py`) | `RapiereAnimsAttaques` (`dir_Rapier_light_DROITE`, `dir_Rapier_riposte_DROITE`) | validé, intégré, coché |
 | Gauche · Dégagement intérieur (clic gauche en garde gauche) | `DH_Rapiere_EstocGauche.blend` (`estoc_gauche.py`) | `RapiereAnimsAttaques` (`dir_Rapier_light_GAUCHE`, `dir_Rapier_riposte_GAUCHE`) | validé, intégré, coché |
 | Haut · Pique haute (clic gauche en garde haute) | `DH_Rapiere_PiqueHaute.blend` (`estoc_haut.py`) | `RapiereAnimsAttaques` (`dir_Rapier_light_HAUT`, `dir_Rapier_riposte_HAUT`) | validé, intégré, coché |
+| Enchaîner les frappes (droite / gauche / haut dans n'importe quel ordre) | — | `CombatClient.RapiereRaccords` | intégré, coché |
 | Avancer, reculer, quatre diagonales | `DH_Rapiere_Deplacements.blend` | `RapiereAnimsPas` + `Locomotion` | validé, intégré, coché |
 
 Les cases restent à cocher par Fafa après ses notes en jeu.
@@ -106,3 +107,12 @@ Les cases restent à cocher par Fafa après ses notes en jeu.
 - Main en demi-supination (celle de la garde haute) tout le coup : pas de roulis de l'avant-bras.
 - Contrôles Blender : aucun contact, poignet 16-37° pendant le coup (47° = la garde haute elle-même), coude 50° bras tendu.
 - Test en Play : la pointe arrive à 6,5 studs devant et 1,7 stud de haut (hauteur de tête), main à 1,0, retour exact en garde haute, console sans erreur.
+
+## Enchaînements entre les trois coups (24/12/2026)
+
+- Avant : chaque coup finissait dans sa garde, puis le suivant repartait de la garde de son axe (fondu de 0,1 s) : on voyait le corps revenir en garde puis repartir, et une image de garde au moment du changement.
+- `CombatClient.RapiereRaccords` (source : `sources/RapiereRaccords.lua`), sur le modèle de `HachesRaccordsV2` : si un coup est en attente, le retour du coup en cours (à partir de 62 %) part directement vers l'armement du coup suivant, selon l'axe de garde du moment ; le coup suivant reprend sa propre animation à 30 % de son armement (le dégagement de l'estoc gauche est conservé). Petit décalage par articulation (jambes avant, poignet après).
+- Aucun temps de coup ni aucune fenêtre de frappe n'est modifié (le serveur ne voit aucune différence).
+- `CombatClient` : quatre appels ajoutés à côté de ceux des haches (`queue`, `link`, `finish`, `frame`), le maintien de la pose de raccord passe la garde (`linger.rr`), et le canal `Grip` est tenu pendant l'image entre deux coups (sinon la lame sautait d'une image).
+- Test en Play (axe changé pendant chaque coup) : droite → gauche → gauche → droite → haut → droite → droite, un coup par seconde, aucun saut d'image de la main ni de la lame, console sans erreur.
+- Sauvegarde : `ServerStorage.Sauvegardes.avant_raccords_rapiere_20261224`.
