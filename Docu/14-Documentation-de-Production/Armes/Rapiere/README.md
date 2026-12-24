@@ -116,3 +116,9 @@ Les cases restent à cocher par Fafa après ses notes en jeu.
 - `CombatClient` : quatre appels ajoutés à côté de ceux des haches (`queue`, `link`, `finish`, `frame`), le maintien de la pose de raccord passe la garde (`linger.rr`), et le canal `Grip` est tenu pendant l'image entre deux coups (sinon la lame sautait d'une image).
 - Test en Play (axe changé pendant chaque coup) : droite → gauche → gauche → droite → haut → droite → droite, un coup par seconde, aucun saut d'image de la main ni de la lame, console sans erreur.
 - Sauvegarde : `ServerStorage.Sauvegardes.avant_raccords_rapiere_20261224`.
+
+## Coups rapides accélérés (24/12/2026)
+
+- `CombatConfig.WEAPONS.Rapier.light` : armement 0,31 s, frappe 0,145 s, retour 0,37 s (avant 0,367 / 0,167 / 0,433) : 0,83 s par coup au lieu de 0,97 s, environ 15 % plus rapide. Dégâts et allonge inchangés.
+- La riposte suit (0,70 s au lieu de 0,82 s) car elle est calculée à partir du coup rapide. Les animations se recalent seules sur ces temps, les raccords aussi.
+- Test en Play : trois coups enchaînés, un toutes les 0,83 s, aucun saut d'image, console sans erreur.
