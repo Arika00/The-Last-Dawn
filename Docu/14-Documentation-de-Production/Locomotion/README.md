@@ -2,7 +2,7 @@
 
 **Statut au 11 décembre 2026** · Audit, plan et premier prototype testé dans Roblox Studio.
 
-## Pas de garde (clic droit) — version 9.1, place `010`
+## Pas de garde (clic droit) — version 9.2, place `010`
 
 Statut au 24 décembre 2026 : avance, recul, pas chassés et déroulé du pied validés en jeu par Fafa. Le code des appuis est dans [`scripts/AppuisV8.lua`](scripts/AppuisV8.lua), copie de `ReplicatedStorage.Combat.Locomotion.AppuisV8`.
 
@@ -54,7 +54,9 @@ Marche et course sans garde (`M.terrain`) :
 - Dans `Locomotion`, la capture de montée des marches (`mc.sw`) n'est plus jouée, et le soulèvement de sécurité des pieds (`lo.mcLift`) est suspendu pendant que le module travaille.
 - Pour comparer avec l'ancien comportement : attribut `Terrain8 = false` sur `ReplicatedStorage.Combat.Locomotion`.
 
-Reste à faire : descentes en courant et déplacement accroupi sur les reliefs. Le goupillon n'a pas encore de garde ni de coups ; reporté.
+L'accroupi suit aussi les pentes et les escaliers. Un seul module tient les jambes à chaque image : `M.perch` à l'arrêt sur des marches, `M.terrain` en mouvement sans garde.
+
+Reste à faire : essai sur les vrais escaliers et reliefs de la ville. Le goupillon n'a pas encore de garde ni de coups ; reporté.
 
 ## Prototype livré dans Studio
 

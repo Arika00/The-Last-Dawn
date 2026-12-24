@@ -564,6 +564,11 @@ function M.finish(char,root,mc,C,chain,blend)
  hp.t=now
  hp.k+=(((pf.perch or pf.ground or char:GetAttribute("Guarding")) and 1 or 0)-hp.k)*(1-math.exp(-dt*10))
  -- The capsule climbs steps by jerks: the body follows more smoothly.
+ -- It keeps up with a steady climb or descent, and only absorbs the jerks.
+ local rise=clamp((root.Position.Y-(hp.ry or root.Position.Y))/dt,-14,14)
+ hp.ry=root.Position.Y
+ hp.v=(hp.v or 0)+(rise-(hp.v or 0))*(1-math.exp(-dt*9))
+ hp.y+=hp.v*dt*smooth(((root.AssemblyLinearVelocity*flat).Magnitude-6.5)/6)
  hp.y+=(root.Position.Y-hp.y)*(1-math.exp(-dt*13))
  local shift=clamp(hp.y-root.Position.Y,-.35,.35)*hp.k-hp.drop*hp.k
  local wanted=0
@@ -662,7 +667,7 @@ function M.finish(char,root,mc,C,chain,blend)
 end
 -- Free walk and run on slopes and steps. The captured motion is kept: each foot is only
 -- carried by the ground it is over, and laid on it while it bears weight.
-function M.terrain(char,root,mc,C,chain,dt,locks,allowed)
+function M.terrain(char,root,mc,C,chain,dt,locks,allowed,stand)
  local pf=mc.sol8
  local now=os.clock()
  if not pf then
@@ -673,10 +678,17 @@ function M.terrain(char,root,mc,C,chain,dt,locks,allowed)
   pf.state={pf=pf,appui={owner=pf,ancre={}}}
   mc.sol8=pf
  end
- if not pf.t or now-pf.t>.12 then pf.k=0 pf.flatFor=1 pf.L.y=nil pf.R.y=nil end
+ if not pf.t or now-pf.t>.12 then
+  pf.k=0 pf.flatFor=1
+  -- Leaving two steps: take the feet over from where they stand.
+  local from=mc.perch8
+  from=from and from.t and now-from.t<.1 and from.k>.5 and allowed and from
+  if from then pf.k=1 end
+  for _,k in {"L","R"} do pf[k].y=nil pf[k].spot=nil pf[k].last=nil pf[k].seed=from and from[k].w or nil end
+ end
  pf.t=now
  local cf=root.CFrame
- local base=cf.Y-3
+ local base=cf.Y-(stand or 3)
  local vel=root.AssemblyLinearVelocity*flat
  -- Is there anything but flat ground around the body?
  local rough=0
@@ -703,6 +715,7 @@ function M.terrain(char,root,mc,C,chain,dt,locks,allowed)
   local corner=abs(c.FT.RightVector.Y)*half.X+abs(c.FT.LookVector.Y)*half.Z
   local h=math.max(0,s.Y-base-corner)
   local held=locks[k] and locks[k].p~=nil and h<.2
+  if f.seed then f.y=0 f.wy=f.seed.Y f.off=(f.seed-s)*flat f.seed=nil end
   local look=c.FT.LookVector*flat
   look=look.Magnitude>.05 and look.Unit or cf.LookVector*flat
   local last=f.last or s
@@ -750,7 +763,7 @@ function M.terrain(char,root,mc,C,chain,dt,locks,allowed)
    local g=floorPoint(e,cf,pf.params,-3).Y
    if g-base<1.7 then need=math.max(need,g-e.Y) end
   end end
-  f.lift=math.max(math.min(need,(f.lift or 0)+dt*24),(f.lift or 0)*math.exp(-dt*16))
+  f.lift=math.max(math.min(need,(f.lift or 0)+dt*17),(f.lift or 0)*math.exp(-dt*16))
   f.sole+=V(0,f.lift,0)
   f.w=V(f.sole.X,base+f.y,f.sole.Z)
   f.pitch=0 f.roll=0 f.rolled=true f.u=1
@@ -791,6 +804,8 @@ function M.perch(char,root,mc,C,chain,dt,still)
   -- Start from wherever the feet really are.
   local hp=hips[char]
   local kept=hp and now-hp.t<.12 and hp.feet
+  -- In free walk the shoe may still be in the air: start from the real one.
+  if kept and kept.ground then kept=nil end
   for _,k in {"L","R"} do
    local f=pf[k]
    local foot=C[k].ma.Part1
