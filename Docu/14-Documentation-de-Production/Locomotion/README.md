@@ -181,6 +181,26 @@ Module `scripts/CorpsV9.lua`, enfant de `Locomotion`. Purement visuel : il lit l
 
 Limites connues : à la dague, le pied s'enfonce d'environ 0,1 stud pendant quelques images à l'arrêt. L'esquive et l'accroupi n'ont pas été retestés après la V10.1.
 
+## V10.3 : course, sprint, départ, freinage et tremblement
+
+Animations faites dans Blender (`Perso/Anim_Locomotion/Locomotion_Phase3_V1.blend`), données et générateurs dans `animations-brouillon/`, version du jeu dans `scripts/CourseV1.lua` (une somme de contrôle par image).
+
+**Intégration dans `Locomotion`**
+- Une seule phase de pas pour la marche, la course et le sprint. La foulée grandit avec la vitesse (`COURSE_TOUR`), la cadence passe de 1,35 à 1,86 cycle/s.
+- Départ lu selon la distance parcourue, freinage lu selon la vitesse restante, avec une version miroir selon le pied qui arrive.
+- Le haut du corps garde la tenue de chaque arme. La dague garde sa propre course.
+- Attribut `Course9 = false` sur `Locomotion` pour comparer avec l'ancienne course.
+
+**Tremblement du personnage : trois causes corrigées**
+
+| Cause | Correction | Mesure |
+| --- | --- | --- |
+| `ThirdPersonCamera` : filtre réglé sur la durée de l'image, alors que la physique avance par pas fixes | Suivi basé sur la vitesse (attribut `SuiviStable`) | sprint 5,2 -> 0,5 px, marche 1,0 -> 0,15 px |
+| `CorpsSquelette` : corps visible ancré et replacé à la main | Corps soudé à la HumanoidRootPart, comme à cheval (attribut `CorpsSoude` sur ReplicatedStorage) | déduit du code, non mesurable depuis un script |
+| `CombatClient` : jambes de la posture de repos mélangées depuis l'identité | Le poids monte depuis la pose en cours | saut de genou 80° -> 28° au plus, 9 armes |
+
+Reste : quelques à-coups de genou (47° au plus) en sprint dans un escalier.
+
 ## Plan d’action
 
 1. **Établir la référence.** Capturer une marche, une course, un sprint, un arrêt au relâchement, les virages à 45°/90°/180°, la garde, un saut et une réception. Mesurer délai entrée → changement de vitesse, distance d’arrêt, délai de rotation, glissement du pied planté et fréquence de changement de clip. Relever les limites actuelles d’endurance et de poids. Faire ces essais sur plat, pente, escaliers et contre un obstacle.
