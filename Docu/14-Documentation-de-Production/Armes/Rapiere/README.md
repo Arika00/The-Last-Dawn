@@ -124,3 +124,11 @@ Les cases restent à cocher par Fafa après ses notes en jeu.
 - Test en Play : trois coups enchaînés, un toutes les 0,83 s, aucun saut d'image, console sans erreur.
 - Retouche (même jour) : encore 5 % : armement 0,295 s, frappe 0,138 s, retour 0,352 s, soit 0,785 s par coup (riposte 0,66 s).
 - Retouche (même jour) : encore 10 % : armement 0,266 s, frappe 0,124 s, retour 0,317 s, soit 0,707 s par coup (riposte 0,60 s), environ 27 % plus rapide qu'au départ. Test : quatre coups enchaînés, un toutes les 0,7 s, aucun saut d'image.
+
+## Enchaînement plus rapide (24/12/2026)
+
+- `CombatConfig.WEAPONS.Rapier.light.chainAt = 0.4` : quand un coup est en attente, le suivant part à 40 % du retour au lieu de la fin (réglage global `CHAIN_AT = 1` inchangé pour les autres armes). Un coup toutes les 0,53 s en enchaînement (0,71 s avant), un coup isolé garde son retour complet.
+- `CombatRules.timing` transmet `chainAt` ; `CombatServer` (`a.tChain`) et `CombatClient` (`me.cancelAt`, deux endroits) l'utilisent, donc le serveur accepte le coup suivant au même moment que le client.
+- `RapiereRaccords` : le raccord va du début du retour (58 %) jusqu'au point d'enchaînement réel, puis continue dans l'armement du coup suivant ; fondus d'entrée élargis pour qu'un clic tardif ne fasse pas claquer la lame.
+- Test en Play : onze coups enchaînés en changeant d'axe (droite, gauche, haut, droite, gauche, gauche, droite...), aucun saut d'image, les mouvements les plus rapides sont les fentes elles-mêmes, pas les transitions.
+- Sauvegarde : `ServerStorage.Sauvegardes.avant_enchainement_rapide_rapiere_20261224`.
