@@ -139,3 +139,19 @@ Chaque nouveau clip documente son rig, son origine, sa durée, l’allure, le ca
 - [Fab · Fiche du sample](https://www.fab.com/listings/880e319a-a59e-4ed2-b268-b32dac7fa016) et [conditions standard Fab](https://www.fab.com/eula?lang=fr)
 - [Roblox · Character Controller Library](https://create.roblox.com/docs/characters/character-controller-library/quick-start) et [GroundController](https://create.roblox.com/docs/reference/engine/classes/GroundController)
 - [Roblox · Animation Graph Editor](https://create.roblox.com/docs/animation/graph-editor), [Animator](https://create.roblox.com/docs/reference/engine/classes/Animator) et [AnimationTrack](https://create.roblox.com/docs/reference/engine/classes/AnimationTrack)
+
+## Posture de combat à l'arrêt (24/12/2026)
+
+Problème : après un déplacement, arme en main, les pieds restaient souvent là où ils s'étaient posés
+(pieds rapprochés, genoux pliés) au lieu de revenir à la posture de combat de l'arme.
+
+Correction dans `ReplicatedStorage.Combat.Locomotion` (sauvegarde : `ServerStorage.Sauvegardes.avant_arret_en_garde_20261224`) :
+
+- **Verrou du pied d'appui (`L.footLock`)** : immobile depuis `LOCK_SETTLE_DELAY` (0,25 s), un pied resté à plus de
+  `LOCK_SETTLE_DIST` (0,1 stud) de sa place dans la pose fait un vrai pas (levé de `LOCK_STEP_LIFT`, en
+  `LOCK_STEP_TIME` = 0,24 s) pour y revenir. Un pied à la fois, le plus éloigné d'abord.
+- **Pas calculés (`lo.feet`)** : arme en main ou en garde, immobile et sans rotation, la tolérance passe de 0,3–0,45
+  stud à `SETTLE_DIST` (0,1) et de 22° à `SETTLE_YAW_ARME` (10°) : le dernier pas remet les pieds à leur place.
+
+Contrôlé en jeu : rapière (hors garde et en garde) et épée d'armes ; après l'arrêt, les pieds reviennent à la
+posture de l'arme en 1 à 1,3 s, sans glisser.
