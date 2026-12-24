@@ -19,6 +19,7 @@ Tout est fait dans Blender (`D:\1- ROBLOX PROJECT\Perso\Anim_Rapiere`), puis exp
 | Gauche · Dégagement intérieur (clic gauche en garde gauche) | `DH_Rapiere_EstocGauche.blend` (`estoc_gauche.py`) | `RapiereAnimsAttaques` (`dir_Rapier_light_GAUCHE`, `dir_Rapier_riposte_GAUCHE`) | validé, intégré, coché |
 | Haut · Pique haute (clic gauche en garde haute) | `DH_Rapiere_PiqueHaute.blend` (`estoc_haut.py`) | `RapiereAnimsAttaques` (`dir_Rapier_light_HAUT`, `dir_Rapier_riposte_HAUT`) | validé, intégré, coché |
 | Enchaîner les frappes (droite / gauche / haut dans n'importe quel ordre) | — | `CombatClient.RapiereRaccords` | intégré, coché |
+| Clic droit : entrer en garde et revenir au repos (trois axes) | `DH_Rapiere_EntreeGarde.blend` (`entree_garde.py`) | `RapiereAnimsEntree` + `CombatClient` (`s.rg`) | validé, intégré, coché |
 | Avancer, reculer, quatre diagonales | `DH_Rapiere_Deplacements.blend` | `RapiereAnimsPas` + `Locomotion` | validé, intégré, coché |
 
 Les cases restent à cocher par Fafa après ses notes en jeu.
@@ -132,3 +133,12 @@ Les cases restent à cocher par Fafa après ses notes en jeu.
 - `RapiereRaccords` : le raccord va du début du retour (58 %) jusqu'au point d'enchaînement réel, puis continue dans l'armement du coup suivant ; fondus d'entrée élargis pour qu'un clic tardif ne fasse pas claquer la lame.
 - Test en Play : onze coups enchaînés en changeant d'axe (droite, gauche, haut, droite, gauche, gauche, droite...), aucun saut d'image, les mouvements les plus rapides sont les fentes elles-mêmes, pas les transitions.
 - Sauvegarde : `ServerStorage.Sauvegardes.avant_enchainement_rapide_rapiere_20261224`.
+
+## Clic droit : entrée en garde et retour au repos (24/12/2026)
+
+- Avant : chaque articulation passait en ligne droite de l'attente à la garde (environ 0,2 s), sans geste.
+- Blender : `DH_Rapiere_EntreeGarde.blend`, script `entree_garde.py`. Entrée (0,30 s) : la main se ramène un peu et la lame se présente (pointe plus haute), puis elle s'étend sur la ligne et se pose sur l'axe, sans rebond ; genoux qui fléchissent. Sortie (0,33 s) : la main se ramène, la pointe se relève puis redescend en attente, genoux qui se déplient. Garde gauche : la main passe devant le corps lame haute. Trajectoires en courbe de Bézier passant près d'une pose de passage par axe.
+- Contrôles Blender : aucun contact sur les six transitions, lame jamais au sol, poignet jamais plus plié que dans les gardes validées.
+- Jeu : `RapiereAnimsEntree` (`dir_Rapier_entree_<AXE>`, `dir_Rapier_sortie_<AXE>`), appelé par `RapiereAnims`. `CombatClient` : progression `s.rg` (0 repos, 1 garde) jouée dans un sens ou dans l'autre ; relâcher pendant l'entrée, recliquer pendant la sortie ou changer d'axe en route repart de la pose affichée (fondu 0,12 s) ; poids qui part de l'attente animée et y revient en douceur.
+- Test en Play : entrée, garde, sortie ; clic droit bref (relâché pendant l'entrée) ; coup en garde puis sortie : aucun saut d'image, `Guarding` reste vrai pendant le coup, console sans erreur.
+- Sauvegarde : `ServerStorage.Sauvegardes.avant_entree_garde_rapiere_20261224`.
