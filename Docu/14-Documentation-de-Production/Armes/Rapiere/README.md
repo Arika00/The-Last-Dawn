@@ -20,6 +20,7 @@ Tout est fait dans Blender (`D:\1- ROBLOX PROJECT\Perso\Anim_Rapiere`), puis exp
 | Haut · Pique haute (clic gauche en garde haute) | `DH_Rapiere_PiqueHaute.blend` (`estoc_haut.py`) | `RapiereAnimsAttaques` (`dir_Rapier_light_HAUT`, `dir_Rapier_riposte_HAUT`) | validé, intégré, coché |
 | Enchaîner les frappes (droite / gauche / haut dans n'importe quel ordre) | — | `CombatClient.RapiereRaccords` | intégré, coché |
 | Clic droit : entrer en garde et revenir au repos (trois axes) | `DH_Rapiere_EntreeGarde.blend` (`entree_garde.py`) | `RapiereAnimsEntree` + `CombatClient` (`s.rg`) | validé, intégré, coché |
+| Six changements d'axe en garde | `DH_Rapiere_ChangementsAxe.blend` (`passages_garde.py`) | `RapiereAnimsPassages` + `CombatClient` (`s.rg`, mode pass) | validé, intégré, coché |
 | Avancer, reculer, quatre diagonales | `DH_Rapiere_Deplacements.blend` | `RapiereAnimsPas` + `Locomotion` | validé, intégré, coché |
 
 Les cases restent à cocher par Fafa après ses notes en jeu.
@@ -142,3 +143,12 @@ Les cases restent à cocher par Fafa après ses notes en jeu.
 - Jeu : `RapiereAnimsEntree` (`dir_Rapier_entree_<AXE>`, `dir_Rapier_sortie_<AXE>`), appelé par `RapiereAnims`. `CombatClient` : progression `s.rg` (0 repos, 1 garde) jouée dans un sens ou dans l'autre ; relâcher pendant l'entrée, recliquer pendant la sortie ou changer d'axe en route repart de la pose affichée (fondu 0,12 s) ; poids qui part de l'attente animée et y revient en douceur.
 - Test en Play : entrée, garde, sortie ; clic droit bref (relâché pendant l'entrée) ; coup en garde puis sortie : aucun saut d'image, `Guarding` reste vrai pendant le coup, console sans erreur.
 - Sauvegarde : `ServerStorage.Sauvegardes.avant_entree_garde_rapiere_20261224`.
+
+## Six changements d'axe en garde (25/12/2026)
+
+- Avant : fondu exponentiel entre les poses des gardes (léger, apprécié) : la main allait en ligne droite et la pointe quittait la ligne.
+- Blender : `DH_Rapiere_ChangementsAxe.blend`, script `passages_garde.py`. Passages de 0,233 s (8 images, départ et arrivée très doux) : la main suit une courbe un peu en avant du corps, la pointe reste pointée vers l'adversaire ; entre droite et gauche elle passe un peu sous la ligne (petit dégagement). Aucun contact, poignet ≤ 56° (celui des gardes).
+- Jeu : `RapiereAnimsPassages` (`dir_Rapier_pass_<A>_<B>`, trois chemins + leurs inverses, bras droit seul, corps pris dans la garde ; l'écart entre poses Blender et gardes du jeu est réparti le long du passage). `CombatClient` : mode `pass` de `s.rg` en garde hors coup ; nouvel axe en plein passage : on repart de la pose affichée ; le fondu d'axe `s.gW` est fini d'office pendant le passage (sinon un reste de l'ancien axe décalait la main de 0,1 stud à la fin).
+- Test en Play (axe changé toutes les 0,6 s, plus un double changement en 0,1 s) : aucun saut, pointe qui reste devant pendant que la main traverse.
+- Blender : ce travail se fait désormais dans une session Blender séparée (Blender lancé en arrière-plan pour les exports), sans toucher à la session ouverte de l'utilisateur.
+- Sauvegarde : `ServerStorage.Sauvegardes.avant_passages_garde_rapiere_20261225`.
