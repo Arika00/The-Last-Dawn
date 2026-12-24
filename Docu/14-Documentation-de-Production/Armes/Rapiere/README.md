@@ -15,6 +15,7 @@ Tout est fait dans Blender (`D:\1- ROBLOX PROJECT\Perso\Anim_Rapiere`), puis exp
 | Garde droite (clic droit, axe droit) | `DH_Rapiere_Gardes.blend` | `RapiereAnimsGardes` (`dir_Rapier_garde_DROITE`) | validé dans Blender, intégré |
 | Garde gauche (axe gauche) | `DH_Rapiere_Gardes.blend` | `dir_Rapier_garde_GAUCHE` | validé, intégré, coché |
 | Garde haute (axe haut) | `DH_Rapiere_Gardes.blend` | `dir_Rapier_garde_HAUT` | validé, intégré, coché |
+| Droite · Pointe extérieure (estoc, clic gauche en garde droite) | `DH_Rapiere_Attaques.blend` (`estoc_droite.py`) | `RapiereAnimsAttaques` (`dir_Rapier_light_DROITE`, `dir_Rapier_riposte_DROITE`) | validé, intégré, coché |
 | Avancer, reculer, quatre diagonales | `DH_Rapiere_Deplacements.blend` | `RapiereAnimsPas` + `Locomotion` | validé, intégré, coché |
 
 Les cases restent à cocher par Fafa après ses notes en jeu.
@@ -76,3 +77,13 @@ Les cases restent à cocher par Fafa après ses notes en jeu.
   Intégrée (`dir_Rapier_garde_HAUT`), vérifiée en jeu. Les trois gardes sont faites.
 - Passages d'une garde à l'autre : le jeu interpole les articulations (pas la main). Contrôlé dans Blender avec la même
   interpolation : aucun contact sur H↔D, H↔G, D↔G, attente→H.
+
+## Estoc droite · Pointe extérieure (24/12/2026)
+
+- Blender : `DH_Rapiere_Attaques.blend`, script `estoc_droite.py`. Part de la garde droite, armement court (le poignet monte la pointe), fente du pied droit (0,8 stud), bras tendu, retour en garde. 30 images.
+- Orientation de la lame : la poignée tourne dans le poing (`prise` dans `rapiere_lib`, canal `Grip` en jeu : 0° → 50° à l'armement → 80° à la frappe) pour que la lame reste dans l'axe de l'avant-bras et vise la cible tout le coup.
+- Contrôles Blender : aucun contact bras/lame/corps, poignet ≤ 17° pendant la fente, coude 28° bras tendu.
+- Jeu : `Rapier` ajouté à `CombatConfig.WEAPONS` (avant, la rapière frappait comme les poings). Temps : light 0,367 / 0,167 / 0,433 s, dégâts 11, fente 6. Les autres directions de la rapière ont les coups génériques `UNE_MAIN` en attendant les leurs.
+- Le module `RapiereAnimsAttaques` recale les clés sur les temps de `CombatRules.timing` (light et riposte).
+- Test en Play : pointe à 6,8 studs devant les hanches à la frappe, lame (0,06 ; 0,08 ; −1,00) droit devant, retour exact en garde, console sans erreur.
+- Sauvegarde : `ServerStorage.Sauvegardes.avant_estoc_droite_rapiere_20261224`.
