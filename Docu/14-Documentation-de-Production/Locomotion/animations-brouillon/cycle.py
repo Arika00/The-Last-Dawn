@@ -46,7 +46,7 @@ def foot_target(p,s,f):  # f phase du corps
         k=lambda keys,i:CubicSpline([0]+[a for a,_ in keys]+[1],[A[i]]+[b for _,b in keys]+[B[i]],bc_type=((1,da[i]),(1,db[i])))
         p["_c"][s]=(k(p["thigh"],0),k(p["knee"],1),k(p["foot"],2),A[3],B[3])
     c=p["_c"][s]; u=(q-p["D"])/S
-    th,kn,pit=float(c[0](u)),max(3,float(c[1](u))),float(c[2](u)); x=c[3]+(c[4]-c[3])*smooth(u)
+    th,kn,pit=float(c[0](u)),max(3,float(c[1](u))),float(c[2](u)); x=c[3]+(c[4]-c[3])*smooth(u)+p.get('ecart',0)*(1 if s=='R' else -1)*np.sin(np.pi*u)**.8
     P,Rl=lt(p,f); h=P+Rl@V(.3125 if s=="R" else -.3125,-.1875,0)
     sh=th-kn
     a=h+V(x,-L*(np.cos(rad(th))+np.cos(rad(sh))),-L*(np.sin(rad(th))+np.sin(rad(sh))))

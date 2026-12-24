@@ -1,7 +1,7 @@
 # Départs repris de la vidéo de référence : clés posées en numéros d'image de la vidéo (30 i/s, touche à l'image 5)
 from trans import *
 from scipy.interpolate import PchipInterpolator as Pc
-p=SP["course"]
+p=SP["course"]; HAUT=haut
 def K(ks): 
     t=[k[0] for k in ks]; v=np.array([np.atleast_1d(k[1]) for k in ks],float); c=Pc(t,v); return lambda f:c(np.clip(f,t[0],t[-1]))
 def frame_(u,f): # bras : direction du bras, direction de l'avant-bras -> repère du bras
@@ -45,7 +45,7 @@ def clip(t2d,ev,n,pas,amp,rel,h,fin=None,noms=""):
         if fin: 
             w=smooth((d-fin[0])/(fin[1]-fin[0])); 
             ph=((d-fin[2])/p["stride"])%1
-            if w>0: T=mixT(T,haut(p,ph),w)
+            if w>0: T=mixT(T,HAUT(p,ph),w)
         feet={}
         for s in "RL":
             L_=pas[s]; k=max(j for j,q in enumerate(L_) if q[0]<=d+1e-9) 
@@ -71,8 +71,8 @@ DM=integ([0,.05,.1,.15,.2,.25,.3,.35,.4,.5,.6,.8,2],[.6,2,3.2,4.1,4.6,5,5.3,5.5,
 def d2t(D,d): return float(np.interp(d,[D(q) for q in np.linspace(0,2,2001)],np.linspace(0,2,2001)))
 def course():
     ev=[(5,0),(12,d2t(DC,.62)),(21,d2t(DC,2.45)),(28,d2t(DC,6.0)),(36,d2t(DC,9.9)),(43,d2t(DC,14.2))]
-    pas={"L":[(0,-.33,-.10,8,.30),(.62,-.36,-.42,6,1.36),(6.0,-.88,-.52,9,1.36),(14.2,-.30,-.62,4,1.5)],
-         "R":[(0,.46,.30,-14,1.42),(2.45,.80,-.55,-9,1.38),(9.9,.66,-.62,-6,1.5)]}
+    pas={"L":[(0,-.33,-.10,8,.30),(.62,-.36,-.42,6,1.36),(6.0,-.88,-.52,9,1.36),(14.2,-.25,-.80,4,1.5)],
+         "R":[(0,.46,.30,-14,1.42),(2.45,.80,-.55,-9,1.38),(9.9,.50,-.80,-6,1.5)]}
     print("ev course",[(a,round(b,2)) for a,b in ev]); return clip(DC,ev,32,pas,1.0,0,[.14,.62,.75,.7],fin=(9.0,11.6,9.9))
 def marche():
     ev=[(5,0),(12,d2t(DM,.62)),(21,d2t(DM,2.35)),(28,d2t(DM,4.55))]
