@@ -169,6 +169,18 @@ Audit statique en mode édition de la place `12112026_2` (92614806784138). Les p
 
 **Provenance des clips.** La page publique du sample Fab affiche un champ de licence sans valeur exploitable. Le régime applicable à la copie acquise et à une utilisation Roblox reste à confirmer d’après le reçu, la licence associée et, si nécessaire, les précisions d’Epic. Le plan repose sur les animations du jeu dont les droits sont vérifiés et sur de nouvelles animations originales ou autorisées. Le dépôt GitHub est public. Tout dépôt d’assets sources nécessiterait des droits de redistribution adaptés.
 
+## V10.1 : poids du corps (phase 2)
+
+Module `scripts/CorpsV9.lua`, enfant de `Locomotion`. Purement visuel : il lit la vitesse réelle et ajoute des écarts à la pose.
+
+- Chaîne bassin, puis buste, puis bras et arme, chaque étage avec son ressort. La masse ressentie dépend de l'arme.
+- Tassement à l'arrêt, au plus bas entre 50 et 180 ms, puis un seul rebond du buste.
+- Une poussée du bassin par pas (environ 0,06 stud) et hanches qui tournent avec la jambe qui avance (±8°), épaules opposées avec un léger retard.
+- `GardesAxesR15` appelle `Locomotion.corpsPost` après ses poses : sans cela, elles effaçaient le mouvement du buste et des bras.
+- Attribut `Corps9 = false` sur `Locomotion` pour comparer avec l'ancien ressort.
+
+Limites connues : à la dague, le pied s'enfonce d'environ 0,1 stud pendant quelques images à l'arrêt. L'esquive et l'accroupi n'ont pas été retestés après la V10.1.
+
 ## Plan d’action
 
 1. **Établir la référence.** Capturer une marche, une course, un sprint, un arrêt au relâchement, les virages à 45°/90°/180°, la garde, un saut et une réception. Mesurer délai entrée → changement de vitesse, distance d’arrêt, délai de rotation, glissement du pied planté et fréquence de changement de clip. Relever les limites actuelles d’endurance et de poids. Faire ces essais sur plat, pente, escaliers et contre un obstacle.

@@ -448,7 +448,7 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
  pf.fz=(pf.fz or 0)+(-dir.Z*smooth(speed/2.2)-(pf.fz or 0))*(1-math.exp(-dt*13))
  pf.fx=(pf.fx or 0)+(drive-(pf.fx or 0))*(1-math.exp(-dt*13))
  local fz=rap and pf.fz*.45 or pf.fz
- local off=fz>0 and -23*fz or -10*fz
+ local off=fz>0 and -31*fz or -14*fz
  local down=fz>0 and 16*fz or 14*fz
  local toGo=math.huge
  if pf.active then local s=pf[pf.active] toGo=math.max(0,s.duration-s.time)+s.duration*pf.ratio/(1-pf.ratio)
@@ -462,7 +462,7 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
   if not flying or not a.ancre[k] then a.ancre[k]=CFrame.new(f.w)*f.rot end
   local arc=math.sin(math.pi*u)^2
   local style=f.strength or 0
-  local lift=flying and pr[3]*(1-.40*lateral)*arc or 0
+  local lift=flying and pr[3]*(1.45-.85*lateral)*arc or 0
   if flying and style>0 then
    -- Leading shoe rises just enough to clear the ground. The other skims it.
    lift=lift*(1-style)+style*pr[3]*(f.open and .80 or .50)*arc*(1+(f.open and .40 or -.25)*(.5-u))
@@ -471,16 +471,16 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
   if flying then
    push=1-smooth(u/.5)
    land=smooth((u-.55)/.4)
-   extra=fz>0 and -8*fz*math.sin(math.pi*clamp(u/.5,0,1)) or 0
+   extra=fz>0 and -15*fz*math.sin(math.pi*clamp(u/.5,0,1)) or 0
   else
    land=1-smooth(f.since/(.30*period))
-   if pf.active or k~=pf.last then push=1-smooth(toGo/(.36*period)) end
+   if pf.active or k~=pf.last then push=1-smooth(toGo/(.44*period)) end
   end
   local pitch=math.rad(off*push+down*land+extra)
   if flying then pitch+=math.rad(f.open and 4 or -3)*style*arc end
   local roll=rap and 0 or math.rad(sign(k)*pf.fx*((sign(k)*dir.X<0 and 7.5 or 0)*push+(sign(k)*dir.X>0 and 6 or 0)*land))
   -- A cut-short step must not snap the ankle.
-  local most=math.rad(480)*dt
+  local most=math.rad(600)*dt
   pitch=(f.pitch or 0)+clamp(pitch-(f.pitch or 0),-most,most)
   f.sole=tilt(f,pitch,roll,lift) f.rolled=true
   if flying and not rap then f.sole+=cf.LookVector*(k=="L" and .044 or -.044)*style*arc end
@@ -519,7 +519,7 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
  -- Lowest when the legs are open, highest as they pass. Side steps use their own wave below.
  local stride=(1-lateral)*smooth(speed/3)
  local bob=-.051-.028*(weight-1)-(.034-.028*lateral)*(1-stride)*math.cos(2*math.pi*(u-.22))
- bob-=stride*(.135+.05*diag+.05*math.cos(2*math.pi*u))
+ bob-=stride*(.135+.05*diag+.075*math.cos(2*math.pi*u))
  -- Stay low through the instant of zero speed in a change of side.
  pf.low=math.max(drive,(pf.low or lateral)-dt*2.2)
  pf.bob=pf.bob or math.min(-.12,-.135*lateral)
