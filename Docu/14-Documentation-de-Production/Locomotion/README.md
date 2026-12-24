@@ -2,7 +2,7 @@
 
 **Statut au 11 décembre 2026** · Audit, plan et premier prototype testé dans Roblox Studio.
 
-## Pas de garde (clic droit) — version 8.7, place `010`
+## Pas de garde (clic droit) — version 8.8, place `010`
 
 Statut au 24 décembre 2026 : avance, recul, pas chassés et déroulé du pied validés en jeu par Fafa. Le code des appuis est dans [`scripts/AppuisV8.lua`](scripts/AppuisV8.lua), copie de `ReplicatedStorage.Combat.Locomotion.AppuisV8`.
 
@@ -33,7 +33,13 @@ Sauvegardes dans la place : `ServerStorage.Sauvegardes`, dossiers `avant_laterau
 
 Neuf armes testées en jeu sur sol plat, dans les quatre directions : rapière, lance, hache, dague, marteau, bâton, arc, grande épée et épée d'armes. L'arc et le bâton n'ont pas de pose de jambes propre : le module tient leur posture de garde, même à l'arrêt (`mc.hold8` dans `Locomotion`).
 
-Reste à faire : dague (jambe arrière tendue environ 0,15 s à l'arrêt), pentes et escaliers, vue par un autre joueur. Le goupillon n'a pas encore de garde ni de coups ; reporté.
+Pentes et escaliers (testés à l'épée d'armes, à la rapière et au marteau, pente de 20° et marches de 0,5 stud) :
+
+- Le pied s'incline selon le sol, jusqu'à environ 44° de pente.
+- Sur des marches, le point d'appui est décalé si un coin de semelle entrerait dans la marche. Le pied en l'air est relevé au-dessus des bords.
+- Le bassin descend quand un pied est, ou va se poser, plus bas que l'autre. Il amortit aussi les à-coups de hauteur de la capsule.
+
+Reste à faire : coin de semelle qui entre parfois dans une marche en remontant à reculons, pas de côté dans l'escalier, vue par un autre joueur. Le goupillon n'a pas encore de garde ni de coups ; reporté.
 
 ## Prototype livré dans Studio
 

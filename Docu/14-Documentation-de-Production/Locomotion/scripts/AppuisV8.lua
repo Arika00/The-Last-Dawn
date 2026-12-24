@@ -14,16 +14,42 @@ local profiles={
  Rapier={.95,.85,.11,.14},Bow={.95,1,.15,.16}
 }
 local function floorPoint(p,cf,params,sol)
- if not params then return V(p.X,cf.Y+sol,p.Z) end
+ if not params then return V(p.X,cf.Y+sol,p.Z),Vector3.yAxis end
  local hit=workspace:Raycast(V(p.X,cf.Y-.7,p.Z),V(0,-4.8,0),params)
- return V(p.X,(hit and hit.Position.Y or cf.Y+sol)+.004,p.Z)
+ return V(p.X,(hit and hit.Position.Y or cf.Y+sol)+.004,p.Z),hit and hit.Normal.Y>.72 and hit.Normal or Vector3.yAxis
+end
+-- Lay a flat foot rotation on the ground it stands on.
+local function lay(rot,n)
+ if n.Y>.9995 then return rot end
+ return CFrame.fromAxisAngle(Vector3.yAxis:Cross(n).Unit,math.acos(clamp(n.Y,-1,1)))*rot
+end
+-- On steps, move the landing spot until no corner of the sole is inside a riser.
+local function foothold(p,look,cf,params,sol)
+ local q,n=floorPoint(p,cf,params,sol)
+ if not params or n.Y<.985 then return q,n end
+ local right=V(-look.Z,0,look.X)
+ local function free(c)
+  for _,z in {-.37,.37} do for _,x in {-.24,.24} do
+   if floorPoint(c+look*z+right*x,cf,params,sol).Y-c.Y>.06 then return false end
+  end end
+  return true
+ end
+ if free(q) then return q,n end
+ for _,o in {.13,.26,.39,.5} do
+  for _,axis in {look,-look,right,-right} do
+   local c,m=floorPoint(p+axis*o,cf,params,sol)
+   if m.Y>.985 and free(c) then return c,m end
+  end
+ end
+ return q,n
 end
 local function yaw(cf,angle)
  local look=cf.LookVector*flat
  return CFrame.lookAt(Vector3.zero,look.Magnitude>.01 and look or V(0,0,-1))*CFrame.Angles(0,math.rad(angle),0)
 end
 local function newFoot(k,point,cf,params,sol,angle)
- return {w=floorPoint(point,cf,params,sol),rot=yaw(cf,angle),u=0}
+ local w,n=floorPoint(point,cf,params,sol)
+ return {w=w,rot=lay(yaw(cf,angle),n),u=0}
 end
 -- Tilt a sole about the edge that touches the ground (one rigid R15 foot: no toe joint).
 -- pitch > 0 = toe up, pivot on the heel; pitch < 0 = heel up, pivot on the toe. Same idea sideways.
@@ -112,7 +138,11 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
    z=vel.Z*t-.09+(k=="L" and .37 or -.37)+.34*smooth(vel.Z/2.2)
    z=other.Z-s*math.max(.70,s*(other.Z-z))
   end
-  return floorPoint(cf*V(x,0,z),cf,pf.params,sol)
+  return foothold(cf*V(x,0,z),yaw(cf,angle(k)).LookVector,cf,pf.params,sol)
+ end
+ -- New landing spot for the airborne foot: height and slope follow it.
+ local function aim(f,k,spot,n)
+  f.hold=spot f.endRot=f.endRot:Lerp(lay(yaw(cf,angle(k)),n),1-math.exp(-dt*36))
  end
  pf.age+=dt
  -- V8.5: quick guard slide (side step, dash, lunge). The body outruns any step, so the
@@ -132,8 +162,9 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
    local want=V(s*.58,0,s*.24)+slide.dir*(k==slide.lead and .62 or -.62)*push
    slide.rel[k]=slide.rel[k]:Lerp(want,1-math.exp(-dt*30))
    local r=slide.rel[k]
-   f.w=floorPoint(cf*r,cf,pf.params,sol)
-   f.rot=f.rot:Lerp(yaw(cf,angle(k)),1-math.exp(-dt*20))
+   local n
+   f.w,n=floorPoint(cf*r,cf,pf.params,sol)
+   f.rot=f.rot:Lerp(lay(yaw(cf,angle(k)),n),1-math.exp(-dt*20))
    f.u=0 f.pitch=0 f.roll=0 f.strength=0 f.since=9
    f.sole=f.w+V(0,push*(k==slide.lead and .10 or .05),0)
    a.ancre[k]=CFrame.new(f.sole)*f.rot
@@ -185,7 +216,8 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
   local u=clamp(f.time/f.duration,0,1)
   if speed>1 and pf.dir:Dot(dir)<.52 and u>.45 and pf.age>dt and (f.goal-cf.Position):Dot(cf:VectorToWorldSpace(dir))<-.2 then
    -- Avoid planting behind the hip after a late reversal / a long render frame.
-   local corrected=target(k,math.max(0,f.duration-f.time))
+   local corrected,n=target(k,math.max(0,f.duration-f.time))
+   aim(f,k,corrected,n)
    local diff=(corrected-f.goal)*flat
    f.goal+=diff*math.min(1,math.max(.02,dt*4)/math.max(.001,diff.Magnitude))
   end
@@ -196,18 +228,34 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
     -- Give the foot time to come back, starting from exactly where it is now.
     f.time=f.duration*.62 u=.62
     local s=travelled(u,lateral)
-    f.from=(f.w-f.goal*s)/(1-s)
+    local from=(f.w-f.goal*s)/(1-s)
+    f.from=V(from.X,f.from.Y,from.Z) f.rebase=f.w.Y
    end
   end
   if f.brake then
-   f.goal=f.goal:Lerp(target(k,math.max(0,f.duration-f.time)),1-math.exp(-dt*30))
+   local desired,n=target(k,math.max(0,f.duration-f.time))
+   aim(f,k,desired,n)
+   f.goal=f.goal:Lerp(desired,1-math.exp(-dt*30))
   elseif u<.82 and speed>.35 then
-   local desired=target(k,f.duration-f.time)
+   local desired,n=target(k,f.duration-f.time)
+   aim(f,k,desired,n)
    f.goal=f.goal:Lerp(desired,(1-math.exp(-dt*36))*(1-smooth((u-.48)/.34)))
   end
   f.u=u
   -- Shorter dwell at maximum spread; the planted foot is never adjusted.
+  local ground=f.hold and f.hold.Y or f.goal.Y
+  if f.hold and u>=.6 and abs(ground-f.from.Y)>.05 then f.goal=f.goal:Lerp(f.hold,1-math.exp(-dt*36)) end
+  f.gy=(f.gy or ground)+(ground-(f.gy or ground))*(1-math.exp(-dt*30))
+  local top=f.gy+(ground-f.gy)*smooth((u-.6)/.38)
   f.w=f.from:Lerp(f.goal,travelled(u,lateral))
+  -- Going up, the foot rises before it travels. Going down, it travels before it sinks.
+  local climb=top-f.from.Y
+  local share=climb>0 and smooth(u/.6) or smooth((u-.26)/.70)
+  if f.rebase then
+   if share<.9 then f.from=V(f.from.X,(f.rebase-top*share)/(1-share),f.from.Z) climb=top-f.from.Y end
+   f.rebase=nil
+  end
+  f.w=V(f.w.X,f.from.Y+climb*share,f.w.Z)
   f.rot=f.startRot:Lerp(f.endRot,smooth(u))
   if u>=1 then
    pf.active=nil pf.last=k pf.next=opposite(k)
@@ -255,7 +303,8 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
    local cap=clamp((.97-far)/math.min(5.4,speed+3.5),.09,.4)
    f.duration=math.min(f.duration,cap+(f.duration-cap)*lateral)
   end
-  f.goal=target(k,f.duration-f.time)
+  local spot,n=target(k,f.duration-f.time)
+  f.goal=spot f.hold=spot f.gy=spot.Y f.clear=0 f.endRot=lay(f.endRot,n)
   f.v0=speed f.brake=nil
   pf.active=k pf.dir=dir pf.ratio=ratio
  end
@@ -281,7 +330,9 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
   if held=="turn" or d.Magnitude>(held and .2 or (known or not char) and .24 or .75) then
    local f=pf[k]
    f.from=f.w f.startRot=f.rot f.endRot=yaw(cf,-sign(k)*12)
-   f.time=0 f.duration=.20 f.goal=floorPoint(f.w+d,cf,pf.params,sol)
+   f.time=0 f.duration=.20 
+   local spot,n=foothold(f.w+d,f.endRot.LookVector,cf,pf.params,sol)
+   f.goal=spot f.hold=spot f.gy=spot.Y f.clear=0 f.endRot=lay(f.endRot,n)
    f.open=false f.strength=0 f.v0=nil f.brake=nil
    pf.active=k pf.dir=dir pf.ratio=ratio
   end
@@ -335,6 +386,20 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
   pitch=(f.pitch or 0)+clamp(pitch-(f.pitch or 0),-most,most)
   f.sole=tilt(f,pitch,roll,lift) f.rolled=true
   if flying and not rap then f.sole+=cf.LookVector*(k=="L" and .044 or -.044)*style*arc end
+  if flying and pf.params then
+   -- Clear the edges between the two contacts.
+   local need=0
+   local rot=f.rot*CFrame.Angles(f.pitch,0,f.roll)
+   local way=(f.goal-f.from)*flat
+   way=way.Magnitude>.1 and way.Unit*.16 or Vector3.zero
+   for _,z in {-.36,.36} do
+    local e=f.sole+rot:VectorToWorldSpace(V(0,0,z))
+    need=math.max(need,floorPoint(e,cf,pf.params,sol).Y-e.Y+.02,floorPoint(e+way,cf,pf.params,sol).Y-e.Y+.02-abs(f.rot.UpVector:Dot(way)))
+   end
+   if need<.05 then need=0 end
+   f.clear=math.min(math.max(need,(f.clear or 0)*math.exp(-dt*12)),(f.clear or 0)+dt*7)
+   f.sole+=V(0,f.clear*(1-smooth((u-.88)/.12)),0)
+  end
  end
  local blend=1-math.exp(-dt*19)
  -- Pelvis follows the supporting side, with a small bias toward travel.
@@ -388,10 +453,24 @@ local function frame(axis,pole)
  x=x.Unit
  return CFrame.fromMatrix(Vector3.zero,x,y,x:Cross(y))
 end
+-- Pelvis on uneven ground, shared by moving and standing feet.
+local hips=setmetatable({},{__mode="k"})
 function M.finish(char,root,mc,C,chain,blend)
  local pf=mc.pf
  local a=mc.appui
  if not pf or not pf.v8 or not a or a.owner~=pf then return false end
+ local now=os.clock()
+ local hp=hips[char]
+ if not hp or now-hp.t>.12 or abs(root.Position.Y-hp.y)>1.2 then hp={t=now-.016,y=root.Position.Y,drop=0,k=0} hips[char]=hp end
+ local dt=math.max(now-hp.t,.001)
+ hp.t=now
+ hp.k+=((char:GetAttribute("Guarding") and 1 or 0)-hp.k)*(1-math.exp(-dt*10))
+ -- The capsule climbs steps by jerks: the body follows more smoothly.
+ hp.y+=(root.Position.Y-hp.y)*(1-math.exp(-dt*13))
+ local shift=clamp(hp.y-root.Position.Y,-.35,.35)*hp.k-hp.drop*hp.k
+ local wanted=0
+ local function level(k) local f=pf[k] return (k==pf.active and f.hold or f.w).Y end
+ local uneven=smooth((abs(level("L")-level("R"))-.03)/.1)
  local goals={}
  local excess=0
  local far
@@ -401,11 +480,23 @@ function M.finish(char,root,mc,C,chain,blend)
   local rot=f.rot*CFrame.Angles(f.pitch,0,f.roll or 0)
   local contact=if pf.active==k or f.rolled then f.sole else a.ancre[k].Position
   local ankle=contact+rot*(V(0,foot.Size.Y/2,0)+c.ma.C1.Position)
-  local hip=(c.LT*c.mh.C0).Position
+  local hip=(c.LT*c.mh.C0).Position+V(0,shift,0)
   local l1=(c.mk.C0.Position-c.mh.C1.Position).Magnitude
   local l2=(c.ma.C0.Position-c.mk.C1.Position).Magnitude
   if math.min(l1,l2)<.01 then return false end
   goals[k]={ankle,rot,l1,l2}
+  -- Keep the knees bent when one foot stands, or is about to stand, below the other.
+  if uneven>0 then
+   local reach=ankle-hip
+   local w=uneven
+   if k==pf.active then
+    reach+=((f.hold or f.w)-f.w)*(f.u or 1)
+    w*=smooth(((f.u or 1)-.10)/.40)
+   end
+   local len=(l1+l2)*.945
+   local span=(reach*flat).Magnitude
+   wanted=math.max(wanted,(-(reach.Y-hp.drop*hp.k)-math.sqrt(math.max(.2,len*len-span*span)))*w)
+  end
   if k~=pf.active then
    local dist=ankle-hip
    local y=math.sqrt(math.max(0,(l1+l2-.008)^2-(dist*flat).Magnitude^2))
@@ -417,9 +508,10 @@ function M.finish(char,root,mc,C,chain,blend)
   pf.rescue=far
   if not pf.active and far~=pf.last then pf.delay=0 end
  end
- if excess>0 then
+ hp.drop+=(clamp(wanted,0,.8)-hp.drop)*(1-math.exp(-dt*(wanted>hp.drop and 30 or 4.5)))
+ if excess>0 or abs(shift)>.0005 then
   local m=char.LowerTorso.Root
-  m.Transform=m.Transform+ (root.CFrame*m.C0):VectorToObjectSpace(V(0,-math.min(.12,excess)*blend,0))
+  m.Transform=m.Transform+ (root.CFrame*m.C0):VectorToObjectSpace(V(0,(shift-math.min(.12,excess))*blend,0))
   C.L=chain(char,"L") C.R=chain(char,"R")
  end
  for k,c in C do
@@ -478,8 +570,9 @@ function M.still(char,root,mc,C,chain,locks,stepTime,lift)
   local foot=locks[k]
   local p=foot.p or c.sole
   if foot.pas or ((p-c.sole)*flat).Magnitude>.2 then p=c.sole end
-  f.w=floorPoint(p,root.CFrame,pf.params,-3)
-  f.rot=yaw(c.FT,0)
+  local n
+  f.w,n=floorPoint(p,root.CFrame,pf.params,-3)
+  f.rot=lay(yaw(c.FT,0),n)
   f.pitch=0
   pf.state.appui.ancre[k]=CFrame.new(f.w)*f.rot
   if foot.pas then
