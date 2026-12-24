@@ -562,7 +562,7 @@ function M.finish(char,root,mc,C,chain,blend)
  if not hp or now-hp.t>.12 or abs(root.Position.Y-hp.y)>1.2 then hp={t=now-.016,y=root.Position.Y,drop=0,k=0,lean=Vector3.zero} hips[char]=hp end
  local dt=math.max(now-hp.t,.001)
  hp.t=now
- hp.k+=(((pf.perch or char:GetAttribute("Guarding")) and 1 or 0)-hp.k)*(1-math.exp(-dt*10))
+ hp.k+=(((pf.perch or pf.ground or char:GetAttribute("Guarding")) and 1 or 0)-hp.k)*(1-math.exp(-dt*10))
  -- The capsule climbs steps by jerks: the body follows more smoothly.
  hp.y+=(root.Position.Y-hp.y)*(1-math.exp(-dt*13))
  local shift=clamp(hp.y-root.Position.Y,-.35,.35)*hp.k-hp.drop*hp.k
@@ -595,11 +595,12 @@ function M.finish(char,root,mc,C,chain,blend)
     reach+=((f.hold or f.w)-f.w)*(f.u or 1)
     w*=smooth(((f.u or 1)-.10)/.40)
    end
-   local len=(l1+l2)*(pf.kind=="Rapier" and .93 or .945)
+   if f.weight then w*=f.weight end
+   local len=(l1+l2)*(pf.ground and .965 or pf.kind=="Rapier" and .93 or .945)
    local span=(reach*flat).Magnitude
    wanted=math.max(wanted,(-(reach.Y-hp.drop*hp.k)-math.sqrt(math.max(.2,len*len-span*span)))*w)
   end
-  if k~=pf.active then
+  if k~=pf.active and (f.weight or 1)>.5 then
    local dist=ankle-hip
    local y=math.sqrt(math.max(0,(l1+l2-.008)^2-(dist*flat).Magnitude^2))
    local over=-dist.Y-y
@@ -623,6 +624,11 @@ function M.finish(char,root,mc,C,chain,blend)
   local h=hcf.Position
   local line=ankle-h
   local d=clamp(line.Magnitude,math.abs(l1-l2)+.005,l1+l2-.005)
+  if pf.ground then
+   -- Ease into full extension: no knee snap when a foot is just out of reach.
+   local full,soft=l1+l2-.004,(l1+l2)*.955
+   if line.Magnitude>soft then d=soft+(full-soft)*(1-math.exp(-(line.Magnitude-soft)/(full-soft))) end
+  end
   if line.Magnitude<.001 then continue end
   local axis=line.Unit
   local pole=root.CFrame.LookVector:Lerp(rot.LookVector,pf.kind=="Rapier" and .65 or .80)
@@ -652,6 +658,106 @@ function M.finish(char,root,mc,C,chain,blend)
   M.contacts[char]=hit hit.t=os.clock()
   if a.reception then hit.n+=1 hit.side=a.reception end
  end
+ return true
+end
+-- Free walk and run on slopes and steps. The captured motion is kept: each foot is only
+-- carried by the ground it is over, and laid on it while it bears weight.
+function M.terrain(char,root,mc,C,chain,dt,locks,allowed)
+ local pf=mc.sol8
+ local now=os.clock()
+ if not pf then
+  local params=RaycastParams.new()
+  params.FilterDescendantsInstances={char}
+  params.RespectCanCollide=true
+  pf={v8=true,ground=true,params=params,kind="Fists",k=0,L={},R={},flatFor=1}
+  pf.state={pf=pf,appui={owner=pf,ancre={}}}
+  mc.sol8=pf
+ end
+ if not pf.t or now-pf.t>.12 then pf.k=0 pf.flatFor=1 pf.L.y=nil pf.R.y=nil end
+ pf.t=now
+ local cf=root.CFrame
+ local base=cf.Y-3
+ local vel=root.AssemblyLinearVelocity*flat
+ -- Is there anything but flat ground around the body?
+ local rough=0
+ if allowed then
+  local go=vel.Magnitude>.5 and vel.Unit or cf.LookVector*flat
+  for _,s in {-.9,0,.8,1.5+vel.Magnitude*.08} do
+   local p,n=floorPoint(cf.Position+go*s,cf,pf.params,-3)
+   if abs(p.Y-base)<1.7 then rough=math.max(rough,abs(p.Y-base),(1-n.Y)*4) end
+  end
+ end
+ pf.flatFor=rough>.05 and 0 or pf.flatFor+dt
+ local on=allowed and pf.flatFor<.25
+ pf.k=clamp(pf.k+(on and dt/.10 or -dt/.18),0,1)
+ if pf.k<=0 then pf.L.y=nil pf.R.y=nil return false end
+ for k in C do C[k]=chain(char,k) end
+ for _,k in {"L","R"} do
+  local f=pf[k]
+  local c=C[k]
+  local foot=c.ma.Part1
+  local half=foot.Size*.5
+  local anim=c.FT.Rotation
+  local s=c.sole
+  -- Height of the lowest corner above the flat reference of the capture.
+  local corner=abs(c.FT.RightVector.Y)*half.X+abs(c.FT.LookVector.Y)*half.Z
+  local h=math.max(0,s.Y-base-corner)
+  local held=locks[k] and locks[k].p~=nil and h<.2
+  local look=c.FT.LookVector*flat
+  look=look.Magnitude>.05 and look.Unit or cf.LookVector*flat
+  local last=f.last or s
+  local move=(s-last)*flat/math.max(dt,.004)
+  f.last=s
+  -- Where the sole can stand. Kept for the whole stance.
+  local spot,n
+  if held then
+   if not f.spot then
+    spot,n=foothold(s,look,cf,pf.params,-3)
+    if abs(spot.Y-base)>1.4 then spot,n=V(s.X,base,s.Z),Vector3.yAxis end
+    f.spot=spot f.n=n f.gap=(spot-s)*flat
+   end
+   spot,n=f.spot,f.n
+  else
+   f.spot=nil
+   -- Swinging: ride over the highest ground between here and just ahead.
+   local ahead=move*.04
+   if ahead.Magnitude>.62 then ahead=ahead.Unit*.62 end
+   local top
+   for _,q in {s+look*.37,s-look*.37,s+ahead,s+ahead*.5+look*.37} do
+    local p,m=floorPoint(q,cf,pf.params,-3)
+    if abs(p.Y-base)<1.7 and (not top or p.Y>top.Y) then top=p n=m end
+   end
+   spot=top or V(s.X,base,s.Z)
+   n=n or Vector3.yAxis
+   -- On a slope use the height right under the sole.
+   if n.Y<.985 then spot=floorPoint(s,cf,pf.params,-3) end
+  end
+  -- Eased in world height, so a planted foot does not trail behind the climbing body.
+  f.wy=f.y and f.wy or base
+  local rate=held and 34 or n.Y<.985 and 34 or spot.Y>f.wy and 28 or 15
+  f.wy+=(spot.Y-f.wy)*(1-math.exp(-dt*rate))
+  f.y=f.wy-base
+  f.off=(f.off or Vector3.zero):Lerp(held and f.gap or Vector3.zero,1-math.exp(-dt*(held and 28 or 12)))
+  f.up=(f.up or Vector3.yAxis):Lerp(n,1-math.exp(-dt*22)).Unit
+  -- The capture already leans the foot for heel and toe: the slope is added under it.
+  f.rot=lay(anim,f.up)
+  local x=s+f.off
+  f.sole=V(x.X,base+f.y+h+corner,x.Z)
+  -- Never inside a step.
+  local need=0
+  for _,z in {-.36,.36} do for _,w in {-.23,.23} do
+   local e=f.sole+f.rot:VectorToWorldSpace(V(w,0,z))
+   local g=floorPoint(e,cf,pf.params,-3).Y
+   if g-base<1.7 then need=math.max(need,g-e.Y) end
+  end end
+  f.lift=math.max(math.min(need,(f.lift or 0)+dt*24),(f.lift or 0)*math.exp(-dt*16))
+  f.sole+=V(0,f.lift,0)
+  f.w=V(f.sole.X,base+f.y,f.sole.Z)
+  f.pitch=0 f.roll=0 f.rolled=true f.u=1
+  f.weight=held and 1 or 1-smooth((h-.05)/.35)
+  pf.state.appui.ancre[k]=CFrame.new(f.w)*f.rot
+ end
+ M.finish(char,root,pf.state,C,chain,smooth(pf.k))
  return true
 end
 -- Standing on two steps, with or without a guard. Returns true while it holds the legs.
