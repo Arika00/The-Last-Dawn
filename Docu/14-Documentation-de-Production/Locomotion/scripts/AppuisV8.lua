@@ -25,6 +25,14 @@ end
 local function newFoot(k,point,cf,params,sol,angle)
  return {w=floorPoint(point,cf,params,sol),rot=yaw(cf,angle),u=0}
 end
+-- Tilt a sole about the edge that touches the ground (one rigid R15 foot: no toe joint).
+-- pitch > 0 = toe up, pivot on the heel; pitch < 0 = heel up, pivot on the toe. Same idea sideways.
+local HZ,HX=.375,.25
+local function tilt(f,pitch,roll,lift)
+ f.pitch=pitch f.roll=roll
+ local e=V(roll>0 and -HX or roll<0 and HX or 0,0,pitch>0 and HZ or pitch<0 and -HZ or 0)
+ return f.w+f.rot:VectorToWorldSpace(e-CFrame.Angles(pitch,0,roll):VectorToWorldSpace(e))+V(0,lift,0)
+end
 -- Each weapon and guard axis has its own standing feet: remembered from the real guard pose.
 function M.homeKey(char)
  local tool=char and char:FindFirstChildOfClass("Tool")
@@ -93,7 +101,7 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
   local z=vel.Z*t-.085+s*(.035+.055*side+.052*lateral)*(1-diag)
   z+=s*.171*drive
   if rap then
-   z=vel.Z*t-.09+(k=="L" and .37 or -.37)
+   z=vel.Z*t-.09+(k=="L" and .37 or -.37)+.34*smooth(vel.Z/2.2)
    z=other.Z-s*math.max(.70,s*(other.Z-z))
   end
   return floorPoint(cf*V(x,0,z),cf,pf.params,sol)
@@ -118,7 +126,7 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
    local r=slide.rel[k]
    f.w=floorPoint(cf*r,cf,pf.params,sol)
    f.rot=f.rot:Lerp(yaw(cf,angle(k)),1-math.exp(-dt*20))
-   f.u=0 f.pitch=0 f.strength=0
+   f.u=0 f.pitch=0 f.roll=0 f.strength=0 f.since=9
    f.sole=f.w+V(0,push*(k==slide.lead and .10 or .05),0)
    a.ancre[k]=CFrame.new(f.sole)*f.rot
    a.phase[k]="vol" a.u[k]=0
@@ -199,6 +207,7 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
    pf.delay=f.duration*pf.ratio/(1-pf.ratio)-(f.time-f.duration)
    pf.double=f.duration*pf.ratio/(1-pf.ratio)
    pf.seq+=1 a.reception=k a.seq=pf.seq
+   f.since=0 pf.hit=0 pf.hitK=smooth((f.v0 or 0)/3)
    f.u=0
   end
  else pf.delay-=dt end
@@ -268,8 +277,18 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
  a.charge.L=pf.charge a.charge.R=1-pf.charge
  a.porteur=pf.active and opposite(pf.active) or "LR"
  a.period=period
+ -- Heel to toe. fz: +1 forward, -1 backward, eased so a change of direction never snaps the foot.
+ pf.fz=(pf.fz or 0)+(-dir.Z*smooth(speed/2.2)-(pf.fz or 0))*(1-math.exp(-dt*13))
+ pf.fx=(pf.fx or 0)+(drive-(pf.fx or 0))*(1-math.exp(-dt*13))
+ local fz=rap and pf.fz*.45 or pf.fz
+ local off=fz>0 and -19*fz or -8*fz
+ local down=fz>0 and 13*fz or 12*fz
+ local toGo=math.huge
+ if pf.active then local s=pf[pf.active] toGo=math.max(0,s.duration-s.time)+s.duration*pf.ratio/(1-pf.ratio)
+ elseif pf.last then toGo=math.max(0,pf.delay) end
  for _,k in {"L","R"} do
   local f=pf[k]
+  f.since=(f.since or 9)+dt
   local flying=k==pf.active
   a.phase[k]=flying and "vol" or (not pf.active and (pf.last==k and "reception" or "poussee") or "appui")
   a.u[k]=pf.active and u or transfer
@@ -281,10 +300,19 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
    -- Leading shoe rises just enough to clear the ground. The other skims it.
    lift=lift*(1-style)+style*pr[3]*(f.open and .80 or .50)*arc*(1+(f.open and .40 or -.25)*(.5-u))
   end
-  local pitch=flying and math.rad(back and -12 or 14)*math.sin(math.pi*u)*math.sin(2*math.pi*u)*abs(dir.Z) or 0
+  local push,land,extra=0,0,0
+  if flying then
+   push=1-smooth(u/.5)
+   land=smooth((u-.55)/.4)
+   extra=fz>0 and -8*fz*math.sin(math.pi*clamp(u/.5,0,1)) or 0
+  else
+   land=1-smooth(f.since/(.30*period))
+   if pf.active or k~=pf.last then push=1-smooth(toGo/(.36*period)) end
+  end
+  local pitch=math.rad(off*push+down*land+extra)
   if flying then pitch+=math.rad(f.open and 4 or -3)*style*arc end
-  f.pitch=pitch
-  f.sole=f.w+V(0,lift+abs(math.sin(pitch))*.375,0)
+  local roll=rap and 0 or math.rad(sign(k)*pf.fx*((sign(k)*dir.X<0 and 6 or 0)*push+(sign(k)*dir.X>0 and 5 or 0)*land))
+  f.sole=tilt(f,pitch,roll,lift) f.rolled=true
   if flying and not rap then f.sole+=cf.LookVector*(k=="L" and .044 or -.044)*style*arc end
  end
  local blend=1-math.exp(-dt*19)
@@ -312,6 +340,13 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
  pf.low=math.max(drive,(pf.low or lateral)-dt*2.2)
  pf.bob=pf.bob or -.135*lateral
  bob+=pf.low*(-.18-.085*(1-math.cos(cycle-.35))-.03*(weight-1)-bob)
+ -- Weight acceptance: a short dip just after each landing, deeper with a heavy weapon.
+ if pf.hit then
+  pf.hit+=dt
+  local q=pf.hit/.065
+  bob-=.034*weight*weight*(pf.hitK or 0)*q*math.exp(1-q)
+  if pf.hit>.5 then pf.hit=nil end
+ end
  pf.bob=(pf.bob or 0)+(bob-(pf.bob or 0))*blend
  local turn=-dir.X*(8+3*lateral+diag*(back and 11 or 18))
  turn-=drive*dir.X*5
@@ -342,8 +377,8 @@ function M.finish(char,root,mc,C,chain,blend)
  for k,c in C do
   local f=pf[k]
   local foot=c.ma.Part1
-  local rot=f.rot*CFrame.Angles(f.pitch,0,0)
-  local contact=if pf.active==k then f.sole else a.ancre[k].Position
+  local rot=f.rot*CFrame.Angles(f.pitch,0,f.roll or 0)
+  local contact=if pf.active==k or f.rolled then f.sole else a.ancre[k].Position
   local ankle=contact+rot*(V(0,foot.Size.Y/2,0)+c.ma.C1.Position)
   local hip=(c.LT*c.mh.C0).Position
   local l1=(c.mk.C0.Position-c.mh.C1.Position).Magnitude

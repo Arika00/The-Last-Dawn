@@ -2,9 +2,9 @@
 
 **Statut au 11 décembre 2026** · Audit, plan et premier prototype testé dans Roblox Studio.
 
-## Pas de garde (clic droit) — version 8.5, place `010`
+## Pas de garde (clic droit) — version 8.6, place `010`
 
-Statut au 24 décembre 2026 : avance, recul et pas chassés validés en jeu par Fafa. Le code des appuis est dans [`scripts/AppuisV8.lua`](scripts/AppuisV8.lua), copie de `ReplicatedStorage.Combat.Locomotion.AppuisV8`.
+Statut au 24 décembre 2026 : avance, recul, pas chassés et déroulé du pied validés en jeu par Fafa. Le code des appuis est dans [`scripts/AppuisV8.lua`](scripts/AppuisV8.lua), copie de `ReplicatedStorage.Combat.Locomotion.AppuisV8`.
 
 | Direction | Vitesse | Cadence |
 | --- | --- | --- |
@@ -20,6 +20,7 @@ Règles du module :
 - En pas chassé, l'écart entre les pieds varie de 0,71 à 2,71 studs.
 - Après un changement de sens, le premier pas est plus court et part de la jambe restée en arrière.
 - Au-delà de 8 studs/s (esquive en garde), les pieds accompagnent le corps, puis les pas reprennent sous 6 studs/s. Ce mode corrige les jambes étirées à l'horizontale.
+- Le pied déroule : talon puis pointe en avançant, pointe d'abord en reculant, léger appui sur le bord de côté. Le bassin s'enfonce brièvement à chaque réception, davantage avec une arme lourde.
 - À l'arrêt, les pieds se rassemblent dans la posture de l'arme tenue.
 
 Changements associés dans les autres scripts, non copiés ici :
@@ -29,6 +30,8 @@ Changements associés dans les autres scripts, non copiés ici :
 - `Locomotion` : la garde reste active quand la vitesse passe par zéro pendant un changement de sens, et la posture de repos de chaque arme est mémorisée.
 
 Sauvegardes dans la place : `ServerStorage.Sauvegardes`, dossiers `avant_lateraux_V83`, `avant_lateraux_V84`, `avant_avance_recul_V85` et `avant_deroule_V86`.
+
+En cours, pas encore dans ce dépôt : version 8.7 (déroulé un peu plus marqué, réglage de toutes les armes).
 
 Reste à vérifier : vue par un autre joueur, pentes et escaliers, lances, dagues, marteau et grande épée avec cette version.
 
