@@ -64,7 +64,7 @@ def lt3(nom,f): pos,R,*_=corps3(nom,f); return pos+R@V(0,-.1875,0),R
 def hanche(nom,s,f): P,R=lt3(nom,f); return P+R@V(.3125 if s=="R" else -.3125,-.1875,0)
 def appui3(p,s,q):
     u=q/p["D"]; z=-p["zf"]+p["stride"]*q; pit=p["c0"]*(1-smooth(u/.22)) if u<.22 else p["toe"]*smooth((u-.36)/.74)/smooth(.64/.74)
-    R=ry(-5 if s=="R" else 5)@rx(pit); k=.375 if pit>0 else -.375; piv=V(p["wx"]*(1 if s=="R" else -1),GROUND,z+k); return piv+R@(V(0,.1875,.125)-V(0,-.1875,k)),R,pit
+    R=ry(-5 if s=="R" else 5)@rx(pit); k=.375 if pit>0 else -.375; piv=V(p["wx"]*(1 if s=="R" else -1),GROUND,z)+ry(-5 if s=="R" else 5)@V(0,0,k); return piv+R@(V(0,.1875,.125)-V(0,-.1875,k)),R,pit
 def libre(nom,s,f): # cheville mesurée
     p=P3[nom]; a=hanche(nom,s,f).copy()
     for n in("TH","SH"):

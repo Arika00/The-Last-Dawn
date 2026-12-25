@@ -23,7 +23,7 @@ def jambe(T,s,f):
     for n in("TH","SH"): v=m(s+n,f); t=ang(v)*q3["kleg"]+q3["dleg"]*smooth((f-6)/10); t*=(1-.30*smooth((f-11)/3)*(1-smooth((f-19)/3))) if s=='R' and n=='SH' else 1; a+=L*np.array([np.clip(v[0],-.16,.16),-np.cos(rad(t)),-np.sin(rad(t))])
     return a
 DL,DR,DL2=.62,3.0,6.6
-EV=[(5,0),(11.5,d2t(DC,DL)),(22,d2t(DC,DR)),(28.3,d2t(DC,DL2)),(36.3,d2t(DC,RC)),(36.3+T_/2,d2t(DC,RC+STR/2))]
+EV=[(7,0),(11.5,d2t(DC,DL)),(22,d2t(DC,DR)),(28.3,d2t(DC,DL2)),(36.3,d2t(DC,RC)),(36.3+T_/2,d2t(DC,RC+STR/2))]
 PAS={"L":[(0,-.33,-.10,8,.04),(DL,-.40,-.42,6,1.7),(DL2,-.34,-.65,5,1.7),(RC+STR/2,-.19,-.80,5,1.65)],
      "R":[(0,.46,.30,-14,1.45),(DR,.40,-.55,-7,1.7),(RC,.19,-.80,-5,1.65),(RC+STR,.19,-.8,-5,1.65)]}
 FIN=(RC-.8,RC+1.6)
