@@ -46,12 +46,13 @@ def pied(s,d):
             if k==0 and s=="L": C_[(s,k)]=None
             elif k==0: C_[(s,k)]=CubicSpline([0,.3,.65,1],[d1,d1*KA,d1*KB+d2*.35,d2],bc_type=((1,v1*.6),(1,v2)))
             else: C_[(s,k)]=CubicSpline([0,.4,.75,1],[d1,d1*.2+d2*.1,d2*.4,d2],bc_type=((1,v1),(1,v2)))
-        if C_[(s,k)] is None: (a,R)=vol((q[1],q[4],q[3],-30),(nx[1],nx[2],nx[3],7),u,.12,-30); R=ry(q[3]+(nx[3]-q[3])*u)@rx(float(K([(0,-30),(.35,-24),(.75,-6),(1,3)])(u)[0]))
+        if C_[(s,k)] is None: (a,R)=vol((q[1],q[4],q[3],0),(nx[1],nx[2],nx[3],7),u,.12,-20); R=ry(q[3]+(nx[3]-q[3])*u)@rx(float(K([(0,0),(.4,-20),(.75,-10),(1,0)])(u)[0]))
         else:
             a=jambe(T,s,vid(tt(d)))+C_[(s,k)](u); a[0]+=(1 if s=="R" else -1)*.10*np.sin(np.pi*u)
             pi=float(K([(0,-56),(.22,-80),(.5,-52),(.75,-12),(.9,6),(1,7)])(u)[0]); R=ry(q[3]+(nx[3]-q[3])*u)@rx(pi)
         low=min((a-R@V(0,.1875,.125)+R@V(0,-.1875,z))[1] for z in(-.375,.375))
         if low<GROUND+.02: a=a+V(0,GROUND+.02-low,0)
+    if s=='L' and k==0 and d<=doff: (a,R)=pied_sol(q[1],zw,d,q[3],0)
     if w>0: ca,cR,_=pied3("course",s,ph); a=a*(1-w)+ca*w; R=sl(R,cR,w)
     return a,R
 def course3(n=34):
