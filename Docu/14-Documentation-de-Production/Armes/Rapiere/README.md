@@ -359,3 +359,15 @@ Sans adversaire à moins de 11 studs : pas de côté de 6 studs. La caméra suit
 - Vu pendant les tests, non corrigé : collé contre un poteau de la zone d'entraînement, la garde ne pivote plus et le pied avant peut
   monter dessus.
 - Sauvegarde : `ServerStorage.Sauvegardes.avant_relachement_garde_20261225`.
+
+### Pas des coups : les pieds glissaient pendant le spam de clics (25/12/2026)
+
+- **Défaut** : chaque estoc fait avancer le corps de 0,75 stud, mais les jambes restaient figées : le perso glissait sur le sol. Les
+  mesures précédentes suivaient les pieds par rapport au corps, elles ne pouvaient pas le voir.
+- **Correction** : `Locomotion.jambesArquees`, partie 3 (`lo.pasCoup`, extrait dans `sources/Locomotion_pasDesCoups.lua`). Pendant les
+  estocs, les pieds sont plantés dans le monde ; l'élan est un vrai pas d'escrime : le pied avant se lève et se pose avec la pointe
+  (0,13 s), le pied arrière le rejoint (0,17 s), genoux toujours pliés. Temps, portée et élan des coups inchangés.
+- **Mesures** (6 estocs enchaînés, corps avancé de 4,2 studs) : distance glissée pied posé, avant 4,78 → 0,57 ; arrière 4,63 → 0,26.
+  Genou le plus tendu 47°. Vérifié aussi en marchant, après E et avec relâchement de la garde.
+- Concerne les estocs rapides et la riposte ; la fente en ligne (molette) et la fente profonde (deux clics) gardent leurs propres appuis.
+- Planches : `revue/studio_pas_des_coups_1.jpg` et `_2.jpg`. Sauvegarde : `ServerStorage.Sauvegardes.avant_pas_des_coups_20261225`.
