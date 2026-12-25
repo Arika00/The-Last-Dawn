@@ -36,8 +36,10 @@ local function foothold(p,look,cf,params,sol)
  local q,n=floorPoint(p,cf,params,sol)
  if not params or n.Y<.985 then return q,n end
  local right=V(-look.Z,0,look.X)
+ -- V14: room in front of the toe, because the shoe leans forward when the heel lifts (it used to dig into the next riser).
+ local front=.47
  local function free(c)
-  for _,z in {-.37,.37} do for _,x in {-.24,.24} do
+  for _,z in {-.37,front} do for _,x in {-.24,.24} do
    if floorPoint(c+look*z+right*x,cf,params,sol).Y-c.Y>.06 then return false end
   end end
   return true
@@ -49,6 +51,7 @@ local function foothold(p,look,cf,params,sol)
    if m.Y>.985 and free(c) then return c,m end
   end
  end
+ if front>.4 then front=.37 if free(q) then return q,n end end
  return q,n
 end
 local function yaw(cf,angle)
@@ -608,7 +611,7 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
  pf.bob=pf.bob or math.min(-.12,-.135*lateral)
  local gen=genoux[kind] or .17
  bob+=stride*gen
- bob+=pf.low*((rap and 0 or .7*gen)-.18-.085*(1-calme12*math.cos(cycle-.35))-.03*(weight-1)-bob)
+ bob+=pf.low*((rap and .30 or .7*gen)-.18-.085*(1-calme12*math.cos(cycle-.35))-.03*(weight-1)-bob)
  -- Weight acceptance: a short dip just after each landing, deeper with a heavy weapon.
  if pf.hit then
   pf.hit+=dt
@@ -689,6 +692,23 @@ function M.finish(char,root,mc,C,chain,blend)
   pf.haut*=math.exp(-dt*6.5)
   if abs(pf.haut)<.002 then pf.haut=nil end
  end
+ -- V14: on steps the hips sank and rose by 0.1 to 0.2 from one frame to the next. Their height in the world now moves like
+ -- a damped weight that already knows the average speed of the climb, so it does not trail behind.
+ do
+  local ici=root.Position.Y+(M.avance and M.avance.Y or 0)
+  local vise=ici+shift
+  local rude=pf.perch and 1 or smooth(abs(hp.v)/1.2)
+  hp.rude=math.max(rude,(hp.rude or 0)-dt*2)
+  if not hp.wy or abs(vise-hp.wy)>.7 or hp.rude<=0 then hp.wy=vise hp.wv=hp.v end
+  local w=13
+  local n=2
+  for _=1,n do
+   local h=math.min(dt,.05)/n
+   hp.wv+=(w*w*(vise-hp.wy)+2*w*(hp.v-hp.wv))*h
+   hp.wy+=hp.wv*h
+  end
+  shift+=(hp.wy-vise)*hp.rude*hp.k
+ end
  local wanted=0
  -- On two steps, the body settles between its feet.
  local lean=pf.perch and ((pf.L.w+pf.R.w)*.5-root.Position)*flat*.6 or Vector3.zero
@@ -735,9 +755,12 @@ function M.finish(char,root,mc,C,chain,blend)
   if not pf.active and far~=pf.last then pf.delay=0 end
  end
  hp.drop+=(clamp(wanted,0,.8)-hp.drop)*(1-math.exp(-dt*(wanted>hp.drop and 30 or 4.5)))
- if excess>0 or abs(shift)>.0005 or hp.lean.Magnitude>.001 then
+ -- V14: a leg out of reach pulls the hips down gradually, not in one frame.
+ local tire=math.min(.12,excess)
+ if pf.ground or uneven>.01 then hp.tire=(hp.tire or 0)+(tire-(hp.tire or 0))*(1-math.exp(-dt*16)) else hp.tire=tire end
+ if hp.tire>.0005 or abs(shift)>.0005 or hp.lean.Magnitude>.001 then
   local m=char.LowerTorso.Root
-  m.Transform=m.Transform+ (root.CFrame*m.C0):VectorToObjectSpace((V(0,shift-math.min(.12,excess),0)+hp.lean)*blend)
+  m.Transform=m.Transform+ (root.CFrame*m.C0):VectorToObjectSpace((V(0,shift-hp.tire,0)+hp.lean)*blend)
   C.L=chain(char,"L") C.R=chain(char,"R")
  end
  for k,c in C do
@@ -771,7 +794,7 @@ function M.finish(char,root,mc,C,chain,blend)
   local hipT=hcf.Rotation:Inverse()*upper*c.mh.C1.Rotation
   local kneeT=(upper*c.mk.C0.Rotation):Inverse()*lower*c.mk.C1.Rotation
   local ankleT=(lower*c.ma.C0.Rotation):Inverse()*rot*c.ma.C1.Rotation
-  if pf.fondu or pf.ground then
+  if pf.fondu or pf.ground or pf.perch then
    -- V10.8: right after a guard entry, no joint may jump from what was on screen the frame before.
    local function doux(m,goalT,deg)
     local was=m.C0:Inverse()*m.Part0.CFrame:Inverse()*m.Part1.CFrame*m.C1
@@ -781,7 +804,7 @@ function M.finish(char,root,mc,C,chain,blend)
     return ang>most and was.Rotation:Lerp(goalT.Rotation,most/ang)+goalT.Position or goalT
    end
    -- (V13: on stairs and slopes too, with more room: a step met late made a knee jump by 30 to 50 degrees.)
-   local v=pf.ground and 1.25 or 1
+   local v=(pf.ground or pf.perch) and 1.05 or 1
    hipT=doux(c.mh,hipT,14*v) kneeT=doux(c.mk,kneeT,20*v) ankleT=doux(c.ma,ankleT,18*v)
   end
   c.mh.Transform=c.mh.Transform:Lerp(hipT,blend)
@@ -873,10 +896,11 @@ function M.terrain(char,root,mc,C,chain,dt,locks,allowed,stand)
   else
    f.spot=nil
    -- Swinging: ride over the highest ground between here and just ahead.
-   local ahead=move*.04
-   if ahead.Magnitude>.62 then ahead=ahead.Unit*.62 end
+   -- V14: look 0.10 s ahead (0.04 before): the foot starts to rise before it meets the next riser.
+   local ahead=move*.10
+   if ahead.Magnitude>.9 then ahead=ahead.Unit*.9 end
    local top
-   for _,q in {s+look*.37,s-look*.37,s+ahead,s+ahead*.5+look*.37} do
+   for _,q in {s+look*.40,s-look*.40,s+ahead,s+ahead*.5+look*.37} do
     local p,m=floorPoint(q,cf,pf.params,-3)
     if abs(p.Y-base)<1.7 and (not top or p.Y>top.Y) then top=p n=m end
    end
@@ -981,6 +1005,16 @@ function M.perch(char,root,mc,C,chain,dt,still)
   f.rot=f.startRot:Lerp(f.endRot,smooth(u))
   f.u=u
   f.sole=f.w+V(0,math.min(.16,.05+gap*.14)*math.sin(math.pi*u),0)
+  -- V14: stay above the edge until the whole shoe has passed it (it used to sink through the corner of the step).
+  local need=0
+  for _,z in {-.37,.37} do for _,x in {-.24,.24} do
+   local e=f.sole+f.rot:VectorToWorldSpace(V(x,0,z))
+   local g=floorPoint(e,cf,pf.params,-3).Y
+   if g-e.Y<1.1 then need=math.max(need,g-e.Y+.02) end
+  end end
+  if need<.03 then need=0 end
+  f.clear=u<.03 and 0 or math.min(math.max(need,(f.clear or 0)*math.exp(-dt*14)),(f.clear or 0)+dt*9)
+  f.sole+=V(0,f.clear*(1-smooth((u-.94)/.06)),0)
   if u>=1 then pf.active=nil f.hold=nil end
  end
  for _,k in {"L","R"} do pf.state.appui.ancre[k]=CFrame.new(pf[k].w)*pf[k].rot end

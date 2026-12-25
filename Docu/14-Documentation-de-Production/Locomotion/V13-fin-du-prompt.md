@@ -1,5 +1,7 @@
 # V13 : fin des phases 4, 5 et 6
 
+> **Complété par la [V14](V14-rapiere-escaliers-marche-lente.md)** : rapière, escaliers et marche lente. Les notes 84 et 85 de ces trois points, et les lignes J01 et A11, sont remplacées par celles de la V14.
+
 Statut au 25 décembre 2026. Mesures faites en jeu avec le banc `scripts/BancDeMesure.lua`, sur le personnage du joueur sauf mention contraire. Unités : studs et degrés. « Par image » = à 60 images/s.
 
 ## Ce qui change
