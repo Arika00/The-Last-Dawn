@@ -331,3 +331,16 @@ Sans adversaire à moins de 11 studs : pas de côté de 6 studs. La caméra suit
   les deux estocs.
 - Limite : les autres joueurs voient le pas de côté normal et les coups légers normaux, pas les animations propres au contournement.
 - Sauvegarde : `ServerStorage.Sauvegardes.avant_jambes_arquees_et_E_20261225`.
+
+### Jambe avant qui changeait de pose au clic droit (25/12/2026, d'après la vidéo de l'utilisateur)
+
+- **Défaut** : 0,37 s après le clic droit, le genou avant sautait de 0,39 stud en une image (retour inverse à chaque coup et au
+  relâchement). Mes mesures précédentes suivaient l'angle du genou et la place des pieds, pas l'orientation de la jambe.
+- **Cause** : les poses Blender rentrent le genou avant vers l'intérieur (x 0,08, pied à 0,44) ; les appuis de garde
+  (`AppuisV8.finish`, activés quand la garde est montée à 95 %) le mettent au-dessus du pied (x 0,42).
+- **Correction** : `Locomotion.jambesArquees`, une seule règle pour la rapière au repos, en garde et pendant les gestes. Bassin,
+  flexion et pieds inchangés. Au repos, la semelle arrière reste posée (elle flottait jusqu'à 0,09 stud).
+- **Mesures** : genou avant à x 0,36–0,42 à l'arrêt, du repos au relâchement ; 0 saut en garde (clic droit répété, marche, coup, E, Ctrl).
+  Le F lève le genou vite : c'est le coup de pied. Reste : au départ de la marche libre, le pied arrière pivote de 20° en une image.
+- À faire côté Blender : corriger le genou avant dans les poses sources pour que Blender et le jeu soient identiques.
+- Sauvegarde : `ServerStorage.Sauvegardes.avant_genoux_arques_20261225`.
