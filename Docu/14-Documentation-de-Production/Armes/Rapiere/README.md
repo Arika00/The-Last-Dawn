@@ -392,3 +392,12 @@ Sans adversaire à moins de 11 studs : pas de côté de 6 studs. La caméra suit
   0,25 s (`invincible`). Sans vrai contournement, la garde marche normalement. **Concerne aussi les joueurs entre eux : à équilibrer.**
 - **Mesure** contre le même bot : 9 E lancés, 8 avec les deux touches ; le 9e interrompu par un coup reçu 0,32 s après l'appui.
 - Sauvegarde : `ServerStorage.Sauvegardes.avant_E_flanc_20261225`.
+
+### Estocs gauche / droite / haut ralentis (25/12/2026)
+
+- `CombatConfig.WEAPONS.Rapier.light` : 0,34 / 0,155 / 0,39 s, `chainAt` 0,75 (avant 0,266 / 0,124 / 0,317, `chainAt` 0,4).
+- Coups enchaînés dans le vide : un toutes les 0,79 s (avant 0,52) ; la dague 0,76, l'épée d'armes 0,92, l'épée 1,16.
+  Coups qui touchent : un toutes les 0,65 s (avant 0,43). Dégâts et portée inchangés. La riposte suit le même ralenti.
+- La technique E garde son rythme : `suiteE.premier` 0,79 et `suiteE.duree` 0,51 compensent le ralenti.
+- Raccord entre deux coups (`RapiereRaccords`) : il suit le vrai point d'enchaînement, avancé quand un coup touche (sinon la main sautait).
+- Sauvegarde : `ServerStorage.Sauvegardes.avant_ralenti_rapiere_20261225`.
