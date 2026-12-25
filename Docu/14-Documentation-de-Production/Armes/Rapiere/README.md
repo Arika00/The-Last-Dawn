@@ -344,3 +344,18 @@ Sans adversaire à moins de 11 studs : pas de côté de 6 studs. La caméra suit
   Le F lève le genou vite : c'est le coup de pied. Reste : au départ de la marche libre, le pied arrière pivote de 20° en une image.
 - À faire côté Blender : corriger le genou avant dans les poses sources pour que Blender et le jeu soient identiques.
 - Sauvegarde : `ServerStorage.Sauvegardes.avant_genoux_arques_20261225`.
+
+### Clic droit relâché pendant un coup, et pied qui pivote au départ du coup (25/12/2026, d'après la 2e vidéo)
+
+- **Jambes qui se tendent au relâchement** : relâcher le clic droit pendant un coup faisait passer par la posture debout (genou de
+  63 à 11° en 0,1 s, puis retour à la posture en 0,8 s). La posture arquée au repos n'était réactivée qu'après 0,25 s
+  d'immobilité, et l'élan du coup remettait ce compteur à zéro. Elle reste maintenant prête sous chaque geste (`CombatClient`,
+  `gesteR` / `tenir`). Mesuré : genou jamais sous 44° dans la même situation, à l'arrêt.
+- **Pied avant qui pivote 0,13 s au départ du coup** : visible sur la vidéo, non reproduit à l'identique en test. Deux protections :
+  le raccord des jambes au départ d'un geste passe de 0,14 à 0,22 s, et `jambesArquees` (partie 2, `lo.suite`) garde la place affichée
+  d'un pied qui sauterait par rapport au corps (plus de 0,09 stud ou 8° par image à 60 img/s), puis rejoint la nouvelle en 0,2 s.
+  Actif à l'arrêt et pendant les estocs ; pas pendant la marche, le coup de pied, les esquives.
+- **Mesures** : 1 018 images, trois axes de garde, corps désaligné de 6 à 38°, clics rapides, relâchements en plein coup : 0 saut.
+- Vu pendant les tests, non corrigé : collé contre un poteau de la zone d'entraînement, la garde ne pivote plus et le pied avant peut
+  monter dessus.
+- Sauvegarde : `ServerStorage.Sauvegardes.avant_relachement_garde_20261225`.

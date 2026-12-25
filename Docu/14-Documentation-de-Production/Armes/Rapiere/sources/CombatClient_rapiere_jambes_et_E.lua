@@ -44,3 +44,10 @@ do
 end
 -- dans la boucle des articulations, après le mélange du geste :
 if jambes0 and jambes0[name] then cf = jambes0[name]:Lerp(actPose[name], jambesK) end
+
+-- 4) POSTURE ARQUÉE PRÊTE SOUS LES GESTES (tenue de base, holdLegsDoux) : relâcher la garde pendant un coup ne tend plus les jambes
+local gesteR = s.action and s.action.anim.weaponType == "Rapier"
+if gesteR then s.hLegGeste = now end
+local tenir = arret or (now - (s.hLegGeste or -9) < 0.45 and hum.MoveDirection.Magnitude < 0.1)
+s.hLegLin = gesteR and 1 or math.clamp((s.hLegLin or 0) + (tenir and dt / 0.6 or -dt / w.holdLegsDoux), 0, 1)
+-- (et le raccord du point 3 dure maintenant 0,22 s)
