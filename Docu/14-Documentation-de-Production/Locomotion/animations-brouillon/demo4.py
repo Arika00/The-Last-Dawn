@@ -9,7 +9,7 @@ def smp(F,x,loop=False):
     if loop: x%=n;i=int(x);return mix(F[i],F[(i+1)%n],x-i)
     x=min(max(x,0),n-1);i=min(int(x),n-2);return mix(F[i],F[i+1],x-i)
 fA=pack(A); mc,ms=make3("course")[0],make3("sprint")[0]
-json.dump(dict(course=dict(stride=STR,f=pack(mc)),sprint=dict(stride=9.5,f=pack(ms)),departCourse=dict(f=fA,dist=da,contactR=RC)),open("clips4.json","w"),separators=(",",":"))
+json.dump(dict(course=dict(stride=STR,f=pack(mc)),sprint=dict(stride=10.0,f=pack(ms)),departCourse=dict(f=fA,dist=da,contactR=RC)),open("clips4.json","w"),separators=(",",":"))
 A,Cc,Cs=arr(A),arr(mc),arr(ms); FP=60; out=[];marks=[];ref=[]
 def add(nom): marks.append((nom,len(out)))
 add("Départ de course"); D=DC; z=0
@@ -21,7 +21,7 @@ for i in range(int(2.1*FP)):
 add("Course"); z0=0
 for i in range(int(1.55*FP)): ph=i/FP*16/STR; out.append((smp(Cc,ph*32,True),ph*STR)); ref.append((95.8+ph*18.7)/30)
 add("Sprint")
-for i in range(int(1.85*FP)): ph=i/FP*18/9.5; out.append((smp(Cs,ph*32,True),ph*9.5)); ref.append((179.3+ph*14.8)/30)
+for i in range(int(1.85*FP)): ph=i/FP*18/10.0; out.append((smp(Cs,ph*32,True),ph*10.0)); ref.append((179.3+ph*14.8)/30)
 q=lambda R:Ro.from_matrix(R).as_quat(); Bm=np.array([[1,0,0],[0,0,-1],[0,1,0]],float); res=[]
 for pose,zz in out:
     P=fk({j:(pose[0][j],pose[1] if j=="Root" else V(0,0,0)) for j in ORDER},(V(0,0,-zz),np.eye(3))); row=[]

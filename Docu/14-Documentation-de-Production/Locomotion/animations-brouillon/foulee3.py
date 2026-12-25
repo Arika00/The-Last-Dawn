@@ -3,8 +3,27 @@ from resout import *
 import pickle
 from scipy.interpolate import CubicSpline, PchipInterpolator as Pc
 C_=pickle.load(open("resolu.pkl","rb"))
-P3={"course":dict(stride=9.6,D=.255,zf=.80,lean=17,pel=.45,toe=-66,c0=8,wx=.19,dleg=-6,kleg=1.20,ky=1.45,kh=.75,kr=1.15,A=.135,y0=-.115,ka=1.18),
-    "sprint":dict(stride=9.5,D=.25,zf=.84,lean=24,pel=.45,toe=-68,c0=4,wx=.19,dleg=-7,kleg=1.14,ky=1.25,kh=.6,kr=1.1,A=.125,y0=-.13,ka=1.15)}
+P3={"course":dict(stride=9.6,D=.25,zf=.72,lean=16,pel=.42,toe=-64,c0=8,wx=.19,dleg=-7,kleg=1.18,ky=1.4,kh=.75,kr=1.1,A=.115,y0=-.03,ka=1.12,serre=1.,it=.55,tete=-3),
+    "sprint":dict(stride=10.0,D=.235,zf=.72,lean=27,pel=.50,toe=-70,c0=2,wx=.17,dleg=-9,kleg=1.18,ky=1.15,kh=.6,kr=.9,A=.075,y0=-.05,ka=1.22,serre=1.15,it=.75,tete=-7)}
+# légère différence gauche / droite : (amplitude bras, retard bras, ouverture du coude, levée de cuisse)
+ASY={"L":(1.05,.010,.03,1.02),"R":(.95,-.008,-.02,.98)}
+def serre(u,w,sg,k,it=.45):
+    """ramène la main vers le torse quand l'avant-bras passe devant : coude plus fermé, bras moins avancé"""
+    u=u/np.linalg.norm(u); w=w/np.linalg.norm(w); av=smooth((-w[2]-.15)/.6)*k
+    u=u.copy(); u[2]+=.42*av; u[0]+=sg*.06*av; u/=np.linalg.norm(u)
+    e=deg(np.arccos(np.clip(u@w,-1,1))); but=108; e2=e+(but-e)*av*.85 # coude visé quand la main est devant
+    c=w-(u@w)*u; c/=max(np.linalg.norm(c),1e-6); c=c+np.array([-sg*it*av**3,0,-.35*av]); c-=(c@u)*u; c/=np.linalg.norm(c)
+    w=np.cos(rad(e2))*u+np.sin(rad(e2))*c; return u,w/np.linalg.norm(w)
+def degage(u,w,sg,U,marge=.19):
+    """écarte le coude juste assez pour que l'avant-bras et la main ne touchent pas le buste"""
+    h=np.array([.625,.75,.375])+marge; u=u/np.linalg.norm(u); w=w/np.linalg.norm(w)
+    def prof(k):
+        a=u+U@np.array([sg*k,0,0]); a/=np.linalg.norm(a); b=w+U@np.array([sg*k*.8,0,0]); b/=np.linalg.norm(b)
+        ps=np.array([U.T@(a*.9375+b*t) for t in np.linspace(.15,1.35,9)])+np.array([sg*.8125,.5625,0]); return np.max(np.min(h-np.abs(ps),1)),a,b
+    if prof(0)[0]<=0: return u,w
+    lo,hi=0.,1.2
+    for _ in range(14): m=(lo+hi)/2; lo,hi=(lo,m) if prof(m)[0]<=0 else (m,hi)
+    return prof(hi)[1:]
 def ang(v): return deg(np.arctan2(-v[2],-v[1]))
 def cale(nom):
     C,_=C_[nom]; p=P3[nom]; f=np.arange(256)/256; th=unit(base(f)@C["TH"]); sh=unit(base(f)@C["SH"]); p["mt"]=np.mean([ang(v) for v in unit(base(f)@C["TO"])*-1])
@@ -21,23 +40,26 @@ def D_(nom,n,s,f): # direction de l'os n, côté s, phase f (0 = pose du pied dr
     v=unit(base(np.atleast_1d(f-.5+q if s=="L" else f+q))@C[n])[0]
     if n in("UA","LA"): # bras : même mouvement, amplitude poussée
         if (nom,n) not in MO_: MO_[(nom,n)]=unit(base(np.arange(64)/64)@C[n]).mean(0)
-        o=MO_[(nom,n)]; k=np.array([1.,P3[nom]["ka"],P3[nom]["ka"]]); v=o+(v-o)*k; v/=np.linalg.norm(v)
+        o=MO_[(nom,n)]; ka=P3[nom]["ka"]*ASY[s][0]; k=np.array([1.,ka,ka]); v=o+(v-o)*k; v/=np.linalg.norm(v)
     return v if s=="L" else v*MIR
 def centre(nom,n,f): C,_=C_[nom]; return unit(base(np.atleast_1d(f-.5+P3[nom]["s"]))@C[n])[0]
 def corps3(nom,f):
     p=P3[nom]; to,ep,ha=[centre(nom,n,f) for n in("TO","EP","HA")]; t=2*np.pi
     pit=-p["lean"]+(deg(np.arctan2(to[2],to[1]))-(-abs(p["mt"])))*.9; ro=deg(np.arctan2(-to[0],to[1]))*p["kr"]; y=deg(np.arctan2(-ep[2],ep[0]))*p["ky"]; h=deg(np.arctan2(-ha[2],ha[0]))*p["kh"]; hr=deg(np.arcsin(np.clip(ha[1],-1,1)))
     fm=p["D"]+(.5-p["D"])/2-.03
-    pos=V(.05*np.cos(t*(f-p["D"]/2)),p["y0"]+p["A"]*np.cos(2*t*(f-fm)),-.04*np.sin(2*t*(f-p["D"]/2)))
+    pos=V(.05*np.cos(t*(f-p["D"]/2))+.012*np.sin(2*t*f),p["y0"]+p["A"]*(np.cos(2*t*(f-fm))+.10*np.cos(t*(f-fm))),-.04*np.sin(2*t*(f-p["D"]/2)))
     R=ry(h)@rx(pit*p["pel"])@rz(np.clip(hr*.5,-5,5)); U=ry(y)@rx(pit)@rz(ro); return pos,R,U,pit,y
 def bras3(nom,T,U,f,y):
+    p=P3[nom]
     for s in "LR":
-        g=lambda n,f:sum(D_(nom,n,s,f+d) for d in(-.015,0,.015))/3
-        A,e=frame_(g("UA",f),g("LA",f)); 
-        if s=="R" and np.linalg.det(A)<0: A[:,0]*=-1
-        T[s+"S"]=U.T@A; T[s+"E"]=rx(e); de=(frame_(g("UA",f+.03),g("LA",f+.03))[1]-frame_(g("UA",f-.03),g("LA",f-.03))[1]); T[s+"W"]=rx(np.clip(-de*.35,-14,14))
+        sg=-1 if s=="L" else 1; _,ret,ouv,_=ASY[s]
+        def g(f):
+            u,w=(sum(D_(nom,n,s,f+ret+d) for d in(-.015,0,.015))/3 for n in("UA","LA")); u=u+np.array([sg*(.02+ouv),0,0]); return degage(*serre(u,w,sg,p["serre"],p["it"]),sg,U)
+        A,e=frame_(*g(f)); T[s+"S"]=U.T@A; T[s+"E"]=rx(e)
+        de=frame_(*g(f-.02))[1]-frame_(*g(f-.08))[1]; T[s+"W"]=rx(np.clip(-de*.55,-20,20)-4) # la main suit avec un temps de retard
 def haut3(nom,f):
-    pos,R,U,pit,y=corps3(nom,f); T={"pos":pos,"R":R,"U":U,"H":ry(y*.08)@rx(pit*.35-1)}; bras3(nom,T,U,f,y); return T
+    p=P3[nom]; pos,R,U,pit,y=corps3(nom,f); t=2*np.pi
+    H=ry(y*.04+1.2*np.sin(t*(f-.1)))@rx(p["tete"]+1.6*np.sin(2*t*(f-.08)))@rz(1.0*np.sin(t*(f-.2))); T={"pos":pos,"R":R,"U":U,"H":H}; bras3(nom,T,U,f,y); return T
 def lt3(nom,f): pos,R,*_=corps3(nom,f); return pos+R@V(0,-.1875,0),R
 def hanche(nom,s,f): P,R=lt3(nom,f); return P+R@V(.3125 if s=="R" else -.3125,-.1875,0)
 def appui3(p,s,q):
@@ -46,7 +68,7 @@ def appui3(p,s,q):
 def libre(nom,s,f): # cheville mesurée
     p=P3[nom]; a=hanche(nom,s,f).copy()
     for n in("TH","SH"):
-        v=D_(nom,n,s,f); t=ang(v)*p["kleg"]+p["dleg"]; lat=np.clip(v[0],-.14,.14); a+=L*np.array([lat,-np.cos(rad(t)),-np.sin(rad(t))])
+        v=D_(nom,n,s,f); t=ang(v)*p["kleg"]*(ASY[s][3] if n=="TH" else 1)+p["dleg"]; lat=np.clip(v[0],-.14,.14); a+=L*np.array([lat,-np.cos(rad(t)),-np.sin(rad(t))])
     return a
 PIED={"course":[(0,None),(.20,-78),(.45,-50),(.70,-10),(.88,8),(1,None)],"sprint":[(0,None),(.20,-88),(.45,-62),(.70,-14),(.88,6),(1,None)]}
 def pied3(nom,s,f):

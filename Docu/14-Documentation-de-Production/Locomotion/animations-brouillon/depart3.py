@@ -1,26 +1,26 @@
 # Départ reconstruit sur les mesures de la vidéo ; f = image vidéo - 60
 from depart2 import *
 import foulee3
-from foulee3 import P3,haut3,pied3,ang
+from foulee3 import serre,degage,P3,haut3,pied3,ang
 from resout_dep import bs
 import pickle
 M=pickle.load(open("depart_mes.pkl","rb"))
 q3=P3["course"]; STR=q3["stride"]; RC=10.6; T_=18.7
 def m(n,f): v=sum((bs(60+max(f,6)+d)@M[n])[0]/np.linalg.norm((bs(60+max(f,6)+d)@M[n])[0]) for d in(-.7,0,.7)); return v/np.linalg.norm(v)
 LEAN=K([(5,-2),(8,-15),(11.5,-31),(14.5,-39),(19,-38),(22,-33),(26,-32),(28.3,-27),(33,-24),(36.3,-19)])
-BASY3=K([(5,-.05),(8,-.20),(11.5,-.40),(14,-.44),(18,-.30),(21,-.24),(23.8,-.40),(26.6,-.16),(28.3,-.17),(30.4,-.35),(34.2,-.05),(36.3,-.17),(40,-.3)])
+BASY3=K([(5,-.05),(8,-.20),(11.5,-.40),(14,-.40),(18,-.26),(21,-.17),(23.8,-.25),(26.6,-.10),(28.3,-.10),(30.4,-.20),(34.2,.0),(36.3,-.08),(40,-.16)])
 def corps_m(f,d):
     to,ep,ha=m("TO",f),m("EP",f),m("HA",f); s=lambda k:float(FN[k](f)[0]); g=smooth((f-5)/3)
     a=deg(np.arctan2(to[2],to[1])); pit=float(LEAN(f)[0]); ro=deg(np.arctan2(-to[0],to[1]))*g*1.1; y=deg(np.arctan2(-ep[2],ep[0]))*(g*.95+.05); h=deg(np.arctan2(-ha[2],ha[0]))*.6*(.3+.7*g)
-    T={"pos":V(s("bx"),float(BASY3(f)[0]),s("bz")),"R":ry(h)@rx(pit*.5)@rz(ro*.45)}; U=ry(y)@rx(pit)@rz(ro); T["U"]=U; T["H"]=ry(y*.1)@rx(pit*.45-1)@rz(ro*.3)
+    T={"pos":V(s("bx"),float(BASY3(f)[0]),s("bz")),"R":ry(h)@rx(pit*.5)@rz(ro*.45)}; U=ry(y)@rx(pit)@rz(ro); T["U"]=U; T["H"]=ry(y*.06)@rx(pit*.38-1)@rz(ro*.15)
     for S,u0,f0 in(("L","GU","GF"),("R","DU","DF")):
         k=smooth((f-6)/4); u=m(S+"UA",f)*k+np.array(FN[u0](5))*(1-k); w=m(S+"LA",f)*k+np.array(FN[f0](5))*(1-k)
-        sg=-1 if S=='L' else 1; u=u+np.array([sg*.12*max(0,-u[2]*2+.3),0,0]); w=w+np.array([sg*.5*max(0,-w[2]-.25)*(1 if w[0]*sg<.2 else .5),0,0]); A,e=frame_(u,w); T[S+"S"]=U.T@A; T[S+"E"]=rx(e); T[S+"W"]=rx(-4)
+        sg=-1 if S=='L' else 1; u=u+np.array([sg*.12*max(0,-u[2]*2+.3),0,0]); w=w+np.array([sg*.5*max(0,-w[2]-.25)*(1 if w[0]*sg<.2 else .5),0,0]); u,w=degage(*serre(u,w,sg,1.),sg,U); A,e=frame_(u,w); T[S+"S"]=U.T@A; T[S+"E"]=rx(e); T[S+"W"]=rx(-6)
     return T
 def hip(T,s): P=T["pos"]+T["R"]@V(0,-.1875,0); return P+T["R"]@V(.3125 if s=="R" else -.3125,-.1875,0)
 def jambe(T,s,f):
     a=hip(T,s).copy()
-    for n in("TH","SH"): v=m(s+n,f); t=ang(v)*q3["kleg"]+q3["dleg"]*smooth((f-6)/10); a+=L*np.array([np.clip(v[0],-.16,.16),-np.cos(rad(t)),-np.sin(rad(t))])
+    for n in("TH","SH"): v=m(s+n,f); t=ang(v)*q3["kleg"]+q3["dleg"]*smooth((f-6)/10); t*=(1-.30*smooth((f-11)/3)*(1-smooth((f-19)/3))) if s=='R' and n=='SH' else 1; a+=L*np.array([np.clip(v[0],-.16,.16),-np.cos(rad(t)),-np.sin(rad(t))])
     return a
 DL,DR,DL2=.62,3.0,6.6
 EV=[(5,0),(11.5,d2t(DC,DL)),(22,d2t(DC,DR)),(28.3,d2t(DC,DL2)),(36.3,d2t(DC,RC)),(36.3+T_/2,d2t(DC,RC+STR/2))]
