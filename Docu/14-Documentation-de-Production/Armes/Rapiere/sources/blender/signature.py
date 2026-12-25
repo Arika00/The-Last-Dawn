@@ -27,8 +27,9 @@ def pose_q(f):
         q = dict(RASS); u = (f - T_RASS) / (T_TENSION - T_RASS)
         q['root'] = add(RASS['root'], (0, 0, 0, 0, -0.015 * math.sin(math.pi * u), 0.01 * u))   # tension : petite assise
     elif f <= T_FRAPPE:
-        u = (f - T_TENSION) / (T_FRAPPE - T_TENSION); u = 1 - (1 - u) ** 2.2
+        u = (f - T_TENSION) / (T_FRAPPE - T_TENSION); u = 1 - (1 - u ** 1.5) ** 2.2  # 25/12 : départ explosif mais accéléré (1 image de mise en vitesse)
         q = CL.lerp(RASS, FENTE, u)
+        if u < 0.6: q['p'] = add(q['p'], (-0.14 * math.sin(math.pi * u / 0.6), 0, 0))   # 25/12 : le coude s'ouvre en partant (avant-bras loin du buste)
         q['pR'] = tuple(list(q['pR'][:3]) + [math.sin(math.pi * min(1, u * 1.1)) * 0.22])
     elif f <= T_TENUE:
         q = dict(FENTE)

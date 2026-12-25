@@ -33,9 +33,9 @@ Tout est fait dans Blender (`D:\1- ROBLOX PROJECT\Perso\Anim_Rapiere`), puis exp
 | Maj · Marche → course → freinage | — | `CombatData.Weapons.Rapier.holdLegsDoux` + `CombatClient` (sortie de posture lissée) | 89/100, intégré, coché |
 | C · Marcher accroupi (4 directions) | `DH_Rapiere_Postures.blend` (`rapier_bas`) | `rapier_bas` | partie rapière propre ; en attente : à-coup du buste à l'inversion de direction (système de marche) |
 | Pieds au sol au départ, en appui, à l'arrêt | — | — | en attente : glissement des pieds à l'arrêt (système de marche, voir questions) |
-| Contrôles avant publication (face/profil/dos, 2 caméras, 30/60 img/s, rendu Studio) | `_cap/revue_*.png` | — | 88 à 90/100, cochés |
+| Contrôles avant publication (face/profil/dos, 2 caméras, 30/60 img/s, rendu Studio) | `revue/revue_*.png` | — | 70 à 78/100 à la relecture indépendante : décochés, à refaire (lame coupée de profil, captures trop peu nombreuses) |
 
-Les cases restent à cocher par Fafa après ses notes en jeu.
+Pendant ce travail, la note de 88/100 tient lieu de validation (prompt du 25/12) ; Fafa garde le dernier mot en jeu.
 
 ## Décisions
 
@@ -259,3 +259,36 @@ Mesures (pointe réelle de la lame à chaque image, voir `revue/mesures_jeu_2026
   coups, feinte, brise-garde, pas de côté et fente : aucun contact, seuls « sauts » restants = départs d'estoc voulus ;
   console sans erreur.
 - Sauvegarde : `ServerStorage.Sauvegardes.avant_depose_pose_courante_20261225` (CombatClient, CombatData).
+
+## Relecture indépendante et premier tour de reprise (25/12/2026)
+
+Un relecteur qui n'avait pas vu le travail a noté les 30 points (moyenne 81,5/100, aucun au-dessus de 88 sauf les pas
+latéraux à 88). Les auto-notes 88 à 91 étaient trop hautes. Défauts transversaux repris dans ce premier tour :
+
+- **Départ des estocs (p257, p258, p259, p261, p263) et de la fente profonde (p262)** : la fin d'armement s'arrêtait
+  puis la frappe partait à pleine vitesse (saut de 0,6 stud à la pointe en une image). Dans Blender, la courbe de frappe
+  accélère maintenant sur deux images (`u = 1 - (1 - u ** 1.6) ** 2.2`, fente profonde `** 1.5`), le point d'arrivée et
+  les temps ne changent pas. En jeu : pointe à 0,41–0,48 stud/image au départ, plus aucun saut à 60 ni à 30 img/s.
+- **Contact caché de la fente profonde** : en contrôlant aussi les images intermédiaires (pas de 0,25 image), l'avant-bras
+  droit entrait de 1 cm dans le buste au départ de la fente. Le coude s'ouvre maintenant en partant ; 0 contact à tous
+  les pas, poignet ≤ 60. Les trois estocs ont aussi été contrôlés aux images intermédiaires : 0 contact.
+- **A lancé garde baissée (p263)** : saut de 1,8 stud au départ de l'esquive. Cause : le départ « dePose » prenait un reste
+  de geste périmé (fin du dégainé). Les gestes dePose partent maintenant de la pose réellement affichée à l'image d'avant
+  (`s.poseAff`), et l'esquive garde le bras de l'arme tel qu'il est (`brasFige`). Mesuré : 0 saut depuis le repos et
+  depuis la garde.
+- **Entrée en garde (p252)** : la lame partait d'un coup (0,6 stud en une image, saut à 30 img/s). Fondu de poids sur
+  40 % de l'entrée au lieu de 20 %. Mesuré : 0,42 max, 0 saut à 30 img/s.
+- Démos Blender rebakées : `DH_Rapiere_CoupsSansPas.blend`, `DH_Rapiere_EsquiveBuste.blend`, `DH_Rapiere_FenteProfonde.blend`.
+- Sauvegarde : `ServerStorage.Sauvegardes.avant_depart_estoc_20261225` (modules et CombatClient) ; côté Blender
+  `_sauvegardes/avant_depart_estoc_20261225`.
+
+Trouvé en jeu, hors rapière (système de marche, non modifié) : au relâchement de la garde, le bassin remonte de
+0,81 stud en une image (Root.Transform Y −1,18 → −0,37) ; la posture basse de garde vient de la locomotion. Visible à
+chaque fin de garde.
+
+Encore sous 88 selon la relecture, à reprendre aux tours suivants : gardes droite et gauche (lame trop haute, viser
+10–15° au-dessus de l'horizontale), Idle (fourreau vertical vu de dos, bras gauche plaqué), respiration (périodes qui
+tombent juste, amplitude invisible), accroupi (main plus haute, avant-bras décollé), avancer/reculer (enjambée de
+3,4 studs), défense (poignet 77° vers la quinte), feinte (poignet 61–65°, appel du pied invisible), brise-garde
+(coup de pied lisible de dos), recul (le corps ne vend pas la retraite), fente en ligne (écart de 11° jeu/Blender),
+planches (lame coupée de profil, images sur les moments clés), captures deux caméras de tous les gestes.

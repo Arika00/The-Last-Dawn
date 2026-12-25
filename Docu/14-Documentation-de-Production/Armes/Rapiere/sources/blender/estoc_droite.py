@@ -19,7 +19,7 @@ def pose_f(f, arme):
     if f <= T_ARME:
         u = CL.ease(f / T_ARME); q = CL.lerp(GD, arme, u)
     elif f <= T_FRAPPE:
-        u = (f - T_ARME) / (T_FRAPPE - T_ARME); u = 1 - (1 - u) ** 2.2   # part vite, arrive tendu
+        u = (f - T_ARME) / (T_FRAPPE - T_ARME); u = 1 - (1 - u ** 1.6) ** 2.2   # 25/12 : accélère sur 2 images (plus d'à-coup au départ), arrive tendu
         q = CL.lerp(arme, FENTE, u)
         lift = math.sin(math.pi * min(1, u * 1.1)) * 0.12
         q['pR'] = tuple(list(q['pR'][:3]) + [lift])

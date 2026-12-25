@@ -23,7 +23,7 @@ def pose_f(f):
     elif f <= T_ARME:
         q = CL.lerp(DEG, ARME, CL.ease((f - T_DEG) / (T_ARME - T_DEG)))
     elif f <= T_FRAPPE:
-        u = (f - T_ARME) / (T_FRAPPE - T_ARME); u = 1 - (1 - u) ** 2.2
+        u = (f - T_ARME) / (T_FRAPPE - T_ARME); u = 1 - (1 - u ** 1.6) ** 2.2  # 25/12 : départ accéléré
         q = CL.lerp(ARME, FENTE, u)
         q['pR'] = tuple(list(q['pR'][:3]) + [math.sin(math.pi * min(1, u * 1.1)) * 0.12])
     elif f <= T_TENUE:
