@@ -178,3 +178,9 @@ Les cases restent à cocher par Fafa après ses notes en jeu.
 - Jeu : `RapiereAnimsFeinte` (`dir_Rapier_feinte_<AXE>`, chargé par `RapiereAnims`). `CombatClient.playFeint` : branche rapière, la 1re clé est la vraie pose du coup au moment de T, la feinte de Blender est rejointe en 0,1 s (le coup n'en est pas toujours exactement à l'armement), la rotation de la poignée dans la main (propre aux coups de la rapière) revient en douceur jusqu'au rappel au lieu de sauter à la fin. Les autres armes gardent la feinte générique.
 - Test en Play (feinte déclenchée à 0,05 s, 0,15 s et 0,25 s après le début du coup, sur les trois axes) : trajectoire de la lame continue, plus de saut au départ de la feinte, console sans erreur.
 - Sauvegarde : `ServerStorage.Sauvegardes.avant_feinte_rapiere_20261225`.
+
+### Feinte v2 (25/12/2026, après autocritique)
+
+- La v1 ne vendait rien : bassin 5 à 7 cm, buste 3°, et un « rappel » qui se lisait comme un salut (lame qui se dresse, coude tendu).
+- v2 (`feinte.py`, 0,53 s) : engagement avec appel du pied avant (pied levé puis frappé ~13 cm plus loin, genou qui plie, bassin qui descend de 13 cm et avance de 15 cm, buste et main qui partent dans l'axe), rappel sec (coude qui plie, main près de la poitrine, pointe qui reste sur la ligne, bassin qui recule de 17 cm, pied avant qui revient en glissant), reprise avec léger dépassement. La main gauche suit le bassin (elle touchait le torse). Aucun contact ; poignet ≤ 61° (droite), 22° (gauche), 65° (haut, élan de la main réduit de 30 %).
+- Test en Play (feinte à 0,05 et 0,15 s du début du coup, trois axes) : pied avant mesuré qui avance de 12 cm puis revient, bassin qui plonge et recule comme dans Blender, trajectoire de lame continue. La v1 est gardée dans `ServerStorage.Sauvegardes.avant_feinte_rapiere_20261225.RapiereAnimsFeinte_v1`.
