@@ -193,11 +193,13 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
  -- V17: guard + Shift. At this speed a shuffle needs 7 or 8 tiny steps a second. The hips and feet turn towards the way we go,
  -- the chest keeps facing the opponent, and the legs take long running steps instead.
  local corps=cf
- local vite=kind~="Rapier" and smooth((speed-4.4)/1.6) or 0
+ local vite=smooth((speed-3.8)/1.3)
+ -- V19: hard limit for every weapon, speed and direction: never more than about four steps a second.
+ local CADENCE=.24
  do
   local pv=mc.pf
   local but=0
-  if vite>0 and speed<9.5 and not (pv and pv.dash) then
+  if vite>0 and not (pv and pv.dash) then
    local d=vel.Unit
    if d.Z>.30 then mc.recule17=true elseif d.Z<.12 then mc.recule17=false end
    but=mc.recule17 and math.atan2(d.X,d.Z) or math.atan2(-d.X,-d.Z)
@@ -215,10 +217,12 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
  local diag=2*side*abs(dir.Z)
  local back=dir.Z>0
  local period=(back and .30 or .29)*(1-side*side)+.255*side*side
- period=clamp(period*pr[2]*(1+.25*clamp(1-speed/4,0,1)),.11,.40)
+ local rythme=pr[2]+(math.max(1,pr[2])-pr[2])*vite
+ period=clamp(period*rythme*(1+.25*clamp(1-speed/4,0,1)),.11,.40)
  local spreadLimit=.74-.06*(back and diag or 0)+.22*vite
  period=math.min(period,spreadLimit/math.max(.1,abs(vel.X)),(1.60+.50*vite)/math.max(.1,abs(vel.Z)))
- if kind=="Rapier" then period=math.min(period,.65/math.max(1,abs(vel.Z))) end
+ local rap=kind=="Rapier" and vite<.5 -- the fencing stance (one foot always in front) only holds at fencing speed
+ if rap then period=math.min(period,.65/math.max(1,abs(vel.Z))) end
  -- Keep a reserve for rounding to the next render frame. Pure strafe only.
  local lateral=smooth((side-.74)/.26)
  -- Isolate the shuffle from free walk, forward/back and the four diagonals.
@@ -227,12 +231,12 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
  -- V8.3: long, slower side steps. Same travel speed, about 40 % fewer steps.
  period+=lateral*(clamp(.285*pr[2]*(1+.10*clamp(1-speed/3,0,1)),.20,.36)-period)
  period=math.min(period,((1-lateral)*spreadLimit+lateral*travel)/math.max(.1,abs(vel.X)))
+ period=math.max(period,CADENCE)
  local reach=abs(vel.X)*period
  local minSpan=.80-.09*lateral-.26*vite
  local maxSpan=1.84+.87*lateral+.62*diag*(1-lateral)+.3*vite
  local width=clamp(math.max(pr[1],minSpan+reach,0),minSpan+reach,math.max(minSpan+reach,maxSpan-reach))
  width+=lateral*(math.max(1.30,.72+reach)-width)-.24*vite
- local rap=kind=="Rapier"
  local function angle(k) return rap and (k=="L" and 72 or -8) or -sign(k)*12-drive*(dir.X*10+sign(k)*2) end
  local pf=mc.pf
  if not pf or not pf.v8 or pf.kind~=kind then
@@ -348,7 +352,9 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
  -- V18: only a burst of speed is a slide. Raising the guard out of a run used to start one, and guard + Shift (7.4) never let it end.
  pf.allure=pf.allure or math.min(speed,8)
  pf.allure+=(speed-pf.allure)*(1-math.exp(-dt*(pf.dash and 14 or 6)))
- if speed>8 and not pf.dash and pf.age>.12 and speed-pf.allure>2 then
+ if speed<=8 then pf.lance=nil end
+ if speed>8 and not pf.dash and not pf.lance and pf.age>.12 and speed-pf.allure>2 then
+  pf.lance=true -- one slide per burst
   local lead=side>.45 and (dir.X>0 and "R" or "L") or (back and "R" or "L")
   pf.dash={dir=dir,lead=lead,rel={}}
   for _,k in {"L","R"} do pf.dash.rel[k]=cf:PointToObjectSpace(pf[k].w)*flat end
@@ -380,7 +386,7 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
   pf.turn=(pf.turn or 0)+(-slide.dir.X*12-(pf.turn or 0))*ease
   pf.active=nil pf.low=1 pf.wave=0 pf.side=0
   slide.t=(slide.t or 0)+dt
-  if speed<6 or (slide.t>.15 and speed<9 and abs(speed-pf.allure)<.9) then
+  if speed<6 or slide.t>.6 or (slide.t>.15 and speed<9 and abs(speed-pf.allure)<.9) then
    -- Hand back to the normal steps: lead foot is down, the rear one closes the stance.
    for _,k in {"L","R"} do pf[k].sole=pf[k].w a.ancre[k]=CFrame.new(pf[k].w)*pf[k].rot end
    pf.dash=nil pf.last=slide.lead pf.next=tail pf.delay=0 pf.double=.01 pf.dir=dir
@@ -393,7 +399,11 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
  for _,k in {"L","R"} do
   local f=pf[k]
   local p=cf:PointToObjectSpace(f.w)*flat
-  if k~=pf.active and p.Magnitude>1.95 then f.w=floorPoint(cf*(p.Unit*1.6),cf,pf.params,sol) end
+  -- V19: a foot left too far behind leaves the ground and is carried along, instead of forcing a hurried little step.
+  if k~=pf.active and p.Magnitude>1.62 then
+   f.w=floorPoint(cf*(p.Unit*1.62),cf,pf.params,sol)
+   f.leve=math.min(.24,(f.leve or 0)+dt*2.4)
+  else f.leve=math.max(0,(f.leve or 0)-dt*2.4) end
  end
  -- The first step after a change of side is shorter, then the long stride resumes.
  if (pf.way or dir.X)*dir.X<0 then pf.flip=.25 end
@@ -404,6 +414,11 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
  end
  pf.flip=math.max(0,(pf.flip or 0)-dt)
  a.reception=nil
+ local recents=0
+ pf.poses=pf.poses or {}
+ for i=#pf.poses,1,-1 do if pf.age-pf.poses[i]>.70 then table.remove(pf.poses,i) else recents+=1 end end
+ -- Several landings just happened (quick changes of direction): the next steps take their full time.
+ local function tenue(d) return math.max(d,recents>=3 and .27 or recents==2 and .22 or .17) end
  if pf.active then
   local k=pf.active
   local f=pf[k]
@@ -416,7 +431,7 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
    local p=cf:PointToObjectSpace(pf[opposite(k)].w)*flat-V(-sign(k)*.3125,0,0)
    if p.Magnitude>1.15+.35*vite and not (pf.entree and p:Dot(dir)>0) then due=math.min(due,(1.35+.35*vite-p.Magnitude)/math.max(1,speed)) end
    local remain=f.duration-f.time
-   if remain>due and remain>.02 then f.time+=math.min(dt*1.4,remain-math.max(due,.01)) end
+   if recents<3 and remain>due and remain>.02 then f.time+=math.min(dt*.6,remain-math.max(due,.01)) end -- (V19: 1.4 made a whole step last 0.07 s)
   end
   local u=clamp(f.time/f.duration,0,1)
   if speed>1 and pf.dir:Dot(dir)<.52 and u>.45 and pf.age>dt and (f.goal-cf.Position):Dot(cf:VectorToWorldSpace(dir))<-.2 then
@@ -468,7 +483,7 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
    pf.active=nil pf.last=k pf.next=opposite(k)
    pf.delay=f.duration*pf.ratio/(1-pf.ratio)-(f.time-f.duration)
    pf.double=f.duration*pf.ratio/(1-pf.ratio)
-   pf.entree=nil pf.seq+=1 a.reception=k a.seq=pf.seq
+   pf.entree=nil pf.seq+=1 a.reception=k a.seq=pf.seq pf.poses[#pf.poses+1]=pf.age
    f.since=0 pf.hit=0 pf.hitK=smooth((f.v0 or 0)/3)
    f.u=0
   end
@@ -514,9 +529,9 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
    local cap=clamp((.97-far)/math.min(5.4,speed+3.5),.09,.4)
    f.duration=math.min(f.duration,cap+(f.duration-cap)*lateral)
   end
-  f.duration*=f.alea.d
+  f.duration=tenue(f.duration*f.alea.d)
   local spot,n=target(k,f.duration-f.time)
-  f.goal=spot f.hold=spot f.gy=spot.Y f.clear=0 f.endRot=lay(f.endRot,n)
+  f.goal=spot f.hold=spot f.gy=spot.Y f.clear=f.leve or 0 f.leve=0 f.endRot=lay(f.endRot,n)
   f.v0=speed f.brake=nil
   pf.active=k pf.dir=dir pf.ratio=ratio
  end
@@ -536,7 +551,7 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
    local k=gL>gR and "L" or "R"
    local f=pf[k]
    f.from=f.w f.startRot=f.rot f.endRot=lay(CFrame.lookAt(Vector3.zero,steps[k].look),steps[k].n)
-   f.time=0 f.duration=.25+.16*math.min(1,abs(steps[k].w.Y-f.w.Y)) f.goal=steps[k].w f.hold=f.goal f.gy=f.goal.Y f.clear=0
+   f.time=0 f.duration=tenue(.25+.16*math.min(1,abs(steps[k].w.Y-f.w.Y))) f.goal=steps[k].w f.hold=f.goal f.gy=f.goal.Y f.clear=0
    f.open=false f.strength=0 f.v0=nil f.brake=nil
    pf.active=k pf.dir=dir pf.ratio=ratio
   end
@@ -560,7 +575,7 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
   if held=="turn" or d.Magnitude>(held and .2 or (known or not char) and .24 or .75) then
    local f=pf[k]
    f.from=f.w f.startRot=f.rot f.endRot=yaw(cf,-sign(k)*12)
-   f.time=0 f.duration=.20 
+   f.time=0 f.duration=tenue(.20)
    local spot,n=foothold(f.w+d,f.endRot.LookVector,cf,pf.params,sol)
    f.goal=spot f.hold=spot f.gy=spot.Y f.clear=0 f.endRot=lay(f.endRot,n)
    f.open=false f.strength=0 f.v0=nil f.brake=nil
@@ -619,7 +634,7 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
   -- A cut-short step must not snap the ankle.
   local most=math.rad(600)*dt
   pitch=(f.pitch or 0)+clamp(pitch-(f.pitch or 0),-most,most)
-  f.sole=tilt(f,pitch,roll,lift) f.rolled=true
+  f.sole=tilt(f,pitch,roll,lift+(not flying and f.leve or 0)) f.rolled=true
   if flying and not rap then f.sole+=cf.LookVector*(k=="L" and .044 or -.044)*style*arc end
   if flying and pf.params then
    -- Clear the edges between the two contacts.
