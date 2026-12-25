@@ -1,7 +1,7 @@
 # Départ reconstruit sur les mesures de la vidéo ; f = image vidéo - 60
 from depart2 import *
 import foulee3
-from foulee3 import serre,degage,P3,haut3,pied3,ang
+from foulee3 import serre,degage,bras_t,P3,haut3,pied3,ang
 from resout_dep import bs
 import pickle
 M=pickle.load(open("depart_mes.pkl","rb"))
@@ -15,7 +15,9 @@ def corps_m(f,d):
     T={"pos":V(s("bx"),float(BASY3(f)[0]),s("bz")),"R":ry(h)@rx(pit*.5)@rz(ro*.45)}; U=ry(y)@rx(pit)@rz(ro); T["U"]=U; T["H"]=ry(y*.06)@rx(pit*.38-1)@rz(ro*.15)
     for S,u0,f0 in(("L","GU","GF"),("R","DU","DF")):
         k=smooth((f-6)/4); u=m(S+"UA",f)*k+np.array(FN[u0](5))*(1-k); w=m(S+"LA",f)*k+np.array(FN[f0](5))*(1-k)
-        sg=-1 if S=='L' else 1; u=u+np.array([sg*.12*max(0,-u[2]*2+.3),0,0]); w=w+np.array([sg*.5*max(0,-w[2]-.25)*(1 if w[0]*sg<.2 else .5),0,0]); u,w=degage(*serre(u,w,sg,1.),sg,U); A,e=frame_(u,w); T[S+"S"]=U.T@A; T[S+"E"]=rx(e); T[S+"W"]=rx(-6)
+        sg=-1 if S=='L' else 1; a=U.T@(u/np.linalg.norm(u)); b=U.T@(w/np.linalg.norm(w)) # mesure -> repère du buste, coudes ramenés près des côtes
+        ab=deg(np.arcsin(np.clip(sg*a[0],-1,1))); th=deg(np.arctan2(-a[2],-a[1])); th=max(th,-78) if th<60 else -78; el=deg(np.arccos(np.clip(a@b,-1,1))); av=smooth((th+45)/50)
+        ab=11+min(max(ab-11,0),60)*.25; el=el+(112-el)*av*.75*smooth((f-14)/4) if el<112 else 112+(el-112)*.3; el=max(el,18+55*smooth((f-8)/5)); u,w=[U@x for x in bras_t(th,ab,el,-4+42*smooth((av-.45)/.5),sg)]; u,w=degage(u,w,sg,U); A,e=frame_(u,w); T[S+"S"]=U.T@A; T[S+"E"]=rx(e); T[S+"W"]=rx(-6)
     return T
 def hip(T,s): P=T["pos"]+T["R"]@V(0,-.1875,0); return P+T["R"]@V(.3125 if s=="R" else -.3125,-.1875,0)
 def jambe(T,s,f):

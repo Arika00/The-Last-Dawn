@@ -49,7 +49,24 @@ def corps3(nom,f):
     fm=p["D"]+(.5-p["D"])/2-.03
     pos=V(.05*np.cos(t*(f-p["D"]/2))+.012*np.sin(2*t*f),p["y0"]+p["A"]*(np.cos(2*t*(f-fm))+.10*np.cos(t*(f-fm))),-.04*np.sin(2*t*(f-p["D"]/2)))
     R=ry(h)@rx(pit*p["pel"])@rz(np.clip(hr*.5,-5,5)); U=ry(y)@rx(pit)@rz(ro); return pos,R,U,pit,y
+# --- bras réglés de face : coude près des côtes, main à hauteur de poitrine devant, avant-bras tenu derrière
+# (balancier arrière, avant ; ouverture du coude arrière, avant ; flexion arrière, passage, avant ; avant-bras vers l'intérieur arrière, avant)
+BR={"course":dict(th=(-54,-4),ab=(19,13),el=(92,88,126),io=(-4,46),pic=.80),
+    "sprint":dict(th=(-68,2),ab=(20,13),el=(90,86,126),io=(-4,46),pic=.80)}
+def bras_t(th,ab,el,io,sg):
+    """repère du buste : th balancier (avant +), ab ouverture du coude, el flexion, io avant-bras vers l'intérieur"""
+    a,t=rad(ab),rad(th); u=np.array([sg*np.sin(a),-np.cos(a)*np.cos(t),-np.cos(a)*np.sin(t)])
+    fw=np.array([0,np.sin(t),-np.cos(t)]); fw=fw-(fw@u)*u; fw/=np.linalg.norm(fw); inn=np.array([-sg,0,0.]); inn=inn-(inn@u)*u-((inn-(inn@u)*u)@fw)*fw; inn/=np.linalg.norm(inn)
+    c=np.cos(rad(io))*fw+np.sin(rad(io))*inn; return u,np.cos(rad(el))*u+np.sin(rad(el))*c
+def bras_f(nom,s,f):
+    b=BR[nom]; k,ret,_,_=ASY[s]; q=2*np.pi*(f+ret-b["pic"]-(.5 if s=="R" else 0)); av=.5+.5*np.cos(q-.18*np.sin(q)); l=.5+.5*np.cos(q-.35)
+    m=sum(b["th"])/2; th=m+(b["th"][0]+(b["th"][1]-b["th"][0])*av-m)*k; e0,e1,e2=b["el"]; el=e0*(1-l)+e2*l-(e0*.5+e2*.5-e1)*4*l*(1-l)
+    return th,b["ab"][0]+(b["ab"][1]-b["ab"][0])*av,el,b["io"][0]+(b["io"][1]-b["io"][0])*smooth((l-.5)/.5)
 def bras3(nom,T,U,f,y):
+    for s in "LR":
+        sg=-1 if s=="L" else 1; g=lambda f:bras_t(*bras_f(nom,s,f),sg); u,w=degage(*[U@x for x in g(f)],sg,U); A,e=frame_(u,w); T[s+"S"]=U.T@A; T[s+"E"]=rx(e)
+        de=bras_f(nom,s,f-.02)[2]-bras_f(nom,s,f-.08)[2]; T[s+"W"]=rx(np.clip(-de*.5,-16,16)+4)
+def bras3_mesure(nom,T,U,f,y):
     p=P3[nom]
     for s in "LR":
         sg=-1 if s=="L" else 1; _,ret,ouv,_=ASY[s]
