@@ -16,6 +16,16 @@ Garde levée en marchant, rotation la plus rapide d'une articulation des jambes 
 
 ## À savoir
 - `PoidsConfig.WEAPON_WEIGHT` ne contient pas `Axe` : signalé, équilibrage non modifié.
-- Rapière : au départ en garde, le pied droit tourne de 38 à 47° en une image. Non corrigé (autre session).
-- Marteau : réglages posés, non testé (absent du dossier d'armes).
 - Retour arrière : `Sauvegardes.avant_haches_V11`.
+
+# V12 : rapière, marteau, doubles dagues
+
+- Rapière, départ en garde : une image de la marche libre s'intercalait entre la garde immobile et le premier pas ; la jambe droite tournait de 39 à 47° puis revenait. `Locomotion.footLock` garde les jambes affichées pendant cette image, et `AppuisV8` part de l'orientation réelle des pieds. 11 à 14° maintenant. Aucun fichier d'animation de la rapière modifié.
+- Marteau (`ServerStorage.ArmesAncienDepart`, « Marteau de recrue ») : départs, déplacements et arrêts en garde contrôlés dans cinq directions, 16° au plus par image, aucune entrée dans le corps. 2,4 à 2,9 pas par seconde contre 3,5 à 4,7 aux dagues.
+- Doubles dagues (A05), en garde :
+  - la tête varie de 0,03 à 0,04 stud en déplacement (0,09 à 0,22 en début de travail ; seuil 0,05). Le rebond de la capture tournait sur une autre horloge que les pas ;
+  - le pied se pose par l'avant et non par le talon ;
+  - les bras suivent les pas (50 ms après), épaule gauche 50 à 60 ms après la droite, 10,6° et 9,1° ;
+  - 25° au plus par image au départ, 23° à l'entrée en garde en marchant ; aucune dague dans le corps.
+- Des mesures « dagues » plus anciennes ont pu être faites avec une seule dague ; celles-ci le sont avec les deux.
+- Retour arrière : `Sauvegardes.avant_dagues_V12`.
