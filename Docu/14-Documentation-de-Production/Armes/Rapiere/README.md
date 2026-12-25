@@ -371,3 +371,11 @@ Sans adversaire à moins de 11 studs : pas de côté de 6 studs. La caméra suit
   Genou le plus tendu 47°. Vérifié aussi en marchant, après E et avec relâchement de la garde.
 - Concerne les estocs rapides et la riposte ; la fente en ligne (molette) et la fente profonde (deux clics) gardent leurs propres appuis.
 - Planches : `revue/studio_pas_des_coups_1.jpg` et `_2.jpg`. Sauvegarde : `ServerStorage.Sauvegardes.avant_pas_des_coups_20261225`.
+
+### Technique E : second estoc plus vif (25/12/2026)
+
+- Réglage : `CombatConfig.WEAPONS.Rapier.suiteE` (`chainAt` 0,2 ; `duree` 0,65). Extraits : `sources/suiteE_second_estoc.lua`.
+- Mesures sur une cible : écart entre les deux touches 0,43 s → 0,32 s ; dégâts inchangés (11 + 11). La main revient bien en arrière
+  entre les deux. Les estocs normaux au clic gardent leur rythme (0,43 s). Cliquer pendant le E ne ralentit pas le second coup.
+- Vérifié par le serveur : le coup vif n'est accordé qu'une fois, juste après le pas de côté.
+- Sauvegarde : `ServerStorage.Sauvegardes.avant_E_deuxieme_coup_20261225`.
