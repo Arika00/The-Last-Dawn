@@ -23,6 +23,7 @@ Tout est fait dans Blender (`D:\1- ROBLOX PROJECT\Perso\Anim_Rapiere`), puis exp
 | Six changements d'axe en garde | `DH_Rapiere_ChangementsAxe.blend` (`passages_garde.py`) | `RapiereAnimsPassages` + `CombatClient` (`s.rg`, mode pass) | validé, intégré, coché |
 | Molette · Fente en ligne | `DH_Rapiere_FenteLigne.blend` (`fente_ligne.py`) | `RapiereAnimsAttaques` (`dir_Rapier_thrust_ESTOC`) | validé, intégré, coché |
 | Bloquer, parer et riposter sur les trois axes | `DH_Rapiere_Defense.blend` (`defense.py`) | `RapiereAnimsDefense` + `CombatClient` (`reactionEpee`, lame en travers) | validé, intégré, coché |
+| T · Interrompre la préparation par une feinte | `DH_Rapiere_Feinte.blend` (`feinte.py`) | `RapiereAnimsFeinte` + `CombatClient.playFeint` | validé, intégré, coché |
 | Avancer, reculer, quatre diagonales | `DH_Rapiere_Deplacements.blend` | `RapiereAnimsPas` + `Locomotion` | validé, intégré, coché |
 
 Les cases restent à cocher par Fafa après ses notes en jeu.
@@ -169,3 +170,11 @@ Les cases restent à cocher par Fafa après ses notes en jeu.
 - Test en Play (réactions déclenchées à la main sur les trois axes : parade, lame en travers, blocage) : aucun saut d'image, console sans erreur (hors `PeauMobileClient`, sans rapport).
 - Les scripts Blender de la rapière (`rapiere_lib.py`, `poses.py`, `clips.py`, coups, entrée en garde, passages, fente, défense) sont maintenant dans `sources/blender/`.
 - Sauvegarde : `ServerStorage.Sauvegardes.avant_defense_rapiere_20261225`.
+
+## T · Feinte façon For Honor (25/12/2026)
+
+- Blender : `DH_Rapiere_Feinte.blend`, script `feinte.py` (dans `sources/blender/`). Trois temps en 0,5 s : le coup continue un instant (bras qui pousse, épaules engagées, poids sur l'avant), rappel sec (pointe retirée et relevée, bassin qui recule et s'abaisse sur la jambe arrière, buste et tête qui se redressent), petit rebond du poids vers l'avant puis garde de l'axe tenu. Les poses sont reliées par une courbe continue (Catmull-Rom) : pas d'arrêt sec entre deux poses. Aucun contact, poignet ≤ 58°.
+- Limite : pieds plantés, le bassin ne peut pas reculer plus loin qu'à l'armement ; le recul se lit par l'engagement juste avant et l'assise sur la jambe arrière.
+- Jeu : `RapiereAnimsFeinte` (`dir_Rapier_feinte_<AXE>`, chargé par `RapiereAnims`). `CombatClient.playFeint` : branche rapière, la 1re clé est la vraie pose du coup au moment de T, la feinte de Blender est rejointe en 0,1 s (le coup n'en est pas toujours exactement à l'armement), la rotation de la poignée dans la main (propre aux coups de la rapière) revient en douceur jusqu'au rappel au lieu de sauter à la fin. Les autres armes gardent la feinte générique.
+- Test en Play (feinte déclenchée à 0,05 s, 0,15 s et 0,25 s après le début du coup, sur les trois axes) : trajectoire de la lame continue, plus de saut au départ de la feinte, console sans erreur.
+- Sauvegarde : `ServerStorage.Sauvegardes.avant_feinte_rapiere_20261225`.
