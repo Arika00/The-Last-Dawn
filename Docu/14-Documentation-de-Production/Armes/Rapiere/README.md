@@ -27,7 +27,7 @@ Tout est fait dans Blender (`D:\1- ROBLOX PROJECT\Perso\Anim_Rapiere`), puis exp
 | F · Brise-garde et réaction de la cible | `DH_Rapiere_BriseGarde.blend` (`brise_garde.py`) | `RapiereAnimsBriseGarde` + `CombatClient` (kick, playAnim `dePose`) + `CombatServer` | 90/100, intégré, coché |
 | Molette · Reprendre ses appuis après un brise-garde | `DH_Rapiere_BriseGarde.blend` | `dir_Rapier_ressaisir_<AXE>`, `dir_Rapier_vacille_<AXE>` | 90/100, intégré, coché |
 | Ctrl · Esquiver puis reprendre la garde sans saut de pose | `DH_Rapiere_Recul.blend` (`recul.py`) | `RapiereAnimsEsquives` (`dir_Rapier_recul_<AXE>`) + `Deplacements` + `CombatServer` | 89/100, intégré, coché |
-| E (avant : A) · Esquive de buste et contre-pointe | `DH_Rapiere_EsquiveBuste.blend` (`esquive_buste.py`) | `RapiereAnimsEsquives` (`esquiveBuste`, `contrePointe`) + `TechniqueA.TECHNIQUES.Rapier` (dans `CombatClient`) | 90/100, intégré, coché |
+| E · Contournement (gauche ou droite) et deux estocs | `DH_Rapiere_Contournement.blend` (`contournement.py`) | `RapiereAnimsContournement` + `CombatClient.Contournement` + `TechniqueA.TECHNIQUES.Rapier` | 90/100, intégré (remplace l'esquive de buste et la contre-pointe) |
 | Deux clics · Fente profonde (imparable) | `DH_Rapiere_FenteProfonde.blend` (`signature.py`) | `RapiereAnimsSignature` (`dir_Rapier_signature_HAUT`) + `CombatConfig.Rapier.signature` | 91/100, intégré, coché |
 | Avancer, reculer, quatre diagonales | `DH_Rapiere_Deplacements.blend` | `RapiereAnimsPas` + `Locomotion` | validé, intégré, coché |
 | Maj · Marche → course → freinage | — | `CombatData.Weapons.Rapier.holdLegsDoux` + `CombatClient` (sortie de posture lissée) | 89/100, intégré, coché |
@@ -301,3 +301,33 @@ planches (lame coupée de profil, images sur les moments clés), captures deux c
 - **Losange A retiré du HUD** : `HudLosanges` rangé dans la sauvegarde, ligne « A E R / POTIONS » retirée de Paramètres.
 - Dans les sections plus haut, « T » désigne l'ancienne touche de feinte et « A » l'ancienne touche de technique.
 - Sauvegarde : `ServerStorage.Sauvegardes.avant_touches_A_feinte_E_technique_20261225`.
+
+## Jambes arquées tenues en garde, et E · contournement (25/12/2026)
+
+**Jambes (demande : la posture arquée doit rester pendant tout le clic droit).** Le système de marche a été modifié, dans des
+branches réservées à la rapière ; les autres armes gardent leur comportement.
+
+- `Locomotion` : le profil du bassin (31°) dessiné dans Blender est gardé en marchant en garde (il était remplacé) ; pendant un
+  geste de la rapière, les pas calculés s'effacent en 0,12 s et l'ancien module de pas est remis à zéro (il gardait l'élan de la
+  fente : jambe arrière étirée de 0,86 stud après un coup) ; les inclinaisons d'inertie ne touchent plus au bassin ni aux jambes.
+- `Locomotion.AppuisV8` : foulée de garde plus courte (le pied arrière traînait, genou à 10–25°) ; les hanches descendent au lieu
+  de tendre un genou ; à l'arrêt, deux petits pas ramènent les pieds dans la posture ; le dash garde le pied droit devant.
+- `CombatClient` : pendant un geste de la rapière, les jambes restent celles de Blender (dès 1,5 stud/s, donc à chaque élan, le jeu
+  n'en gardait que 10 %) ; au départ d'un geste, elles partent de la pose affichée et le rejoignent en 0,14 s.
+- Mesures en Play, image par image, garde tenue : genou le plus tendu 38° en marche + coups + brise-garde + E (29° sur un parcours
+  avec inversions rapides, contre 10° avant), 0 pied sous le sol, 0 saut au départ d'un coup en marchant (0,56 stud avant),
+  0 anomalie en relâchant / reprenant le clic droit et en pivotant de 220°.
+
+**E · contournement.** Le perso sort de la ligne et tourne de 95° autour de l'adversaire en 0,37 s en le gardant face à lui, puis
+porte deux estocs enchaînés. Côté : touche de déplacement tenue (Q ou D), sinon l'axe de garde (droite = droite, le reste = gauche).
+Sans adversaire à moins de 11 studs : pas de côté de 6 studs. La caméra suit l'adversaire pendant l'enchaînement, même hors garde.
+
+- Animations Blender (`contournement.py`) : `contourne_G/_D` (12 images, buste couché dans le mouvement, lame en ligne) et
+  `pointe_G/_D` (premier estoc, buste encore effacé de ce côté). Second estoc : coup léger normal, sur l'axe de garde tenu.
+  Contrôle toutes les demi-images : 0 contact, poignet ≤ 58 (droite) et ≤ 32 (gauche), lame jamais sous le sol.
+- Serveur inchangé : un pas de côté (invulnérabilité 0,07 s) puis deux coups légers. C'est le déplacement qui esquive.
+- Mesures : 95° à gauche et à droite, touches à 0,7 s et 1,13 s. Contre l'adversaire d'entraînement : 2 estocs sur 3 esquivés (E
+  pressé 0,03 et 0,47 s après le départ de l'attaque) ; E pressé 0,05 s avant l'impact ne suffit pas. Il peut bloquer ou parer
+  les deux estocs.
+- Limite : les autres joueurs voient le pas de côté normal et les coups légers normaux, pas les animations propres au contournement.
+- Sauvegarde : `ServerStorage.Sauvegardes.avant_jambes_arquees_et_E_20261225`.
