@@ -3,7 +3,7 @@ import fluide
 from fluide import *
 import trans
 from trans import IDLE,keys,swing,flat,sl,rep
-def frein(V0=18.5,n=151,fps=120,rate=9.5,f0=.42):
+def frein(V0=18.5,n=151,fps=120,rate=11.,f0=.42):
     cycle_fluide("course") if "course" not in CYC else 0
     T0,F0=lit("course",f0); T1,F1=lit("course",f0+.004); S=lambda t:V0/rate*(1-np.exp(-rate*t)); tot=V0/rate; vph=V0/9.6
     xl,zl,yl=IDLE["L"]; xr,zr,yr=IDLE["R"]; tl=.075; tr1=.27; zp=-.62; ta,tb=.52,.80; e=lambda R:euler(R)
