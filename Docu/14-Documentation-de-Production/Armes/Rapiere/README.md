@@ -23,11 +23,11 @@ Tout est fait dans Blender (`D:\1- ROBLOX PROJECT\Perso\Anim_Rapiere`), puis exp
 | Six changements d'axe en garde | `DH_Rapiere_ChangementsAxe.blend` (`passages_garde.py`) | `RapiereAnimsPassages` + `CombatClient` (`s.rg`, mode pass) | validé, intégré, coché |
 | Molette · Fente en ligne | `DH_Rapiere_FenteLigne.blend` (`fente_ligne.py`) | `RapiereAnimsAttaques` (`dir_Rapier_thrust_ESTOC`) | validé, intégré, coché |
 | Bloquer, parer et riposter sur les trois axes | `DH_Rapiere_Defense.blend` (`defense.py`) | `RapiereAnimsDefense` + `CombatClient` (`reactionEpee`, lame en travers) | validé, intégré, coché |
-| T · Interrompre la préparation par une feinte | `DH_Rapiere_Feinte.blend` (`feinte.py`) | `RapiereAnimsFeinte` + `CombatClient.playFeint` | validé, intégré, coché |
+| A (avant : T) · Interrompre la préparation par une feinte | `DH_Rapiere_Feinte.blend` (`feinte.py`) | `RapiereAnimsFeinte` + `CombatClient.playFeint` | validé, intégré, coché |
 | F · Brise-garde et réaction de la cible | `DH_Rapiere_BriseGarde.blend` (`brise_garde.py`) | `RapiereAnimsBriseGarde` + `CombatClient` (kick, playAnim `dePose`) + `CombatServer` | 90/100, intégré, coché |
 | Molette · Reprendre ses appuis après un brise-garde | `DH_Rapiere_BriseGarde.blend` | `dir_Rapier_ressaisir_<AXE>`, `dir_Rapier_vacille_<AXE>` | 90/100, intégré, coché |
 | Ctrl · Esquiver puis reprendre la garde sans saut de pose | `DH_Rapiere_Recul.blend` (`recul.py`) | `RapiereAnimsEsquives` (`dir_Rapier_recul_<AXE>`) + `Deplacements` + `CombatServer` | 89/100, intégré, coché |
-| A · Esquive de buste et contre-pointe | `DH_Rapiere_EsquiveBuste.blend` (`esquive_buste.py`) | `RapiereAnimsEsquives` (`esquiveBuste`, `contrePointe`) + `TechniqueA.TECHNIQUES.Rapier` (dans `CombatClient`) | 90/100, intégré, coché |
+| E (avant : A) · Esquive de buste et contre-pointe | `DH_Rapiere_EsquiveBuste.blend` (`esquive_buste.py`) | `RapiereAnimsEsquives` (`esquiveBuste`, `contrePointe`) + `TechniqueA.TECHNIQUES.Rapier` (dans `CombatClient`) | 90/100, intégré, coché |
 | Deux clics · Fente profonde (imparable) | `DH_Rapiere_FenteProfonde.blend` (`signature.py`) | `RapiereAnimsSignature` (`dir_Rapier_signature_HAUT`) + `CombatConfig.Rapier.signature` | 91/100, intégré, coché |
 | Avancer, reculer, quatre diagonales | `DH_Rapiere_Deplacements.blend` | `RapiereAnimsPas` + `Locomotion` | validé, intégré, coché |
 | Maj · Marche → course → freinage | — | `CombatData.Weapons.Rapier.holdLegsDoux` + `CombatClient` (sortie de posture lissée) | 89/100, intégré, coché |
@@ -292,3 +292,12 @@ tombent juste, amplitude invisible), accroupi (main plus haute, avant-bras déco
 3,4 studs), défense (poignet 77° vers la quinte), feinte (poignet 61–65°, appel du pied invisible), brise-garde
 (coup de pied lisible de dos), recul (le corps ne vend pas la retraite), fente en ligne (écart de 11° jeu/Blender),
 planches (lame coupée de profil, images sur les moments clés), captures deux caméras de tous les gestes.
+
+## Changement de touches (25/12/2026, toutes les armes)
+
+- **A = feinte** (`CombatConfig.FEINT_KEY = Q` physique ; avant : T, qui ne sert plus à rien).
+- **E = technique spéciale de l'arme** (`CombatConfig.TECHNIQUE_KEY`, avant `TECHNIQUE_A_KEY`). Une invite E à l'écran
+  (relever un allié, forge) passe en priorité : la technique ne part pas (`CombatClient.Commandes`).
+- **Losange A retiré du HUD** : `HudLosanges` rangé dans la sauvegarde, ligne « A E R / POTIONS » retirée de Paramètres.
+- Dans les sections plus haut, « T » désigne l'ancienne touche de feinte et « A » l'ancienne touche de technique.
+- Sauvegarde : `ServerStorage.Sauvegardes.avant_touches_A_feinte_E_technique_20261225`.
