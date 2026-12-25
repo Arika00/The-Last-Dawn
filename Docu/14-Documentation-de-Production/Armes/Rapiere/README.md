@@ -401,3 +401,13 @@ Sans adversaire à moins de 11 studs : pas de côté de 6 studs. La caméra suit
 - La technique E garde son rythme : `suiteE.premier` 0,79 et `suiteE.duree` 0,51 compensent le ralenti.
 - Raccord entre deux coups (`RapiereRaccords`) : il suit le vrai point d'enchaînement, avancé quand un coup touche (sinon la main sautait).
 - Sauvegarde : `ServerStorage.Sauvegardes.avant_ralenti_rapiere_20261225`.
+
+### Attaques légères sans étourdissement (25/12/2026) — toutes les armes
+
+- `CombatConfig.SANS_STUN = { light = true }` : une attaque légère (riposte comprise) n'étourdit plus, n'annule plus le coup en
+  préparation et n'efface plus le coup en attente. Vaut pour les joueurs et les PNJ : on peut se toucher en même temps.
+- Animation de coup reçu gardée, mais elle ne remplace jamais un coup ou une esquive en cours.
+- **Inchangés** : coup de pied, estoc (molette), imparables, coup sauté, coup dans le dos, parades, garde brisée.
+- Technique E : le second estoc profitait de l'étourdissement ; il ignore maintenant la garde comme le premier, si le flanc a été pris.
+- Mesures : coups enchaînés toujours espacés de 0,80 s en recevant un coup léger toutes les 0,23 s ; 6 E sur 6 avec les deux touches.
+- Extraits : `sources/leger_sans_stun.lua`. Sauvegarde : `ServerStorage.Sauvegardes.avant_leger_sans_stun_20261225`.
