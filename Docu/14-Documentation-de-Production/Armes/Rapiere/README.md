@@ -21,6 +21,7 @@ Tout est fait dans Blender (`D:\1- ROBLOX PROJECT\Perso\Anim_Rapiere`), puis exp
 | Enchaîner les frappes (droite / gauche / haut dans n'importe quel ordre) | — | `CombatClient.RapiereRaccords` | intégré, coché |
 | Clic droit : entrer en garde et revenir au repos (trois axes) | `DH_Rapiere_EntreeGarde.blend` (`entree_garde.py`) | `RapiereAnimsEntree` + `CombatClient` (`s.rg`) | validé, intégré, coché |
 | Six changements d'axe en garde | `DH_Rapiere_ChangementsAxe.blend` (`passages_garde.py`) | `RapiereAnimsPassages` + `CombatClient` (`s.rg`, mode pass) | validé, intégré, coché |
+| Molette · Fente en ligne | `DH_Rapiere_FenteLigne.blend` (`fente_ligne.py`) | `RapiereAnimsAttaques` (`dir_Rapier_thrust_ESTOC`) | validé, intégré, coché |
 | Avancer, reculer, quatre diagonales | `DH_Rapiere_Deplacements.blend` | `RapiereAnimsPas` + `Locomotion` | validé, intégré, coché |
 
 Les cases restent à cocher par Fafa après ses notes en jeu.
@@ -152,3 +153,10 @@ Les cases restent à cocher par Fafa après ses notes en jeu.
 - Test en Play (axe changé toutes les 0,6 s, plus un double changement en 0,1 s) : aucun saut, pointe qui reste devant pendant que la main traverse.
 - Blender : ce travail se fait désormais dans une session Blender séparée (Blender lancé en arrière-plan pour les exports), sans toucher à la session ouverte de l'utilisateur.
 - Sauvegarde : `ServerStorage.Sauvegardes.avant_passages_garde_rapiere_20261225`.
+
+## Molette · Fente en ligne (25/12/2026)
+
+- Blender : `DH_Rapiere_FenteLigne.blend`, script `fente_ligne.py`. Depuis la garde droite : le bras s'allonge d'abord sur la ligne (bras avant le pied), puis grande fente (pied avant à 1,3 stud, jambe arrière tendue, bras tendu à hauteur d'épaule, lame à l'horizontale), retour en garde. Même tranche de main de l'armement à la fente (pas de roulis). Aucun contact, poignet ≤ 59° (garde droite), 5 à 28° pendant la fente.
+- Jeu : `dir_Rapier_thrust_ESTOC` (16 clés, denses pendant la fente), recalé sur les temps de l'estoc (`CombatConfig.WEAPONS.Rapier.thrust`, 0,965 s, frappe 0,41 s), fondu d'entrée 0,16 s pour partir de n'importe quel axe. Canal `Grip` animé comme les estocs.
+- Test en Play : pointe à 7,1 studs devant à la frappe (6,7 pour les estocs rapides), retour en garde, aucun saut. À noter : en jeu la lame part un peu vers la gauche et vers le bas (environ 11°) par rapport à Blender ; à vérifier (visée de l'estoc vers le réticule ?).
+- Recharge de l'estoc inchangée (`ESTOC_COOLDOWN`).
