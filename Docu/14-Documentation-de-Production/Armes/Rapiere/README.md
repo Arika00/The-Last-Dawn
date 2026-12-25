@@ -22,6 +22,7 @@ Tout est fait dans Blender (`D:\1- ROBLOX PROJECT\Perso\Anim_Rapiere`), puis exp
 | Clic droit : entrer en garde et revenir au repos (trois axes) | `DH_Rapiere_EntreeGarde.blend` (`entree_garde.py`) | `RapiereAnimsEntree` + `CombatClient` (`s.rg`) | validé, intégré, coché |
 | Six changements d'axe en garde | `DH_Rapiere_ChangementsAxe.blend` (`passages_garde.py`) | `RapiereAnimsPassages` + `CombatClient` (`s.rg`, mode pass) | validé, intégré, coché |
 | Molette · Fente en ligne | `DH_Rapiere_FenteLigne.blend` (`fente_ligne.py`) | `RapiereAnimsAttaques` (`dir_Rapier_thrust_ESTOC`) | validé, intégré, coché |
+| Bloquer, parer et riposter sur les trois axes | `DH_Rapiere_Defense.blend` (`defense.py`) | `RapiereAnimsDefense` + `CombatClient` (`reactionEpee`, lame en travers) | validé, intégré, coché |
 | Avancer, reculer, quatre diagonales | `DH_Rapiere_Deplacements.blend` | `RapiereAnimsPas` + `Locomotion` | validé, intégré, coché |
 
 Les cases restent à cocher par Fafa après ses notes en jeu.
@@ -160,3 +161,11 @@ Les cases restent à cocher par Fafa après ses notes en jeu.
 - Jeu : `dir_Rapier_thrust_ESTOC` (16 clés, denses pendant la fente), recalé sur les temps de l'estoc (`CombatConfig.WEAPONS.Rapier.thrust`, 0,965 s, frappe 0,41 s), fondu d'entrée 0,16 s pour partir de n'importe quel axe. Canal `Grip` animé comme les estocs.
 - Test en Play : pointe à 7,1 studs devant à la frappe (6,7 pour les estocs rapides), retour en garde, aucun saut. À noter : en jeu la lame part un peu vers la gauche et vers le bas (environ 11°) par rapport à Blender ; à vérifier (visée de l'estoc vers le réticule ?).
 - Recharge de l'estoc inchangée (`ESTOC_COOLDOWN`).
+
+## Défense : bloquer, parer, riposter (25/12/2026)
+
+- Blender : `DH_Rapiere_Defense.blend`, script `defense.py` (dans `sources/blender/`). Pour chaque axe : lame en travers (droite = sixte, lame à droite pointe haute ; gauche = quarte, main à gauche lame verticale ; haut = quinte, lame couchée en travers devant le haut de la tête), blocage (choc de 2 images, la main et le corps encaissent, genoux qui plient, retour en garde, 0,5 s), parade active (battement sec au-delà de la parade qui chasse la lame adverse, puis la pointe revient sur la ligne, 0,4 s). Passage garde ↔ parade par une pose intermédiaire cherchée (haut : la lame monte d'abord verticale puis se couche : poignet 77° → 52°). Aucun contact, poignet ≤ 57°.
+- Jeu : `RapiereAnimsDefense` (`dir_Rapier_pare_<AXE>`, `dir_Rapier_bloc_<AXE>`, `dir_Rapier_parade_<AXE>`, seules les articulations qui bougent sont écrites, le reste vient de la garde). `CombatClient.reactionEpee` accepte la rapière (sans les variantes « dans le dos » de l'épée d'armes). Lame en travers : entrée en 0,12 s et sortie en 0,15 s pour la rapière (avant : changement de pose d'un coup). La riposte rapière existait déjà.
+- Test en Play (réactions déclenchées à la main sur les trois axes : parade, lame en travers, blocage) : aucun saut d'image, console sans erreur (hors `PeauMobileClient`, sans rapport).
+- Les scripts Blender de la rapière (`rapiere_lib.py`, `poses.py`, `clips.py`, coups, entrée en garde, passages, fente, défense) sont maintenant dans `sources/blender/`.
+- Sauvegarde : `ServerStorage.Sauvegardes.avant_defense_rapiere_20261225`.
