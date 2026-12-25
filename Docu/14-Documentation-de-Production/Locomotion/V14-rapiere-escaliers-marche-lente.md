@@ -45,6 +45,8 @@ Rapière 91, escaliers 90, marche lente 88.
 
 ## Ce qui reste
 
+> Repris dans la [V15](V15-finitions-et-deux-joueurs.md).
+
 - Montée d'escalier : la pointe peut encore effleurer la contremarche quand le talon se lève (0 à 10 images sur 640 selon les passages).
 - Premier pas à l'épée d'armes : un pied peut traîner de 0,2 à 0,4 en quittant la pose de repos. Laissé tel quel, Fafa a demandé de garder ce départ.
 - Décollage du saut : jusqu'à 56° en une image, déjà présent avant.
