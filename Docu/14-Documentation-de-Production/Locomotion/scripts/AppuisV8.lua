@@ -197,7 +197,7 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
  do
   local pv=mc.pf
   local but=0
-  if vite>0 and speed<8.6 and not (pv and pv.dash) then
+  if vite>0 and speed<9.5 and not (pv and pv.dash) then
    local d=vel.Unit
    if d.Z>.30 then mc.recule17=true elseif d.Z<.12 then mc.recule17=false end
    but=mc.recule17 and math.atan2(d.X,d.Z) or math.atan2(-d.X,-d.Z)
@@ -345,7 +345,10 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
  pf.age+=dt
  -- V8.5: quick guard slide (side step, dash, lunge). The body outruns any step, so the
  -- legs travel with it: lead foot reaches, rear foot pushes, then the lead foot plants and brakes.
- if speed>8 and not pf.dash then
+ -- V18: only a burst of speed is a slide. Raising the guard out of a run used to start one, and guard + Shift (7.4) never let it end.
+ pf.allure=pf.allure or math.min(speed,8)
+ pf.allure+=(speed-pf.allure)*(1-math.exp(-dt*(pf.dash and 14 or 6)))
+ if speed>8 and not pf.dash and pf.age>.12 and speed-pf.allure>2 then
   local lead=side>.45 and (dir.X>0 and "R" or "L") or (back and "R" or "L")
   pf.dash={dir=dir,lead=lead,rel={}}
   for _,k in {"L","R"} do pf.dash.rel[k]=cf:PointToObjectSpace(pf[k].w)*flat end
@@ -376,14 +379,15 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
   pf.bob=(pf.bob or 0)+(-.20-(pf.bob or 0))*ease
   pf.turn=(pf.turn or 0)+(-slide.dir.X*12-(pf.turn or 0))*ease
   pf.active=nil pf.low=1 pf.wave=0 pf.side=0
-  if speed<6 then
+  slide.t=(slide.t or 0)+dt
+  if speed<6 or (slide.t>.15 and speed<9 and abs(speed-pf.allure)<.9) then
    -- Hand back to the normal steps: lead foot is down, the rear one closes the stance.
    for _,k in {"L","R"} do pf[k].sole=pf[k].w a.ancre[k]=CFrame.new(pf[k].w)*pf[k].rot end
    pf.dash=nil pf.last=slide.lead pf.next=tail pf.delay=0 pf.double=.01 pf.dir=dir
    pf[slide.lead].duration=.15 pf[slide.lead].time=.15 pf[slide.lead].open=side>.3 pf.ratio=ratio
   end
   local function rel(k) local p=corps:PointToObjectSpace(pf[k].sole) return V(p.X,sol+pf[k].sole.Y-pf[k].w.Y,p.Z) end
-  return rel("L"),0,rel("R"),0,pf.sway,pf.bob,pf.turn+math.deg(mc.hanche17 or 0)*.52
+  return rel("L"),0,rel("R"),0,pf.sway,pf.bob,pf.turn+math.deg(mc.hanche17 or 0)*.42
  end
  -- Safety: never keep a contact that the leg cannot reach any more.
  for _,k in {"L","R"} do
@@ -705,7 +709,7 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
   local p=corps:PointToObjectSpace(f.sole)
   return V(p.X,sol+f.sole.Y-f.w.Y,p.Z)
  end
- return pose("L"),pf.L.pitch,pose("R"),pf.R.pitch,pf.sway,pf.bob-creuse,pf.turn+math.deg(mc.hanche17 or 0)*.52
+ return pose("L"),pf.L.pitch,pose("R"),pf.R.pitch,pf.sway,pf.bob-creuse,pf.turn+math.deg(mc.hanche17 or 0)*.42
 end
 
 -- Two-bone solve on the final joint frames, without scaling the rig.
