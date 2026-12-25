@@ -4,12 +4,13 @@ Statut au 25 décembre 2026. Mesuré en jeu avec `scripts/BancDeMesure.lua` (`B.
 
 Shift n'accélère la garde qu'à **mains nues** (`GUARD_RUN` dans `CombatClient`) : 3,5 studs/s sans Shift, 6,8 à 7,4 avec. La vitesse n'a pas changé.
 
-| Direction | Pas par seconde avant | Maintenant |
-|---|---|---|
-| Avant | 4,7 | 3,2 à 3,3 |
-| Côtés et diagonales avant | 7,5 à 7,8 | 3,2 à 3,9 |
-| Arrière | 6,6 | 3,6 à 3,9 |
-| Diagonales arrière | non mesuré | 3,2 |
+Pas par seconde sur 6 directions : **4,1 à 7,8 avant** (le sens par rapport au corps n'était pas enregistré), **3,2 à 3,9 maintenant**.
+
+| Direction du corps | Maintenant |
+|---|---|
+| Avant | 3,2 à 3,3 |
+| Côtés et diagonales avant | 3,2 à 3,9 |
+| Arrière et diagonales arrière | 3,2 à 3,9 |
 
 ## Comment
 
