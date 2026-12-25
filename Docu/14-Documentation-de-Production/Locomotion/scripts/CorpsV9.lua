@@ -5,6 +5,7 @@ local M = {}
 local clamp, abs, pi = math.clamp, math.abs, math.pi
 -- masse ressentie : 0 = légère (dagues), 1 = très lourde (marteau)
 M.LOURD = { Fists = .12, Dagger = 0, Rapier = .08, Bow = .2, Staff = .35, ArmingSword = .4, Axe = .5, Spear = .55, Sword = .85, Hammer = 1 }
+M.DROIT = { ArmingSword = 5, Sword = 3, Hammer = 1.5, Axe = 4, Spear = 2, Bow = 2, Staff = 1.5, Fists = 3 }
 M.CFG = {
 	BASSIN_HZ = 3.6, BASSIN_AM = .78,   -- bassin : vif, presque sans rebond
 	BUSTE_HZ = 2.35, BUSTE_AM = .44,    -- buste : suit et dépasse une fois
@@ -69,6 +70,7 @@ function M.pas(st, e, dt, d, addTo, eul)
 	local calme = (vite < .35 and e.garde > .6) and k or 0
 	st.calme = vers(st.calme or 0, calme, calme > 0 and 1.4 or 9, dt)
 	local bal = math.sin(e.t * 2 * pi / 6.7 + e.graine) * .7 + math.sin(e.t * 2 * pi / 4.1 + e.graine * 1.7) * .3
+	st.bal = bal
 	cx += .038 * st.calme * bal
 	local bx = ressort(st, "bx", cx, dt, C.BASSIN_HZ, C.BASSIN_AM)
 	local bz = ressort(st, "bz", cz, dt, C.BASSIN_HZ, C.BASSIN_AM)
@@ -108,7 +110,10 @@ function M.pas(st, e, dt, d, addTo, eul)
 	local ay = ressort(st, "ay", ty, dt, hz3, C.BRAS_AM)
 	local kb = (e.tenue and (.42 + .25 * lourd) or .85) * (1 - .35 * e.garde)
 
-	addTo(d, "Root", CFrame.new(bx, by, bz) * eul(bp, 0, br))
+	-- V13 (A08) : le bouclier pèse : bassin un peu à l'opposé, épaule gauche plus basse. (A02, A10) buste plus droit en marchant en garde.
+	st.bou = vers(st.bou or 0, (e.bouclier and 1 or 0) * k, 6, dt)
+	st.dr = vers(st.dr or 0, (M.DROIT[e.arme] or 0) * k * e.garde * clamp(vite / 2, 0, 1), 6, dt)
+	addTo(d, "Root", CFrame.new(bx + .045 * st.bou, by, bz) * eul(bp, 0, br))
 	-- hors garde (en garde, les pieds sont déjà tenus au sol) : les genoux plient avec le tassement au lieu d'enfoncer les pieds
 	local plie = clamp(-by, 0, .3) * 110 * (1 - e.garde)
 	if plie > .1 then
@@ -120,7 +125,8 @@ function M.pas(st, e, dt, d, addTo, eul)
 	end
 	local pasP = -C.PAS_BUSTE * st.imp
 	local pasY = -C.EPAULES * st.ep
-	addTo(d, "Waist", eul(tp - bp, ty, tr - br))
+	addTo(d, "Waist", eul(tp - bp + st.dr, ty, tr - br + 2 * st.bou))
+	if st.dr > .05 then addTo(d, "Neck", eul(-.6 * st.dr, 0, 0)) end
 	addTo(d, "Neck", eul(-tp * .5, -ty * .8, -tr * .5))
 	local wPas, nPas = eul(pasP, pasY, 0), eul(-pasP * .7, -(pasY + (e.hanche or 0)) * .8, 0)
 	ajoute(d, "Waist", wPas)
