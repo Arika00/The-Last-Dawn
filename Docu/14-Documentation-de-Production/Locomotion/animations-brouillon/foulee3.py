@@ -51,8 +51,8 @@ def corps3(nom,f):
     R=ry(h)@rx(pit*p["pel"])@rz(np.clip(hr*.5,-5,5)); U=ry(y)@rx(pit)@rz(ro); return pos,R,U,pit,y
 # --- bras réglés de face : coude près des côtes, main à hauteur de poitrine devant, avant-bras tenu derrière
 # (balancier arrière, avant ; ouverture du coude arrière, avant ; flexion arrière, passage, avant ; avant-bras vers l'intérieur arrière, avant)
-BR={"course":dict(th=(-54,-4),ab=(19,13),el=(92,88,126),io=(-4,46),pic=.80),
-    "sprint":dict(th=(-68,2),ab=(20,13),el=(90,86,126),io=(-4,46),pic=.80)}
+BR={"course":dict(th=(-46,-4),ab=(19,13),el=(92,88,126),io=(-4,46),pic=.80),
+    "sprint":dict(th=(-50,4),ab=(20,13),el=(90,86,126),io=(-4,46),pic=.80)}
 def bras_t(th,ab,el,io,sg):
     """repère du buste : th balancier (avant +), ab ouverture du coude, el flexion, io avant-bras vers l'intérieur"""
     a,t=rad(ab),rad(th); u=np.array([sg*np.sin(a),-np.cos(a)*np.cos(t),-np.cos(a)*np.sin(t)])
