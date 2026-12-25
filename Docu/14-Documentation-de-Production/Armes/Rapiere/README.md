@@ -26,6 +26,8 @@ Tout est fait dans Blender (`D:\1- ROBLOX PROJECT\Perso\Anim_Rapiere`), puis exp
 | T · Interrompre la préparation par une feinte | `DH_Rapiere_Feinte.blend` (`feinte.py`) | `RapiereAnimsFeinte` + `CombatClient.playFeint` | validé, intégré, coché |
 | F · Brise-garde et réaction de la cible | `DH_Rapiere_BriseGarde.blend` (`brise_garde.py`) | `RapiereAnimsBriseGarde` + `CombatClient` (kick, playAnim `dePose`) + `CombatServer` | 90/100, intégré, coché |
 | Molette · Reprendre ses appuis après un brise-garde | `DH_Rapiere_BriseGarde.blend` | `dir_Rapier_ressaisir_<AXE>`, `dir_Rapier_vacille_<AXE>` | 90/100, intégré, coché |
+| Ctrl · Esquiver puis reprendre la garde sans saut de pose | `DH_Rapiere_Recul.blend` (`recul.py`) | `RapiereAnimsEsquives` (`dir_Rapier_recul_<AXE>`) + `Deplacements` + `CombatServer` | 89/100, intégré, coché |
+| A · Esquive de buste et contre-pointe | `DH_Rapiere_EsquiveBuste.blend` (`esquive_buste.py`) | `RapiereAnimsEsquives` (`esquiveBuste`, `contrePointe`) + `TechniqueA.TECHNIQUES.Rapier` (dans `CombatClient`) | 90/100, intégré, coché |
 | Avancer, reculer, quatre diagonales | `DH_Rapiere_Deplacements.blend` | `RapiereAnimsPas` + `Locomotion` | validé, intégré, coché |
 
 Les cases restent à cocher par Fafa après ses notes en jeu.
@@ -208,3 +210,14 @@ Référence For Honor : un brise-garde qui se voit partir (armement lisible), un
 - Test en Play (crochets temporaires retirés) : brise-garde sur les 3 axes, ébranlé, ressaisi, vacille : aucun saut d'image (pointe image par image), pied du coup mesuré à 0,84 du sol et 1,9 stud devant. Non testé : un vrai brise-garde entre deux joueurs (pas de second joueur en Studio).
 - Notes : brise-garde 90, ébranlé 90, se ressaisir 90, vacille 88 (lisibilité de dos du pied un peu basse).
 - Sauvegarde : `ServerStorage.Sauvegardes.avant_brise_garde_rapiere_20261225`.
+
+## Ctrl · Esquiver puis reprendre la garde, et A · esquive de buste + contre-pointe (25/12/2026)
+
+Référence For Honor : l'esquive se transforme en attaque (héros vifs), sans jamais lâcher la garde. Rapière : retraite sautée de l'escrime et inquartata (le buste sort de la ligne pendant que la pointe part).
+
+- Ctrl en garde sans direction : avant, la garde tombait (client ET serveur), la pose debout passait une image puis la garde revenait (saut de pose). Maintenant la rapière garde sa garde comme l'épée d'armes (`Deplacements.dodge`, `CombatServer` Dodge) et joue `dir_Rapier_recul_<AXE>` (Blender `recul.py`, 0,5 s) : charge sur la jambe avant, pied arrière qui part, pied avant qui suit, réception genoux fléchis ; bras droit non écrit (la lame reste celle de la garde). Mesuré : garde tenue du début à la fin, 5,8 studs de recul, aucun saut de la pointe. Ctrl + direction en garde (dash 8 directions) : déjà propre, aucun saut mesuré.
+- A (`TechniqueA.TECHNIQUES.Rapier`, branché dans `CombatClient`) : pas de côté arrière gauche (invulnérabilité du dash, validée par le serveur comme un pas de côté, 2,2 studs en 0,22 s) pendant `esquiveBuste` (le bassin glisse à gauche et tourne, le buste se penche, la tête s'efface ; Blender `esquive_buste.py`), puis à 0,245 s `contrePointe` : coup léger du serveur (même dégâts, mêmes temps) dont l'animation est l'estoc sans pas porté buste encore effacé. `startAttack` accepte une animation imposée (`me.animForce`).
+- `playAnim` (`dePose`) : nouvelle option `versGarde` : la fin du geste rejoint la garde de l'axe tenu (la contre-pointe finit dans la garde gauche ou haute sans grand balayage). L'esquive tient sa dernière pose jusqu'à la contre-pointe (sinon : saut de 4,9 studs mesuré au départ de l'estoc depuis la garde gauche).
+- Contrôles Blender : aucun contact, poignet ≤ 53 (esquive, recul) et ≤ 58 (contre-pointe). Test en Play (crochets retirés) : A sur les 3 axes, recul sur 2 axes : aucun saut, pointe à 3,5–3,8 studs du corps.
+- Limite connue : après un déplacement, les pieds repassent de la pose de garde de l'animation (pied avant à 0,78 stud) à la pose d'appui de `AppuisV8` (0,4) : c'est le système de marche, non modifié ici.
+- Sauvegarde : `ServerStorage.Sauvegardes.avant_esquives_rapiere_20261225`.
