@@ -3,8 +3,8 @@ from resout import *
 import pickle
 from scipy.interpolate import CubicSpline, PchipInterpolator as Pc
 C_=pickle.load(open("resolu.pkl","rb"))
-P3={"course":dict(stride=9.1,D=.285,zf=.80,lean=14,pel=.42,toe=-62,c0=7,wx=.20,dleg=-8,kleg=1.10,ky=1.25,kh=.55,kr=1.,A=.085,y0=-.10),
-    "sprint":dict(stride=8.9,D=.275,zf=.82,lean=21,pel=.42,toe=-66,c0=4,wx=.20,dleg=-9,kleg=1.08,ky=1.1,kh=.45,kr=1.,A=.10,y0=-.12)}
+P3={"course":dict(stride=9.6,D=.255,zf=.80,lean=17,pel=.45,toe=-66,c0=8,wx=.19,dleg=-6,kleg=1.20,ky=1.45,kh=.75,kr=1.15,A=.135,y0=-.115,ka=1.18),
+    "sprint":dict(stride=9.5,D=.25,zf=.84,lean=24,pel=.45,toe=-68,c0=4,wx=.19,dleg=-7,kleg=1.14,ky=1.25,kh=.6,kr=1.1,A=.125,y0=-.13,ka=1.15)}
 def ang(v): return deg(np.arctan2(-v[2],-v[1]))
 def cale(nom):
     C,_=C_[nom]; p=P3[nom]; f=np.arange(256)/256; th=unit(base(f)@C["TH"]); sh=unit(base(f)@C["SH"]); p["mt"]=np.mean([ang(v) for v in unit(base(f)@C["TO"])*-1])
@@ -15,9 +15,13 @@ def cale(nom):
         if best is None or e<best[0]: best=(e,s)
     p["s"]=best[1]; print(nom,"pose G mesurée phase %.3f  erreur %.2f"%(best[1],best[0]**.5))
 for n in P3: cale(n)
+MO_={}
 def D_(nom,n,s,f): # direction de l'os n, côté s, phase f (0 = pose du pied droit)
     C,_=C_[nom]; q=P3[nom]["s"]
     v=unit(base(np.atleast_1d(f-.5+q if s=="L" else f+q))@C[n])[0]
+    if n in("UA","LA"): # bras : même mouvement, amplitude poussée
+        if (nom,n) not in MO_: MO_[(nom,n)]=unit(base(np.arange(64)/64)@C[n]).mean(0)
+        o=MO_[(nom,n)]; k=np.array([1.,P3[nom]["ka"],P3[nom]["ka"]]); v=o+(v-o)*k; v/=np.linalg.norm(v)
     return v if s=="L" else v*MIR
 def centre(nom,n,f): C,_=C_[nom]; return unit(base(np.atleast_1d(f-.5+P3[nom]["s"]))@C[n])[0]
 def corps3(nom,f):
