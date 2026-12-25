@@ -24,6 +24,8 @@ Tout est fait dans Blender (`D:\1- ROBLOX PROJECT\Perso\Anim_Rapiere`), puis exp
 | Molette · Fente en ligne | `DH_Rapiere_FenteLigne.blend` (`fente_ligne.py`) | `RapiereAnimsAttaques` (`dir_Rapier_thrust_ESTOC`) | validé, intégré, coché |
 | Bloquer, parer et riposter sur les trois axes | `DH_Rapiere_Defense.blend` (`defense.py`) | `RapiereAnimsDefense` + `CombatClient` (`reactionEpee`, lame en travers) | validé, intégré, coché |
 | T · Interrompre la préparation par une feinte | `DH_Rapiere_Feinte.blend` (`feinte.py`) | `RapiereAnimsFeinte` + `CombatClient.playFeint` | validé, intégré, coché |
+| F · Brise-garde et réaction de la cible | `DH_Rapiere_BriseGarde.blend` (`brise_garde.py`) | `RapiereAnimsBriseGarde` + `CombatClient` (kick, playAnim `dePose`) + `CombatServer` | 90/100, intégré, coché |
+| Molette · Reprendre ses appuis après un brise-garde | `DH_Rapiere_BriseGarde.blend` | `dir_Rapier_ressaisir_<AXE>`, `dir_Rapier_vacille_<AXE>` | 90/100, intégré, coché |
 | Avancer, reculer, quatre diagonales | `DH_Rapiere_Deplacements.blend` | `RapiereAnimsPas` + `Locomotion` | validé, intégré, coché |
 
 Les cases restent à cocher par Fafa après ses notes en jeu.
@@ -191,3 +193,18 @@ Les cases restent à cocher par Fafa après ses notes en jeu.
 - Cause du « remarche vite » : pendant l'élan du coup (≈ 6 studs/s), `Locomotion` considère qu'on frappe en marchant (`actK` tombe à 0 dès 1,5 stud/s) et lance des pas en accéléré. Correction : `CombatClient` passe `jambesFixes` à `Loco.pre` pendant une action de rapière (coups et feinte) et `Locomotion` garde alors `actK = actW` (une ligne). Test : après une série droite/gauche/haut/droite, plus aucun pas ne part.
 - Coups sans pas (Blender, `coups_sans_pas.py`, démo `DH_Rapiere_CoupsSansPas.blend`) : les trois coups (droite, gauche, haut) gardent les pieds de la garde ; le bassin descend et tourne (genoux qui plient), n'avance que de 18 cm au lieu de 35 (l'élan du jeu porte le reste), le bras garde le même geste. Aucun contact, poignet ≤ 54° / 36° / 47°. Jeu : module `RapiereCoupsSansPas` (clés), lu par `RapiereAnimsAttaques` à la place de KD/KG/KH. La fente en ligne (molette) garde son grand pas.
 - Sauvegarde : `ServerStorage.Sauvegardes.avant_jambes_fixes_rapiere_20261225` (Locomotion, CombatClient, RapiereAnimsAttaques).
+
+## F · Brise-garde, réaction de la cible et Molette · se ressaisir (25/12/2026)
+
+Référence For Honor : un brise-garde qui se voit partir (armement lisible), une vraie réaction de la cible qui ouvre sa garde, et un contre (se ressaisir) qui coupe l'avantage de l'attaquant. Adapté à la rapière : coup de pied d'arrêt du pied avant pendant que la pointe reste en ligne (menace conservée), la cible perd sa ligne (lame chassée hors de la ligne), le ressaisir replace la pointe d'un coup sec.
+
+- Blender (`brise_garde.py`, démo `DH_Rapiere_BriseGarde.blend`, planches `_cap/bg*.png`, `_cap/eb*.png`) :
+  - `briseGarde` (0,77 s) : poids sur la jambe arrière, genou armé à 0,2 s (pied levé de 0,92), pied qui chasse à 1,1 stud du sol à 0,37 s (contact = `KICK.startup`), retrait, pied replanté. Le bras droit n'est pas écrit : la lame reste tenue par la garde en cours (bras vérifié dans Blender dans le repère du buste).
+  - `ebranle_<AXE>` (0,83 s) : buste rejeté (12°), tête qui part, genoux qui plient sur l'arrière, lame chassée selon la garde (droite : grande ouverture à droite ; gauche : lame qui se redresse ; haut : lame qui monte), puis retour en garde. Bras chassé cherché pour garder le poignet ≤ 58°.
+  - `ressaisir_<AXE>` (0,33 s) : appuis replantés, buste qui se ramasse, lame qui claque en ligne. `vacille_<AXE>` (0,37 s) : l'attaquant se fait reprendre (stagger de la rapière).
+  - Contrôles : aucun contact (main gauche suivie dans le repère du buste), poignet max 53 / 47 / 58 / 60.
+- Jeu : `RapiereAnimsBriseGarde` (chargé par `RapiereAnims`) ; `CombatConfig.KICK.rapiere` (anim + petit pas glissé 9 studs/s pendant 0,16 s) ; `CombatClient.kick` joue le brise-garde de la rapière et le pas ; `CombatServer` envoie la même anim aux autres joueurs ; la cible rapière joue `ebranle` (au lieu du stagger générique), le ressaisi joue `ressaisir`, `stagger` d'une rapière = `vacille`.
+- `playAnim` : nouvelles anims `dePose` (part de l'anim) : elles partent de la pose où en est le perso (articulations manquantes : celles de la garde tenue) et rejoignent Blender en douceur, même en garde. Corrige les sauts mesurés (1,73 stud en une image au ressaisir, 1,10 au vacille).
+- Test en Play (crochets temporaires retirés) : brise-garde sur les 3 axes, ébranlé, ressaisi, vacille : aucun saut d'image (pointe image par image), pied du coup mesuré à 0,84 du sol et 1,9 stud devant. Non testé : un vrai brise-garde entre deux joueurs (pas de second joueur en Studio).
+- Notes : brise-garde 90, ébranlé 90, se ressaisir 90, vacille 88 (lisibilité de dos du pied un peu basse).
+- Sauvegarde : `ServerStorage.Sauvegardes.avant_brise_garde_rapiere_20261225`.
