@@ -28,6 +28,7 @@ Tout est fait dans Blender (`D:\1- ROBLOX PROJECT\Perso\Anim_Rapiere`), puis exp
 | Molette · Reprendre ses appuis après un brise-garde | `DH_Rapiere_BriseGarde.blend` | `dir_Rapier_ressaisir_<AXE>`, `dir_Rapier_vacille_<AXE>` | 90/100, intégré, coché |
 | Ctrl · Esquiver puis reprendre la garde sans saut de pose | `DH_Rapiere_Recul.blend` (`recul.py`) | `RapiereAnimsEsquives` (`dir_Rapier_recul_<AXE>`) + `Deplacements` + `CombatServer` | 89/100, intégré, coché |
 | A · Esquive de buste et contre-pointe | `DH_Rapiere_EsquiveBuste.blend` (`esquive_buste.py`) | `RapiereAnimsEsquives` (`esquiveBuste`, `contrePointe`) + `TechniqueA.TECHNIQUES.Rapier` (dans `CombatClient`) | 90/100, intégré, coché |
+| Deux clics · Fente profonde (imparable) | `DH_Rapiere_FenteProfonde.blend` (`signature.py`) | `RapiereAnimsSignature` (`dir_Rapier_signature_HAUT`) + `CombatConfig.Rapier.signature` | 91/100, intégré, coché |
 | Avancer, reculer, quatre diagonales | `DH_Rapiere_Deplacements.blend` | `RapiereAnimsPas` + `Locomotion` | validé, intégré, coché |
 
 Les cases restent à cocher par Fafa après ses notes en jeu.
@@ -221,3 +222,13 @@ Référence For Honor : l'esquive se transforme en attaque (héros vifs), sans j
 - Contrôles Blender : aucun contact, poignet ≤ 53 (esquive, recul) et ≤ 58 (contre-pointe). Test en Play (crochets retirés) : A sur les 3 axes, recul sur 2 axes : aucun saut, pointe à 3,5–3,8 studs du corps.
 - Limite connue : après un déplacement, les pieds repassent de la pose de garde de l'animation (pied avant à 0,78 stud) à la pose d'appui de `AppuisV8` (0,4) : c'est le système de marche, non modifié ici.
 - Sauvegarde : `ServerStorage.Sauvegardes.avant_esquives_rapiere_20261225`.
+
+## Deux clics · Fente profonde, coup imparable (25/12/2026)
+
+Référence For Honor : l'imparable se voit venir (armement long, aura blanche du jeu), part d'un coup, et se punit s'il rate. Rapière : la « grande fente » de l'escrime, préparée par un rassemblement.
+
+- Blender (`signature.py`, démo `DH_Rapiere_FenteProfonde.blend`, planche `_cap/sig.png`) : rassemblement (0 à 0,5 s : pied avant qui recule de 18 cm, poids qui s'assoit, buste qui se ferme à 40°, bras replié, pointe sur la cible, prise qui tourne), petit temps d'arrêt, puis grande fente en 0,17 s (pied avant 1,6 stud plus loin, jambe arrière tendue, bassin qui descend de 34 cm, bras tendu à l'épaule), tenue, retour lent en garde (0,47 s). Main gauche dans le dos (repère du buste). Aucun contact, poignet ≤ 60.
+- Jeu : `CombatConfig.Rapier.signature = { windup 0,6 ; active 0,167 ; recovery 0,6 ; dmg 24 ; chip 0 ; lunge 14 }` (le serveur gère déjà l'imparable générique : clic droit + clic gauche, aura, ni garde ni parade) ; `RapiereAnimsSignature` recale les clés de Blender sur ces temps. L'animation part de la garde tenue (`dePose`, même sans geste en cours : correction générale dans `playAnim`) et finit dans la garde de l'axe tenu (`versGarde`).
+- Test en Play (crochets retirés) : depuis les 3 gardes, aucun saut ; pointe à 3,8 studs du corps à la frappe + 2,5 studs d'élan.
+- Note : 91/100 (départ explosif de la fente volontairement sec après le temps d'arrêt).
+- Sauvegarde : `ServerStorage.Sauvegardes.avant_fente_profonde_rapiere_20261225`.
