@@ -379,3 +379,16 @@ Sans adversaire à moins de 11 studs : pas de côté de 6 studs. La caméra suit
   entre les deux. Les estocs normaux au clic gardent leur rythme (0,43 s). Cliquer pendant le E ne ralentit pas le second coup.
 - Vérifié par le serveur : le coup vif n'est accordé qu'une fois, juste après le pas de côté.
 - Sauvegarde : `ServerStorage.Sauvegardes.avant_E_deuxieme_coup_20261225`.
+
+### Technique E : elle touche enfin un adversaire qui se défend (25/12/2026)
+
+- **Défaut** (bot du terrain d'entraînement) : 6 estocs du E, 0 touche. Les essais précédents se faisaient sur une cible immobile.
+  1. Le bot pivote instantanément : le contournement ne découvrait jamais son flanc, il bloquait ou parait.
+  2. Cible en mouvement : l'orientation du joueur arrive en retard au serveur, la pointe passait à côté.
+  3. Bot hors du cône de la caméra : pas de cible, pas de côté dans le vide.
+  4. Le bot pouvait frapper pendant le contournement (0,07 s d'invincibilité seulement).
+- **Règles** (`CombatConfig.WEAPONS.Rapier.suiteE`) : contourné d'au moins 45°, l'adversaire ne peut ni bloquer ni parer le premier estoc
+  (`flanc`) ; le second profite de l'étourdissement (0,4 s). La pointe suit la cible (`visee`). Coups évités pendant les premières
+  0,25 s (`invincible`). Sans vrai contournement, la garde marche normalement. **Concerne aussi les joueurs entre eux : à équilibrer.**
+- **Mesure** contre le même bot : 9 E lancés, 8 avec les deux touches ; le 9e interrompu par un coup reçu 0,32 s après l'appui.
+- Sauvegarde : `ServerStorage.Sauvegardes.avant_E_flanc_20261225`.
