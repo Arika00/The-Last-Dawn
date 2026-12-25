@@ -190,14 +190,34 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
  if char and char:FindFirstChild("BouclierBras") and profiles[kind.."Shield"] then kind=kind.."Shield" end
  local pr=profiles[kind] or profiles.Fists
  local speed=vel.Magnitude
+ -- V17: guard + Shift. At this speed a shuffle needs 7 or 8 tiny steps a second. The hips and feet turn towards the way we go,
+ -- the chest keeps facing the opponent, and the legs take long running steps instead.
+ local corps=cf
+ local vite=kind~="Rapier" and smooth((speed-4.4)/1.6) or 0
+ do
+  local pv=mc.pf
+  local but=0
+  if vite>0 and speed<8.6 and not (pv and pv.dash) then
+   local d=vel.Unit
+   if d.Z>.30 then mc.recule17=true elseif d.Z<.12 then mc.recule17=false end
+   but=mc.recule17 and math.atan2(d.X,d.Z) or math.atan2(-d.X,-d.Z)
+   but=clamp(but,-1.17,1.17)*vite
+  end
+  local t=mc.hanche17 or 0
+  local pas=(but-t)*(1-math.exp(-dt*11))
+  t+=clamp(pas,-dt*6,dt*6)
+  if but==0 and abs(t)<.004 then t=0 end
+  mc.hanche17=t
+  if t~=0 then cf=cf*CFrame.Angles(0,t,0) vel=CFrame.Angles(0,-t,0)*vel end
+ end
  local dir=speed>.05 and vel.Unit or Vector3.zero
  local side=abs(dir.X)
  local diag=2*side*abs(dir.Z)
  local back=dir.Z>0
  local period=(back and .30 or .29)*(1-side*side)+.255*side*side
  period=clamp(period*pr[2]*(1+.25*clamp(1-speed/4,0,1)),.11,.40)
- local spreadLimit=.74-.06*(back and diag or 0)
- period=math.min(period,spreadLimit/math.max(.1,abs(vel.X)),1.60/math.max(.1,abs(vel.Z)))
+ local spreadLimit=.74-.06*(back and diag or 0)+.22*vite
+ period=math.min(period,spreadLimit/math.max(.1,abs(vel.X)),(1.60+.50*vite)/math.max(.1,abs(vel.Z)))
  if kind=="Rapier" then period=math.min(period,.65/math.max(1,abs(vel.Z))) end
  -- Keep a reserve for rounding to the next render frame. Pure strafe only.
  local lateral=smooth((side-.74)/.26)
@@ -208,10 +228,10 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
  period+=lateral*(clamp(.285*pr[2]*(1+.10*clamp(1-speed/3,0,1)),.20,.36)-period)
  period=math.min(period,((1-lateral)*spreadLimit+lateral*travel)/math.max(.1,abs(vel.X)))
  local reach=abs(vel.X)*period
- local minSpan=.80-.09*lateral
- local maxSpan=1.84+.87*lateral+.62*diag*(1-lateral)
- local width=clamp(math.max(pr[1],minSpan+reach,0),minSpan+reach,maxSpan-reach)
- width+=lateral*(math.max(1.30,.72+reach)-width)
+ local minSpan=.80-.09*lateral-.26*vite
+ local maxSpan=1.84+.87*lateral+.62*diag*(1-lateral)+.3*vite
+ local width=clamp(math.max(pr[1],minSpan+reach,0),minSpan+reach,math.max(minSpan+reach,maxSpan-reach))
+ width+=lateral*(math.max(1.30,.72+reach)-width)-.24*vite
  local rap=kind=="Rapier"
  local function angle(k) return rap and (k=="L" and 72 or -8) or -sign(k)*12-drive*(dir.X*10+sign(k)*2) end
  local pf=mc.pf
@@ -231,9 +251,10 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
   a={owner=pf,phase={},charge={},u={},ancre={},seq=0}
   mc.appui=a
  end
- pf.side=drive
+ pf.side=drive pf.vite=math.max(vite,(pf.vite or 0)-dt*1.5) -- stays a while after a stop or a change of side
  local neuf=pf.age==0 and pf.seq==0 and not pf.last and not pf.vu pf.vu=true
  local ratio=clamp(pr[4]+(.16-pr[4])*side^4-.04*lateral,.145-.03*lateral,.25)
+ ratio+=(.05-ratio)*vite
  local function target(k,left)
   local s=sign(k)
   local other=cf:PointToObjectSpace(pf[opposite(k)].w)
@@ -361,8 +382,8 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
    pf.dash=nil pf.last=slide.lead pf.next=tail pf.delay=0 pf.double=.01 pf.dir=dir
    pf[slide.lead].duration=.15 pf[slide.lead].time=.15 pf[slide.lead].open=side>.3 pf.ratio=ratio
   end
-  local function rel(k) local p=cf:PointToObjectSpace(pf[k].sole) return V(p.X,sol+pf[k].sole.Y-pf[k].w.Y,p.Z) end
-  return rel("L"),0,rel("R"),0,pf.sway,pf.bob,pf.turn
+  local function rel(k) local p=corps:PointToObjectSpace(pf[k].sole) return V(p.X,sol+pf[k].sole.Y-pf[k].w.Y,p.Z) end
+  return rel("L"),0,rel("R"),0,pf.sway,pf.bob,pf.turn+math.deg(mc.hanche17 or 0)*.52
  end
  -- Safety: never keep a contact that the leg cannot reach any more.
  for _,k in {"L","R"} do
@@ -386,10 +407,10 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
   do
    -- The other leg is running out of reach: land sooner, so it can leave on time.
    local far=-cf:PointToObjectSpace(pf[opposite(k)].w):Dot(dir)
-   local due=((rap and 1.15 or .95)+(1.40-.95)*lateral-far)/math.max(1,speed)
+   local due=((rap and 1.15 or .95)+(1.40-.95)*lateral+.40*vite-far)/math.max(1,speed)
    -- Turning while stepping can also carry the planted foot away from its own hip.
    local p=cf:PointToObjectSpace(pf[opposite(k)].w)*flat-V(-sign(k)*.3125,0,0)
-   if p.Magnitude>1.15 and not (pf.entree and p:Dot(dir)>0) then due=math.min(due,(1.35-p.Magnitude)/math.max(1,speed)) end
+   if p.Magnitude>1.15+.35*vite and not (pf.entree and p:Dot(dir)>0) then due=math.min(due,(1.35+.35*vite-p.Magnitude)/math.max(1,speed)) end
    local remain=f.duration-f.time
    if remain>due and remain>.02 then f.time+=math.min(dt*1.4,remain-math.max(due,.01)) end
   end
@@ -555,7 +576,7 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
  pf.fz=(pf.fz or 0)+(-dir.Z*smooth(speed/2.2)-(pf.fz or 0))*(1-math.exp(-dt*13))
  pf.fx=(pf.fx or 0)+(drive-(pf.fx or 0))*(1-math.exp(-dt*13))
  local fz=rap and pf.fz*.45 or pf.fz
- local off=fz>0 and -31*fz or -14*fz
+ local off=fz>0 and -(31+14*vite)*fz or -14*fz
  local down=fz>0 and 16*fz or 14*fz
  -- V12: daggers land softly on the front of the foot instead of the heel.
  local felin=kind=="Dagger"
@@ -574,7 +595,7 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
   if not flying or not a.ancre[k] then a.ancre[k]=CFrame.new(f.w)*f.rot end
   local arc=math.sin(math.pi*u)^2
   local style=f.strength or 0
-  local lift=flying and pr[3]*(1.45-.85*lateral)*arc*(f.alea and f.alea.h or 1) or 0
+  local lift=flying and pr[3]*(1.45-.85*lateral+.9*vite)*arc*(f.alea and f.alea.h or 1) or 0
   if flying and style>0 then
    -- Leading shoe rises just enough to clear the ground. The other skims it.
    lift=lift*(1-style)+style*pr[3]*(f.open and .80 or .50)*arc*(1+(f.open and .40 or -.25)*(.5-u))
@@ -644,6 +665,8 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
  local gen=genoux[kind] or .17
  bob+=stride*gen
  bob+=pf.low*((rap and .30 or .7*gen)-.18-.085*(1-calme12*math.cos(cycle-.35))-.03*(weight-1)-bob)
+ -- V17: long steps open the legs more, so the hips sit lower (more so backwards, where the heel cannot peel off).
+ bob-=vite*(.09+.11*smooth(dir.Z/.5))
  -- Weight acceptance: a short dip just after each landing, deeper with a heavy weapon.
  if pf.hit then
   pf.hit+=dt
@@ -679,10 +702,10 @@ function M.step(mc,cf,vel,dt,weight,sol,kind,char,home)
  pf.turn=(pf.turn or 0)+(turn-(pf.turn or 0))*blend
  local function pose(k)
   local f=pf[k]
-  local p=cf:PointToObjectSpace(f.sole)
+  local p=corps:PointToObjectSpace(f.sole)
   return V(p.X,sol+f.sole.Y-f.w.Y,p.Z)
  end
- return pose("L"),pf.L.pitch,pose("R"),pf.R.pitch,pf.sway,pf.bob-creuse,pf.turn
+ return pose("L"),pf.L.pitch,pose("R"),pf.R.pitch,pf.sway,pf.bob-creuse,pf.turn+math.deg(mc.hanche17 or 0)*.52
 end
 
 -- Two-bone solve on the final joint frames, without scaling the rig.
@@ -810,7 +833,7 @@ function M.finish(char,root,mc,C,chain,blend)
   local h=hcf.Position
   local line=ankle-h
   local d=clamp(line.Magnitude,math.abs(l1-l2)+.005,l1+l2-.005)
-  if pf.ground or pf.fondu or uneven>.01 then
+  if pf.ground or pf.fondu or uneven>.01 or (pf.vite or 0)>0 then
    -- Ease into full extension: no knee snap when a foot is just out of reach.
    local full,soft=l1+l2-.004,(l1+l2)*.955
    if line.Magnitude>soft then d=soft+(full-soft)*(1-math.exp(-(line.Magnitude-soft)/(full-soft))) end
@@ -834,7 +857,7 @@ function M.finish(char,root,mc,C,chain,blend)
   local hipT=hcf.Rotation:Inverse()*upper*c.mh.C1.Rotation
   local kneeT=(upper*c.mk.C0.Rotation):Inverse()*lower*c.mk.C1.Rotation
   local ankleT=(lower*c.ma.C0.Rotation):Inverse()*rot*c.ma.C1.Rotation
-  if pf.fondu or pf.ground or pf.perch or uneven>.01 then
+  if pf.fondu or pf.ground or pf.perch or uneven>.01 or (pf.vite or 0)>0 then
    -- V10.8: right after a guard entry, no joint may jump from what was on screen the frame before.
    local function doux(m,goalT,deg)
     local was=m.C0:Inverse()*m.Part0.CFrame:Inverse()*m.Part1.CFrame*m.C1
@@ -844,7 +867,7 @@ function M.finish(char,root,mc,C,chain,blend)
     return ang>most and was.Rotation:Lerp(goalT.Rotation,most/ang)+goalT.Position or goalT
    end
    -- (V13: on stairs and slopes too, with more room: a step met late made a knee jump by 30 to 50 degrees.)
-   local v=(pf.ground or pf.perch) and (hp.neuf and 1.2 or 1.05) or uneven>.01 and 1.15 or 1
+   local v=(pf.ground or pf.perch) and (hp.neuf and 1.2 or 1.05) or (uneven>.01 or (pf.vite or 0)>0) and 1.15 or 1
    hipT=doux(c.mh,hipT,14*v) kneeT=doux(c.mk,kneeT,20*v) ankleT=doux(c.ma,ankleT,18*v)
   end
   c.mh.Transform=c.mh.Transform:Lerp(hipT,blend)
