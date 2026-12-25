@@ -30,6 +30,10 @@ Tout est fait dans Blender (`D:\1- ROBLOX PROJECT\Perso\Anim_Rapiere`), puis exp
 | A · Esquive de buste et contre-pointe | `DH_Rapiere_EsquiveBuste.blend` (`esquive_buste.py`) | `RapiereAnimsEsquives` (`esquiveBuste`, `contrePointe`) + `TechniqueA.TECHNIQUES.Rapier` (dans `CombatClient`) | 90/100, intégré, coché |
 | Deux clics · Fente profonde (imparable) | `DH_Rapiere_FenteProfonde.blend` (`signature.py`) | `RapiereAnimsSignature` (`dir_Rapier_signature_HAUT`) + `CombatConfig.Rapier.signature` | 91/100, intégré, coché |
 | Avancer, reculer, quatre diagonales | `DH_Rapiere_Deplacements.blend` | `RapiereAnimsPas` + `Locomotion` | validé, intégré, coché |
+| Maj · Marche → course → freinage | — | `CombatData.Weapons.Rapier.holdLegsDoux` + `CombatClient` (sortie de posture lissée) | 89/100, intégré, coché |
+| C · Marcher accroupi (4 directions) | `DH_Rapiere_Postures.blend` (`rapier_bas`) | `rapier_bas` | partie rapière propre ; en attente : à-coup du buste à l'inversion de direction (système de marche) |
+| Pieds au sol au départ, en appui, à l'arrêt | — | — | en attente : glissement des pieds à l'arrêt (système de marche, voir questions) |
+| Contrôles avant publication (face/profil/dos, 2 caméras, 30/60 img/s, rendu Studio) | `_cap/revue_*.png` | — | 88 à 90/100, cochés |
 
 Les cases restent à cocher par Fafa après ses notes en jeu.
 
@@ -232,3 +236,26 @@ Référence For Honor : l'imparable se voit venir (armement long, aura blanche d
 - Test en Play (crochets retirés) : depuis les 3 gardes, aucun saut ; pointe à 3,8 studs du corps à la frappe + 2,5 studs d'élan.
 - Note : 91/100 (départ explosif de la fente volontairement sec après le temps d'arrêt).
 - Sauvegarde : `ServerStorage.Sauvegardes.avant_fente_profonde_rapiere_20261225`.
+
+## Course, accroupi, pieds au sol et contrôles avant publication (25/12/2026)
+
+Mesures (pointe réelle de la lame à chaque image, voir `revue/mesures_jeu_20261225.md`) :
+
+- **Maj · marche → course → freinage** : à l'arrêt, la rapière tient le bassin de profil (28°). Au départ de la marche, ce
+  maintien lâchait à vitesse exponentielle (5,6° de bassin en une image, pointe qui saute de 0,51 stud). Correctif propre
+  à la rapière : `holdLegsDoux = 0.3` dans `CombatData.Weapons.Rapier` ; `CombatClient` fait alors sortir la posture sur
+  une rampe lissée de 0,3 s (et rentrer sur 0,6 s). Après : 0 saut, bassin 2 à 3° par image, lame à 1,45 stud mini
+  du corps, pointe toujours au-dessus du sol. Note 89/100.
+- **Départ d'un geste « dePose » depuis le repos** : la fente profonde lancée garde baissée partait de la pose de garde
+  (saut de 1,67 stud). `playAnim` part maintenant de la pose affichée (articulations du haut du corps lues sur les
+  Motor6D) quand aucun geste n'est en cours. Après : 0 vrai saut.
+- **C · accroupi** : `rapier_bas` sans contact (1,06 stud mini), pointe à 1,5 stud du sol au plus bas. Reste un à-coup de
+  20° du buste à l'inversion de direction : présent aussi sans arme, donc dans le système de marche → en attente.
+- **Pieds au sol** : à l'arrêt, les jambes reprennent la posture de profil par un fondu, les pieds glissent d'environ
+  1,1 stud. Le corriger demande un pas de replacement dans la locomotion (AppuisV8) → en attente, question à Fafa.
+- **Contrôles avant publication** : planches face / profil / dos de toutes les animations (`_cap/revue_*.png`, 17 clips) ;
+  captures Studio depuis la caméra du jeu et une 2e caméra trois-quarts avant (garde, accroupi) : prise lisible, lame
+  dégagée du corps ; contacts et à-coups mesurés à 60 img/s et à 30 img/s (une image sur deux) sur course, accroupi,
+  coups, feinte, brise-garde, pas de côté et fente : aucun contact, seuls « sauts » restants = départs d'estoc voulus ;
+  console sans erreur.
+- Sauvegarde : `ServerStorage.Sauvegardes.avant_depose_pose_courante_20261225` (CombatClient, CombatData).
