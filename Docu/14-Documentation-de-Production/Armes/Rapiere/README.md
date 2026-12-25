@@ -406,7 +406,9 @@ Sans adversaire à moins de 11 studs : pas de côté de 6 studs. La caméra suit
 
 - `CombatConfig.SANS_STUN = { light = true }` : une attaque légère (riposte comprise) n'étourdit plus, n'annule plus le coup en
   préparation et n'efface plus le coup en attente. Vaut pour les joueurs et les PNJ : on peut se toucher en même temps.
-- Animation de coup reçu gardée, mais elle ne remplace jamais un coup ou une esquive en cours.
+- Aucune animation de coup reçu sur une attaque légère (retirée à la demande de l'utilisateur) : le perso continue de marcher, frapper ou
+  esquiver. Restent l'éclat rouge, le sang, le son, la caméra et le chiffre de dégâts. Vitesse mesurée : 5,79 studs/s avant et pendant 8 coups reçus.
+  Sauvegarde : `ServerStorage.Sauvegardes.CombatClient_avant_retrait_anim_touche_20261225`.
 - **Inchangés** : coup de pied, estoc (molette), imparables, coup sauté, coup dans le dos, parades, garde brisée.
 - Technique E : le second estoc profitait de l'étourdissement ; il ignore maintenant la garde comme le premier, si le flanc a été pris.
 - Mesures : coups enchaînés toujours espacés de 0,80 s en recevant un coup léger toutes les 0,23 s ; 6 E sur 6 avec les deux touches.
