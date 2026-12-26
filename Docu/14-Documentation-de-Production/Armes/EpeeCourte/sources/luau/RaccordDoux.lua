@@ -21,6 +21,7 @@ function M.apply(s, joints, now, dt)
 	local fixe = s.lo and s.lo.fixe15 or false -- faux : on frappe en marchant, les jambes passent de la marche au geste
 	if ac ~= st.ac or fixe ~= st.fixe then st.ac, st.fixe, st.acT = ac, fixe, now end
 	local permis = not (ac and fixe and now - st.acT > 0.07)
+	local neuf = ac and now - st.acT < 0.03 and 0.25 or (ac and not fixe or now - st.acT < 0.2) and 0.6 or 1 -- (0,6 : coup donné en marchant, les jambes passent de la marche au geste) le geste démarre : le pied tenu au sol à côté de sa place (footLock) ne saute pas, même d'un petit écart
 	dt = math.clamp(dt, 1 / 240, 0.05)
 	local f60 = math.clamp(dt * 60, 0.6, 3)
 	for nom, joint in pairs(joints) do
@@ -32,7 +33,7 @@ function M.apply(s, joints, now, dt)
 			local vit = rv(e.c.Rotation:Inverse() * cible.Rotation) / dt
 			local vp = (cible.Position - e.c.Position) / dt
 			if e.vit and permis then
-				local seuil = math.rad(SEUIL[nom] or SEUIL_BRAS) * f60
+				local seuil = math.rad(SEUIL[nom] or SEUIL_BRAS) * f60 * (SEUIL[nom] and neuf or 1)
 				if (vit - e.vit).Magnitude * dt > seuil or (nom == "Root" and (vp - e.vp).Magnitude * dt > SEUIL_POS * f60) then
 					local prevu = e.a.Rotation * deRv(borne(e.va, 12) * dt)
 					e.o, e.v = rv(cible.Rotation:Inverse() * prevu), borne(borne(e.va, 12) - vit, 10)

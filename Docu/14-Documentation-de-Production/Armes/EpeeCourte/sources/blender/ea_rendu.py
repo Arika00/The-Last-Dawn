@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'/home/claude/ge')
+import sys; sys.path.append('/home/claude/ge')
 import bpy, math
 from mathutils import Matrix, Vector, Euler
 from ge_lib import BOX, T, Rx, Ry, Rz

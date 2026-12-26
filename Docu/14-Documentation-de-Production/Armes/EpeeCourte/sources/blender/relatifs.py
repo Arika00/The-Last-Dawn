@@ -21,6 +21,9 @@ class Axe: pass
 AX={}
 for n in ('DROITE','GAUCHE','HAUT'):
     z=Axe(); z.nom=n; z.g=G['garde_'+n]; z.v=lire_garde(z.g); z.gd=bras_garde(z.g); z.d=dirlame(z.v['psi'],z.v['th']); z.H=R3(fkea(z.g)['RH']); o=pose_rel(z.v,z); z.c={j:o[j].inverted()@z.g[j] for j in JN}; AX[n]=z
+def poignet(w):   # jamais plus de 86° : passé 78°, la lame cède un peu
+    u=w.to_3x3().col[1]; d=math.acos(max(-1,min(1,u.y)))-rad(78)
+    return w if d<=0 else Matrix.Rotation(d-rad(8)*(1-math.exp(-d/rad(8))),4,u.cross(Vector((0,1,0))).normalized())@w
 class Rel:
     def __init__(s,nom,dur,**p): s.nom,s.dur,s.N,s.p=nom,dur,int(round(dur*60))+1,p; s.f={k:piste(c) for k,c in p.items()}
     def pose(s,t,z):
@@ -28,7 +31,7 @@ class Rel:
         for k,f in s.f.items(): v[k]+=float(f(min(max(t,0),s.dur)))
         o=pose_rel(v,z)
         for j in JN: o[j]=o[j]@z.c[j]
-        return o
+        o['RW']=poignet(o['RW']); return o
     def bilan(s):
         for n,z in AX.items():
             c=Clip.__new__(Clip); c.nom,c.dur,c.N=s.nom+' '+n,s.dur,s.N; c.d0={j:Matrix.Identity(4) for j in JN}; P=[s.pose(i*s.dur/(s.N-1),z) for i in range(s.N)]; c.poses=lambda:P; Clip.bilan(c)

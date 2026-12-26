@@ -1,4 +1,4 @@
--- EpeeCourteCle : gestes de l'épée courte (Épée d'armes) faits dans Blender (ea_clip.py, gestes.py, passages.py, relatifs.py, fourreau.py). Même calcul que Blender.
+-- EpeeCourteCle : gestes de l'épée courte (Épée d'armes) faits dans Blender (ea_clip.py, gestes.py, passages.py, relatifs.py, fourreau.py, tenues.py, course.py). Même calcul que Blender.
 -- Une seule main sur l'épée : la prise du jeu ne bouge pas, la lame suit l'avant-bras (poignet le moins plié). Les gestes partent des gardes du jeu et y reviennent.
 local D = require(script.Parent:WaitForChild("EpeeCourteCourbes"))
 local courbe = require(script.Parent:WaitForChild("GrandeEpeeCle")).courbe
@@ -6,8 +6,7 @@ local M = {}
 local CF, V, rad, deg = CFrame.new, Vector3.new, math.rad, math.deg
 local GRIP = CFrame.new(0, -.06, .0864, 0, 0, -1, 1, 0, 0, 0, -1, 0)
 local GI = GRIP:Inverse().Rotation
-local MAIN_G = CFrame.Angles(0, math.pi, 0) * CFrame.fromEulerAnglesYXZ(rad(-10), 0, rad(5))
-local DEMI = { R = 0, L = 180 } -- dans les gardes du jeu, l'avant-bras gauche est tourné d'un demi-tour : gardé pendant tout le geste
+local MAIN_G = CFrame.fromEulerAnglesYXZ(rad(-10), 0, rad(5))
 local JN = { "Root", "Waist", "Neck", "RS", "RE", "RW", "LS", "LE", "LW", "RH", "RK", "RA", "LH", "LK", "LA" }
 local PISTES = { "bx","by","bz","ba","bb","bc","ca","cb","cc","na","nb","nc","px","py","pz","th","psi","gx","gy","gz","rx","ry","rz","rp","rl","lx","ly","lz","lp","ll","cr","cl" }
 local function rot(x, y, z) return CFrame.Angles(0, rad(z), 0) * CFrame.Angles(0, 0, -rad(y)) * CFrame.Angles(rad(x), 0, 0) end
@@ -25,11 +24,13 @@ end
 local function pres(x) return (x + 180) % 360 - 180 end
 local function doux(x) x = math.clamp(x, 0, 1) return x * x * (3 - 2 * x) end
 M.doux = doux
--- garde du jeu : main, coudes, vrilles des bras, dans le repère du buste
+-- garde du jeu (posée par CombatAnims) : main, coudes, vrilles des bras, dans le repère du buste
 local gardes = {}
-local function brasGarde(q)
+-- dl : dans les gardes du jeu, l'avant-bras gauche est tourné d'un demi-tour (180), gardé pendant tout le geste ; pas dans la tenue de repos (0), comme dans la marche
+local function brasGarde(q, dl)
+	local DEMI = { R = 0, L = dl }
 	local ch = q.Root.Rotation * q.Waist.Rotation
-	local r = { q = q }
+	local r = { q = q, dl = dl }
 	for _, s in ipairs({ "R", "L" }) do
 		local A = ch * q[s .. "S"].Rotation
 		local F = A * q[s .. "E"].Rotation
@@ -40,10 +41,11 @@ local function brasGarde(q)
 	end
 	return r
 end
-function M.garde(nom, q) gardes[nom] = brasGarde(q) end
+function M.garde(nom, q) gardes[nom] = brasGarde(q, nom == "REPOS" and 0 or 180) end
 local LMAX = 1.9375 * .985
 -- v : pistes ; g0, w0 / g1, w1 : garde de départ / d'arrivée et leur poids (orientation des mains, coudes)
-local function pose(v, g0, w0, g1, w1)
+local function pose(v, g0, w0, g1, w1, dl)
+	dl = dl or g0.dl
 	local o = {}
 	local root = CF(v.bx, v.by, v.bz) * rot(v.ba, v.bb, v.bc)
 	local chest = rot(v.ca, v.cb, v.cc)
@@ -67,8 +69,9 @@ local function pose(v, g0, w0, g1, w1)
 			local fu = f.Unit
 			local X = -(fu - d * fu:Dot(d)).Unit
 			H = CFrame.fromMatrix(Vector3.zero, X, d, X:Cross(d)) * GI
-		else H = orient(f) * MAIN_G end
-		local ta, tf, K = 0, DEMI[s], DEMI[s]
+		else H = orient(f) * Ry(dl) * MAIN_G end
+		local K = s == "L" and dl or 0
+		local ta, tf = 0, K
 		if w0 > 0 then H = H:Lerp(chest * g0[s].H, w0) ta += g0[s].a * w0 tf += (g0[s].f - K) * w0 end
 		if w1 > 0 then H = H:Lerp(chest * g1[s].H, w1) ta += g1[s].a * w1 tf += (g1[s].f - K) * w1 end
 		local A, F = orient(e) * Ry(ta), orient(f) * Ry(tf)
@@ -161,12 +164,21 @@ local function relatif(nom)
 	relF[nom] = r
 	return r
 end
+-- le poignet ne plie jamais au-delà de 86° : passé 78°, la lame cède un peu
+local function poignet(w)
+	local u = w.UpVector
+	local a = math.acos(math.clamp(u.Y, -1, 1))
+	local d = a - rad(78)
+	if d <= 0 then return w end
+	return CFrame.fromAxisAngle(u:Cross(Vector3.yAxis).Unit, d - rad(8) * (1 - math.exp(-d / rad(8)))) * w
+end
 function M.poseRel(nom, dir, t)
 	local r, z, g = relatif(nom), axe(dir), gardes[dir]
 	local v = table.clone(z.v)
 	for k in pairs(r.cles) do v[k] += r.v(k, t) end
 	local o = poseRel(v, g, z)
 	for _, j in ipairs(JN) do o[j] = o[j] * z.c[j] end
+	o.RW = poignet(o.RW)
 	return o
 end
 function M.clesRel(nom, dir)
@@ -218,10 +230,17 @@ function M.etat(nom, t)
 	for k in pairs(a) do d[k] = (b[k] - a[k]) / .004 end
 	return { v = c.v(t), d = d, b = doux((t - (c.dur - c.r1)) / c.r1), src = nom }
 end
-function M.passage(E, vers, tIN, T)
+-- tenue de repos, immobile : point de départ des gestes donnés arme basse
+function M.repos()
+	local v, d = {}, {}
+	for _, k in ipairs(PISTES) do v[k], d[k] = D.gardes.REPOS[k] or 0, 0 end
+	return { v = v, d = d, b = 0, src = "SAUT" }
+end
+function M.passage(E, vers, tIN, T, bosse)
 	local A, F = clip(E.src), M.etat(vers, tIN)
-	local bo = D.bosses[E.src .. vers] or {}
+	local bo = bosse or D.bosses[E.src .. vers] or {}
 	T = math.max(T, .08)
+	local b0 = A.g.dl == 0 and 0 or E.b -- la tenue de repos n'a ni prise ni coude à elle : rien à relâcher
 	local pas = {}
 	for _, s in ipairs({ "r", "l" }) do
 		local d = math.sqrt((F.v[s .. "x"] - E.v[s .. "x"]) ^ 2 + (F.v[s .. "z"] - E.v[s .. "z"]) ^ 2)
@@ -233,12 +252,13 @@ function M.passage(E, vers, tIN, T)
 		local u2, u3 = u * u, u * u * u
 		local h0, h1, h2, h3 = 2 * u3 - 3 * u2 + 1, u3 - 2 * u2 + u, 3 * u2 - 2 * u3, u3 - u2
 		local bm, o = math.sin(math.pi * u) ^ 2, {}
+
 		for k, x in pairs(E.v) do o[k] = h0 * x + h1 * T * E.d[k] + h2 * F.v[k] + h3 * T * F.d[k] + ((bo[k] or 0) + (pas[k] or 0)) * bm end
-		return o, E.b * (1 - doux(u * 2))
+		return o, b0 * (1 - doux(u * 2))
 	end
 	function R.pose(t)
 		local x, b = v(t)
-		local o = pose(x, A.g, 0, A.g, b)
+		local o = pose(x, A.g, 0, A.g, b, 180) -- avant-bras gauche : toujours celui de la garde (EpeeCourteRaccords le remet droit, arme basse)
 		if b > 0 then for _, j in ipairs(JN) do o[j] = o[j] * CFrame.identity:Lerp(A.d1[j], b) end end
 		return o
 	end
@@ -253,7 +273,7 @@ end
 -- pose les gestes dans CombatAnims
 function M.installer(A)
 	local CR = require(script.Parent.CombatRules)
-	for _, dir in ipairs({ "DROITE", "GAUCHE", "HAUT" }) do
+	for _, dir in ipairs({ "DROITE", "GAUCHE", "HAUT", "REPOS" }) do
 		local a, q = D.poses[dir], {}
 		for _, j in ipairs(JN) do
 			local v = a[j]
@@ -306,6 +326,45 @@ function M.installer(A)
 			end
 		end
 	end
+	-- tenues hors garde à une main, pied droit devant comme en garde (tenues.py) ; bouclier au bras : les anciennes, à deux mains, restent (« _BCL »)
+	do
+		local function tenue(nom, p)
+			A[nom .. "_BCL"] = A[nom]
+			local cf = {}
+			for j, v in pairs(p) do
+				cf[j] = CF((v[4] or 0) / 100, (v[5] or 0) / 100, (v[6] or 0) / 100) * CFrame.fromEulerAnglesYXZ(rad(v[1]), rad(v[2]), rad(v[3]))
+			end
+			A[nom] = { pose = p, cf = cf }
+		end
+		A._tenuesBCL = setmetatable({}, { __index = function(_, k) return A[k .. "_BCL"] or A[k] end })
+		local T = D.tenues
+		tenue("dir_ArmingSword_tenue", D.poses.REPOS)
+		tenue("dir_ArmingSword_marcheTenue", T.marche)
+		tenue("dir_ArmingSword_marche", T.prete)
+		tenue("arming_hold", T.marche)
+		-- X : la fin du dégainé (et le début du rengainé) rejoint la nouvelle tenue
+		for _, nom in ipairs({ "arming_draw", "arming_sheathe" }) do
+			local a = A[nom]
+			A[nom .. "_BCL"] = a
+			local b = table.clone(a)
+			b.keys = table.clone(a.keys)
+			for i, k in ipairs(b.keys) do
+				local u = nom == "arming_draw" and k[1] or 1 - k[1]
+				local w = doux((u - .72) / .28)
+				if w > 0 then
+					local n = table.clone(k)
+					n.cf, n[2] = table.clone(k.cf), table.clone(k[2])
+					for j, c in pairs(A.arming_hold.cf) do
+						n.cf[j] = n.cf[j]:Lerp(c, w)
+						local x, y, z = n.cf[j]:ToEulerAnglesYXZ()
+						n[2][j] = { deg(x), deg(y), deg(z) }
+					end
+					b.keys[i] = n
+				end
+			end
+			A[nom] = b
+		end
+	end
 	-- esquives, retraite, coup de pied, défense : dessinés sur la garde tenue (elles la reprennent exactement)
 	for nom, r in pairs({
 		pas_right = { "EsqDroite", true }, pas_left = { "EsqGauche", true }, esqAv = { "EsqAvant", true }, recul = { "Recul", true },
@@ -326,6 +385,17 @@ function M.installer(A)
 		A["dir_ArmingSword_rebond_" .. dir] = nil
 		for _, c in ipairs({ "D_", "G_" }) do A["dir_ArmingSword_blocDos_" .. c .. dir], A["dir_ArmingSword_paradeDos_" .. c .. dir] = nil, nil end
 	end
+	for _, dir in ipairs({ "DROITE", "GAUCHE", "HAUT" }) do
+		-- feinte : le coup est retenu, le poids recule, garde tenue ; coup qui arrive : la lame se met en travers, mêmes appuis que la garde
+		local k, dur = M.clesRel("Feinte", dir)
+		A["dir_ArmingSword_feinte_" .. dir] = { dur = dur, keys = k, cfKeys = true, blendIn = .001, blendOut = .1, feinte = true, reactionEpee = true, dir = dir }
+		A["dir_ArmingSword_pare_" .. dir] = { cf = M.poseRel("Bloc", dir, .03) }
+	end
+	-- attaque en pleine course (Warden : Rushing Slash) et coup vers l'arrière : partent de la tenue de repos et y reviennent
+	A.dir_ArmingSword_saut_HAUT = geste(A.dir_ArmingSword_saut_HAUT, "SAUT", { blendIn = .14, blendOut = .14 })
+	local tour = {} -- il se retourne par la gauche : la lame, restée à droite, suit le corps et file dans le même sens (fini à .48 s, avant le contact)
+	for i = 0, 71 do tour[i + 1] = -180 * doux((i / 71 * 1.18 - .05) / .43) end
+	A.dir_ArmingSword_dos_DROITE = geste(A.dir_ArmingSword_dos_DROITE, "DOS", { blendIn = .12, blendOut = .14, courbe = tour })
 	A.dir_ArmingSword_epaule = A.dir_ArmingSword_epaule_HAUT
 	A.dir_ArmingSword_signature_HAUT = geste(A.dir_ArmingSword_signature_HAUT, "IMPARABLE", { blendIn = .08 })
 	A.dir_ArmingSword_thrust_ESTOC = geste(A.dir_ArmingSword_thrust_ESTOC, "ESTOC")

@@ -1,7 +1,9 @@
 # Enchaînements directs : de la fin d'un coup à l'armement du suivant, dans l'espace des courbes (position de main, lame, buste, pieds...), vitesses continues.
 from gestes import *
 FIN,IN,CH=.56,.28,.36+.15+.39*.78
-BOSSE={('DROITE','DROITE'):dict(pz=-.25,cr=.6),('DROITE','GAUCHE'):dict(cr=.6,pz=-.1),('DROITE','HAUT'):dict(pz=-.25,cr=.6),('GAUCHE','GAUCHE'):dict(cr=.6,pz=-.25),('GAUCHE','DROITE'):dict(pz=-.25),('GAUCHE','HAUT'):dict(pz=-.35),('HAUT','GAUCHE'):dict(pz=-.25),('HAUT','HAUT'):dict(pz=-.25)}
+BOSSE={('DROITE','DROITE'):dict(px=.27,psi=-7.4,th=-16.8,py=.05,pz=-.45,cr=.6),('DROITE','GAUCHE'):dict(psi=-15.8,px=.29,th=-33.2,pz=-.18,cr=.15),('DROITE','HAUT'):dict(psi=-25,px=.41,th=-27.7,py=.12,pz=-.68,cr=.41),
+ ('GAUCHE','DROITE'):dict(py=-.18,pz=-.06,cr=.49),('GAUCHE','GAUCHE'):dict(psi=-16.9,px=.23,pz=-.49,cr=.41),('GAUCHE','HAUT'):dict(px=.28,th=1.7,py=.3,pz=-.53,cr=.34),
+ ('HAUT','DROITE'):dict(psi=7.6,px=.35,cr=.48),('HAUT','GAUCHE'):dict(psi=-8.2,py=-.29,pz=-.39,cr=.2),('HAUT','HAUT'):dict(px=.29,psi=2.1,th=4.6,py=-.18,pz=-.45,cr=.25)}
 def etat(c,t,h=1e-3):
     a,b=c.v(max(t-h,0)),c.v(min(t+h,c.dur)); return c.v(t),{k:(b[k]-a[k])/(2*h) for k in a}
 def passage(A,B,p0=FIN):
