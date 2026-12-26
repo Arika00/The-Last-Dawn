@@ -4,7 +4,7 @@ import json, random, tard3
 from multiprocessing import Pool
 for k,v in json.load(open('bosses.json')): BOSSE[tuple(k)]=v
 L=dict(tard3.L); L['SAUT']=saut(); L['DOS']=dos(); RET.update(SAUT=.3,DOS=.3)
-FINC=dict(ESTOC=.815,E=1.24,IMPARABLE=1.49,SAUT=.86,DOS=.98); PS=dict(ESTOC=(.56,.64,.72,.80,.90),E=(.92,1.0,1.1,1.2),IMPARABLE=(1.10,1.2,1.3,1.4),SAUT=(.74,.82,.92),DOS=(.78,.88,1.0,1.1))
+FINC=dict(ESTOC=.965,E=1.24,IMPARABLE=1.49,SAUT=.86,DOS=.98); PS=dict(ESTOC=(.56,.64,.72,.80,.90),E=(.92,1.0,1.1,1.2),IMPARABLE=(1.10,1.2,1.3,1.4),SAUT=(.74,.82,.92),DOS=(.78,.88,1.0,1.1))
 def seqs(a,b,t):
     B=L[b]; i=IN[b]; R=[]; A=L[a]
     for p in PS[a]:

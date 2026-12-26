@@ -38,6 +38,29 @@ maintenant ce poids en 0,12 s, la suite part de la lame affichée (et non du ret
 
 Le milieu garde un départ très sec du coude droit (19 à 20° d'accélération sur une image à l'extension) : c'est la vitesse de l'estoc, pas une coupure.
 
+## Coup lourd, haut, E, estoc, son (26/12, nuit)
+
+Images : `revue/coup_*.jpg`. Mesures dans Blender (`mes.py`) ; portée mesurée en jeu sur une cible immobile, de dos, sans bouclier, à 0,1 stud près.
+
+| Geste | Avant | Maintenant |
+| --- | --- | --- |
+| Deux clics | pointe : 11,4 studs parcourus, 64 studs/s ; buste 113° ; armement presque figé | 18,9 studs, 114 studs/s ; buste 163° ; la lame passe dans le dos pendant tout l'armement, le pied droit passe devant, fin accroupie. C'est le plus grand geste de l'arme (droite : 17,4 studs, 99 studs/s) |
+| Deux clics, traînée et son | ceux d'un coup léger | grande traînée et son grave |
+| Haut | buste 48°, portée 5,1 | fendant avec grand pas : buste 100°, portée 5,9, lame visible à la caméra jusqu'à la fin de la frappe |
+| E, seconde partie | taille descendante, proche de la droite | taille montante, de la hanche droite à l'épaule gauche ; les jambes poussent |
+| Estoc | portée 6,6 | portée 6,0 ; bras et lame toujours alignés, pas plus court |
+| Poignet pendant le coup | E 60°, deux clics 70°, attaque sautée 82°, coup arrière 48° | 20 à 21° partout |
+| Son | un sifflement commun à toutes les armes | trois tailles, un lourd, un estoc, calés sur l'instant où la pointe va le plus vite |
+
+Dégâts, durées et `CombatConfig` inchangés. Portée des autres coups : droite 5,7 à 5,9, gauche 5,6 à 5,7 (inchangée), deux clics 6,0.
+
+Sons : `sources/sons/` (`son_epee.py`), module `CombatClient.EpeeCourteSons`. Tant qu'un son n'est pas chargé, l'ancien sifflement joue.
+Raccords corrigés : estoc suivi d'un coup léger (le bras se retournait une fois sur quatre), suite changée en plein passage, coup parti en retard.
+
+Essais en jeu à 60 images/s, clics au hasard : 190 s arme basse, 85 s en garde, avec le bouclier 170 s. Poignet 77° au plus. Reste, rarement (2 à 3 fois en 95 s de clics au hasard), un à-coup du coude droit de 30 à 40° quand un E ou deux clics remplace la suite déjà engagée.
+Non refait : 30 images/s, deux joueurs, combat complet contre le bot. Les sons n'ont été contrôlés que par leurs mesures (durée, spectre, calage), pas à l'oreille.
+Sauvegarde Studio : `ServerStorage.Sauvegardes.avant_epee_lourd_haut_son`.
+
 ## Passe « saut, course, poignet, ampleur » (26/12, soir)
 
 Images : `revue/saut_en_courant.jpg`, `course_avant.jpg`, `course_apres.jpg`, `coup_*.jpg`.

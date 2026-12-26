@@ -1,6 +1,6 @@
 # réglage fin : main dans l'axe de l'avant-bras (poignet), sans toucher à l'allure du geste ; variables : coude (cr, ce), prise (pr), roulis (ro, estoc seulement), petits écarts de la main
 import sys, json, random
-import coups_cc
+import coups_cc, gestes_cc as GE
 from cc import *
 K=coups_cc; K.BRUT[0]=True
 def orient_ok(c,n=2):
@@ -21,7 +21,7 @@ def cout(c,contact):
         e=[g_(P[i-1][j],P[i][j]) for i in range(1,len(P))]; s+=.02*sum(max(0,x-(26 if j!='RW' else 20)) for x in e)+.03*sum(max(0,abs(b-a)-9) for a,b in zip(e,e[1:]))
     r=[v['ro'] for v in V]; s+=.004*sum(max(0,abs(b-a)-6) for a,b in zip(r,r[1:])); a=[p['pr'] for p in V]; s+=.02*sum(max(0,abs(y-x)-4) for x,y in zip(a,a[1:]))
     return s,mx
-CAS=dict(DROITE=(K.droite,.46),GAUCHE=(K.gauche,.46),ESTOC=(K.milieu,.48),HAUT=(K.haut,.47),E=None,IMPARABLE=None)
+CAS=dict(DROITE=(K.droite,.46),GAUCHE=(K.gauche,.46),ESTOC=(K.milieu,.48),HAUT=(K.haut,.47),E=(GE.technique,.76),IMPARABLE=(GE.imparable,.87),SAUT=(GE.saut,.60),DOS=(GE.dos,.57))
 def fab(nom,X):
     f,_=CAS[nom]; orig=Clip.__init__
     def init(s,n,d,g0,g1=None,coupe=None,lam=2.0e-6,**p):
@@ -34,7 +34,7 @@ def fab(nom,X):
     try: return f()
     finally: Clip.__init__=orig
 def travail(a):
-    nom,seed,it=a; rnd=random.Random(seed); f,ct=CAS[nom]; c0=f(); T=dict(ESTOC=[.10,.20,.31,.40,.47,.56,.68,.82]).get(nom,[.10,.20,.30,.38,.44,.50,.57,.65,.77])
+    nom,seed,it=a; rnd=random.Random(seed); f,ct=CAS[nom]; c0=f(); T=dict(ESTOC=[.10,.20,.31,.40,.47,.56,.68,.82],E=[.12,.24,.36,.48,.60,.68,.73,.78,.84,.92,1.02,1.12],IMPARABLE=[.12,.26,.42,.58,.70,.78,.84,.90,.97,1.07,1.18,1.30,1.40],SAUT=[.10,.20,.30,.40,.48,.54,.60,.67,.77,.90],DOS=[.12,.24,.36,.44,.50,.56,.62,.70,.82,.96,1.08]).get(nom,[.10,.20,.30,.38,.44,.50,.57,.65,.77])
     X={k:[[t,float(c0.v(t)[k])] for t in T] for k in('cr','ce','pr')}
     if nom=='ESTOC': X['ro']=[[t,float(c0.v(t)['ro'])] for t in T]
     for k in('dx','dy','dz'): X[k]=[[0,0.]]+[[t,0.] for t in T]+[[c0.dur,0.]]

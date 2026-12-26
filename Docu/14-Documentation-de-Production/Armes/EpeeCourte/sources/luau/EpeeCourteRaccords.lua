@@ -32,7 +32,11 @@ end
 -- où en est la lame affichée : passage en cours ou geste
 local function etat(act, now)
 	local r = act.ecDest and act.ecR or act.ecRet or act.ecFin or act.ecR -- la suite déjà engagée passe avant le retour qu'elle a remplacé
-	if r and tP(r, act, now) < r.p.T then return ralentir(r.p.etat(tP(r, act, now)), (r.s or 1) / (act.slow or 1)) end
+	if r and tP(r, act, now) < r.p.T then
+		local e = ralentir(r.p.etat(tP(r, act, now)), (r.s or 1) / (act.slow or 1))
+		if act.ecDest and r == act.ecR then e.t = tClip(act.anim, math.min((now - act.start) / duree(act), 1)) end -- la suite change en plein passage : détour choisi selon l'instant du coup
+		return e
+	end
 	return ralentir(EC.etat(act.anim.epeeCourte, tClip(act.anim, math.min((now - act.start) / duree(act), 1))), EC.duree(act.anim.epeeCourte) / duree(act))
 end
 function M.queue(act, me, model, tool)
@@ -52,7 +56,7 @@ local function suite(prev, vers, now, T)
 	if not r or r.p.vers ~= vers then return end
 	local t0 = tP(r, prev, now)
 	local k = (r.p.T - t0) / T
-	if k < .6 or k > 1.6 then return end
+	if k < .4 or k > 1.8 then return EC.passage(etat(prev, now), vers, SPECIAUX[vers] or ARME, T, {}, (SPECIAUX[vers] or ARME) / T) end -- coup parti en retard : tout droit, sans refaire de détour
 	return { T = T, vers = vers, pose = function(t) return r.p.pose(t0 + t * k) end, etat = function(t) return ralentir(r.p.etat(math.min(t0 + t * k, r.p.T)), k) end }
 end
 function M.link(prev, act, now)
