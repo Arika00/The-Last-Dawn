@@ -37,3 +37,14 @@ Sauvegarde d'avant : `ServerStorage.Sauvegardes.avant_grande_epee_20261226`.
 - E après accord ; esquive arrière à distinguer de l'avant ; recul d'armement de la pointe.
 - Un petit à-coup de jambe par combat de 50 s (0,14 à 0,19 stud).
 - Non testé : 30 images par seconde, second joueur en réseau.
+
+## 26/12, retours après essai
+
+- **Enchaînements** : neuf passages directs (`sources/blender/passages.py`), joués par `CombatClient.GrandeEpeeRaccords`. La fin d'un coup file vers l'armement du suivant, sans garde entre les deux. Temps des coups inchangés. Le serveur relaie l'axe visé aux autres joueurs (`SuiteGrandeEpee`).
+- **E, demi-épée** : `CombatConfig.WEAPONS.Sword.technique`. Poussée à 0,44 s (3 dégâts, garde ouverte, étourdie 0,85 s, repousse), puis taille à 0,88 s (18 dégâts, blocable et parable si la poussée a raté). Recharge 4 s, coût d'endurance d'un coup lourd. La cible peut se ressaisir à la molette.
+- **Deux clics** : `charge.py` version 2. Lame traînée derrière, coup d'épaule, grande taille horizontale à la place de l'estoc. Temps, dégâts et déplacement inchangés.
+- **Logo orange et mot « IMPARABLE »** : plus affichés au-dessus de son propre personnage ; l'adversaire les voit toujours.
+- **Course** : balancement de l'épaule gauche réduit (50° à 15°), coude presque fixe.
+- **Dash** : trois niveaux dans `ReplicatedStorage.Combat.DashPoids` (léger 4 studs, moyen 3,2, lourd 2,4 ; recul 5 / 4 / 3), pour toutes les armes, client et serveur.
+- **Rebond d'une lame bloquée, garde baissée** : l'épée passait une image par l'épaule et revenait par le sol ; corrigé.
+- Sauvegarde Studio : `ServerStorage.Sauvegardes.avant_grande_epee_enchainements_20261226`.
