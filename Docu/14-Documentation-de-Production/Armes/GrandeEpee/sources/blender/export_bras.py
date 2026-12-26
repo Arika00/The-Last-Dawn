@@ -2,7 +2,7 @@ import sys; sys.argv=['x']
 from bras import *; from compact import f, d0
 eg=('psi','th','ro','px','py','pz'); out=[]
 for n in CL:
-    d=resous(n); c=d['c']; L=[]
+    d=resous(n,w=.04 if n in ('DG','HG','HH','HD') else .012); c=d['c']; L=[]
     for k,p in c.p.items():
         if k in('da','db','ga','gb','gy','gd','er','el'): continue
         nd_=2 if k in('bx','by','bz','px','py','pz','rx','ry','rz','lx','ly','lz') else 0

@@ -63,3 +63,13 @@ Sauvegarde d'avant : `ServerStorage.Sauvegardes.avant_grande_epee_20261226`.
 - **Coups légers** : 0,44 / 0,14 / 0,44 s (avant 0,5 / 0,16 / 0,5). Environ 0,87 s entre deux coups enchaînés.
 - **Endurance, PROVISOIRE** : `EnduranceConfig.PROVISOIRE = 0.5`. Coups, dashs, roulades et sprint coûtent moitié moins, toutes armes. Remettre 1 pour l'équilibrage normal.
 - Sauvegarde Studio : `ServerStorage.Sauvegardes.avant_taille_imparable_20261226`.
+
+## 26/12, transitions plus fluides
+
+- **Cause de l'effet saccadé** : la lame freinait net à la fin du coup, puis s'arrêtait presque environ 0,1 s avant le suivant.
+- **Élan** : à chaque changement de geste, la vitesse de chaque articulation continue puis s'éteint (ressort amorti dans `CombatClient.GrandeEpeeRaccords`). Les passages sont parcourus à vitesse régulière.
+- **Trajectoires** : DG, HD, HG et HH relevées pour que la pointe reste au-dessus du sol malgré l'élan. Au pire des essais, elle descend de 0,06 stud sous le sol.
+- **Main gauche** : `GardeNordiqueR15` la garde aussi sur la fusée pendant les passages (modifié dans Studio).
+- Durées, dégâts et portée inchangés.
+- Essais : 18 enchaînements sans saut, puis 180 actions contre le bot. Un seul à-coup du bras gauche, non reproduit sur les 90 dernières. Pas essayé avec un deuxième joueur ni à 30 images par seconde.
+- Sauvegarde Studio : `ServerStorage.Sauvegardes.avant_inertie_20261226`.
