@@ -6,10 +6,10 @@ local CR = require(RS.Combat.CombatRules)
 local M = {}
 local AXES = { DROITE = true, GAUCHE = true, HAUT = true }
 local ARME = .28 -- s : instant du coup suivant où le passage lui rend la main (lame armée)
-local SPECIAUX = { E = .16, IMPARABLE = .3, ESTOC = .28 } -- un coup léger file aussi vers le E (Warden : léger puis coup d'épaule), les deux clics et l'estoc
+local SPECIAUX = { E = .3, IMPARABLE = .3, ESTOC = .28 } -- un coup léger file aussi vers le E (direct du gauche puis taille), les deux clics et l'estoc
 local SORTE = { technique = "E", signature = "IMPARABLE", thrust = "ESTOC" }
 local GENRE = { E = "technique", IMPARABLE = "signature", ESTOC = "thrust" }
-local DEBUT = { E = .92, IMPARABLE = 1.06, SAUT = .72, DOS = .74 } -- s : à partir de là la lame peut repartir (fin d'accompagnement) ; coups légers : .56
+local DEBUT = { E = .92, IMPARABLE = 1.06, SAUT = .74, DOS = .76 } -- s : à partir de là la lame peut repartir (fin d'accompagnement) ; coups légers : .56
 local function ok(a) return a and a.epeeCourte end
 local function duree(act) return act.anim.dur * (act.slow or 1) end
 -- temps du geste Blender (s) <-> part de l'animation (la riposte est le même geste, armement plus court)
@@ -51,18 +51,12 @@ function M.link(prev, act, now)
 end
 -- ===== HORS GARDE : les gestes sont dessinés depuis la garde ; donnés arme basse, la lame part de la tenue de repos et y revient, sans passer par la garde =====
 local RETOUR = { DROITE = .3, GAUCHE = .3, HAUT = .3, IMPARABLE = .36, E = .3, ESTOC = .34 } -- s avant la fin : la lame quitte l'accompagnement pour la tenue
-local function droit(act, pose) -- arme basse, l'avant-bras gauche n'a pas le demi-tour qu'il a en garde
-	local b = act.ecBas or 0
-	if b > 0 then pose.LE = pose.LE * CFrame.Angles(0, math.pi * b, 0) end
-	return pose
-end
 -- feinte arme basse : le coup est retenu (la main recule, le poids passe en arrière), puis la lame redescend dans la tenue
 function M.feinte(act, now)
 	if not act or not ok(act.anim) or not act.ecHors or act.ecBas < .5 or act.anim.epeeCourte == "SAUT" or act.anim.epeeCourte == "DOS" then return end
 	local dur, n, K = .42, 26, {}
-	local b = { pz = .26, py = .05, th = 8, gz = -.2, bz = .14, by = -.08, ca = 5 }
-	if act.anim.epeeCourte == "HAUT" then b.px, b.pz, b.cr = .3, -.12, .6 end -- la main redescend devant l'épaule, pas dedans
-	local r = EC.passage(etat(act, now), "SAUT", EC.duree("SAUT"), dur, b)
+	local b = { pz = -.06, px = .08, th = 8, bz = .14, by = -.08, ca = 5 } -- la main redescend devant l'épaule, pas dedans
+	local r = EC.passage(etat(act, now), "REPOS", 0, dur, b)
 	for i = 0, n - 1 do K[i + 1] = { i / (n - 1), {}, "lin", cf = r.pose(i / (n - 1) * dur) } end
 	return { dur = dur, keys = K, cfKeys = true, blendIn = .001, blendOut = .1, feinte = true, reactionEpee = true }
 end
@@ -91,7 +85,6 @@ function M.horsGarde(s, act, p, adur, pose, w, bo, char, now)
 		if act.ecTard then act.ecBas = 0 return pose, w end -- la garde tombe quand le geste est déjà revenu en garde : elle s'abaisse d'elle-même ensuite
 	end
 	pose = table.clone(pose)
-	if nom ~= "SAUT" and nom ~= "DOS" and pose.LE then droit(act, pose) end
 	if RETOUR[nom] and bas > 0 then
 		if act.ecHors and not act.ecR and not act.ecParti then -- départ : de la tenue à l'armement
 			local arme = SPECIAUX[nom] or ARME
@@ -101,10 +94,10 @@ function M.horsGarde(s, act, p, adur, pose, w, bo, char, now)
 		local p1 = part(a, EC.duree(nom) - RETOUR[nom])
 		if p > p1 and not act.ecDest then -- retour : de l'accompagnement à la tenue
 			if not act.ecFin then
-				act.ecFin = { t0 = now, p = EC.passage(EC.etat(nom, tClip(a, p)), "SAUT", EC.duree("SAUT"), (1 - p) * adur) }
+				act.ecFin = { t0 = now, p = EC.passage(EC.etat(nom, tClip(a, p)), "REPOS", 0, (1 - p) * adur) }
 				posture(s, char, now)
 			end
-			local f = droit(act, act.ecFin.p.pose(now - act.ecFin.t0))
+			local f = act.ecFin.p.pose(now - act.ecFin.t0)
 			for j, c in pairs(f) do if pose[j] then pose[j] = c:Lerp(pose[j], 1 - bas) end end
 		end
 	end
@@ -117,7 +110,7 @@ function M.frame(act, p, pose, w, now, envoyer)
 	local a = act.anim
 	if not ok(a) then return pose, w end
 	local r = act.ecR
-	if not act.ecDest and r and now - r.t0 < r.p.T then pose, w = droit(act, r.p.pose(now - r.t0)), act.ecHors and act.ecW or 1 end
+	if not act.ecDest and r and now - r.t0 < r.p.T then pose, w = r.p.pose(now - r.t0), act.ecHors and act.ecW or 1 end
 	local t = tClip(a, p)
 	local dest = t >= (DEBUT[a.epeeCourte] or .56) and (act.ecCible and act.ecCible() or act.grReseau) or nil
 	if dest and not AXES[dest] and not SPECIAUX[dest] then dest = nil end
@@ -132,7 +125,7 @@ function M.frame(act, p, pose, w, now, envoyer)
 		else act.ecR = nil end
 		act.ecDest = dest
 	end
-	if dest then return droit(act, act.ecR.p.pose(now - act.ecR.t0)), 1 end
+	if dest then return act.ecR.p.pose(now - act.ecR.t0), 1 end
 	return pose, w
 end
 return M
