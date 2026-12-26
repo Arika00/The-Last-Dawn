@@ -14,6 +14,13 @@ def bras2(sh,but,h,L=LMAX):
     vv=but-sh; D=max(vv.length,.2); 
     if D>L: vv=vv*(L/D); D=L
     u=vv.normalized(); pole=(h-u*h.dot(u)).normalized(); x=(.9375**2-1+D*D)/(2*D); e=u*x+pole*math.sqrt(max(0,.9375**2-x*x)); return e,vv-e
+def seg(u,X):   # segment de jambe : -Y le long de l'os, X = axe du genou (vraie charnière, la cuisse regarde où le genou plie)
+    Y=-u.normalized(); Z=X.cross(Y); return Matrix(((X.x,Y.x,Z.x,0),(X.y,Y.y,Z.y,0),(X.z,Y.z,Z.z,0),(0,0,0,1)))
+def jambe(root,hip,but,hint,Rf):
+    h=hip.translation; vv=but-h
+    if vv.length>LJ: vv=vv*(LJ/vv.length)
+    u=vv.normalized(); pole=(hint-u*hint.dot(u)).normalized(); x=vv.length/2; e=u*x+pole*math.sqrt(max(0,1.125**2-x*x)); X=u.cross(pole).normalized(); A,F=seg(e,X),seg(vv-e,X)
+    return R3(root).inverted()@A,A.inverted()@F,F.inverted()@Rf
 def pose(v,naturel=False):
     o={}; root=T(v['bx'],v['by'],v['bz'])@rot(v['ba'],v['bb'],v['bc']); chest=rot(v['ca'],v['cb'],v['cc']); neck=rot(v['na'],v['nb'],v['nc'])
     o['Root']=root; o['Waist']=R3(root).inverted()@chest; o['Neck']=chest.inverted()@neck; B=T(*root.translation)@chest; Bt=T(*root.translation)@chest
@@ -27,7 +34,7 @@ def pose(v,naturel=False):
     A,F=orient(e),orient(f); o['LS']=chest.inverted()@A; o['LE']=A.inverted()@F; o['LW']=eul(-8,0,4)
     for s,k,i in (('R','r',1),('L','l',-1)):
         hip=root@T(.3125*i,-.375,0); pp=rad(v[k+'p']); yp=max(v[k+'y'],.42*abs(math.sin(pp))-.375*(1-math.cos(pp))); Rf=rot(v[k+'p'],0,v[k+'l']); la=rad(v[k+'l']); hint=Vector((-math.sin(la)+i*.18,0,-math.cos(la)))
-        o[s+'H'],o[s+'K'],o[s+'A'],_=chaine(hip,Vector((v[k+'x'],-2.625+yp,v[k+'z'])),hint,Rf,1.125,1.125)
+        o[s+'H'],o[s+'K'],o[s+'A']=jambe(root,hip,Vector((v[k+'x'],-2.625+yp,v[k+'z'])),hint,Rf)
     o['GRIP']=GRIP@Rz(rad(v['pr'])); return o
 def garde(**d):
     v={k:0.0 for k in PISTES}; v.update(d)
@@ -97,10 +104,10 @@ def bilan(nom,P,dt=1/60,contact=None):
     print(nom,'poignet',pg,'sol %.2f'%sol,'pied<sol %.2f'%fd,'pointe %.0f@%.2f'%vit,'à-coup',w,'vitesse',r,'roulis',rm,'contacts',cont,ex,flush=True)
 def poses(c): return [c.pose(min(i/60,c.dur)) for i in range(int(round(c.dur*60))+1)]
 # ---------------- GARDES ET TENUES ----------------
-PIEDS=dict(lx=-.52,lz=-.60,ll=-8,rx=.54,rz=.50,rl=-44)
-G={'DROITE':garde(bx=-.01,by=-.30,bz=.02,ba=-2,bc=-24,ca=-9,cb=0,cc=-18,na=-3,nc=-2,px=1.38,py=.62,pz=-.82,th=58,psi=-34,gx=-.42,gy=1.16,gz=-1.12,**PIEDS),
-   'GAUCHE':garde(bx=-.01,by=-.30,bz=.02,ba=-2,bc=-20,ca=-9,cb=0,cc=4,na=-3,nc=2,px=-.28,py=.74,pz=-1.42,th=50,psi=44,gx=-.86,gy=.56,gz=-.62,cr=.35,**PIEDS),
-   'HAUT':garde(bx=-.01,by=-.28,bz=.02,ba=-2,bc=-22,ca=-7,cb=0,cc=-14,na=-3,nc=-1,px=.92,py=1.58,pz=-.86,th=74,psi=-6,gx=-.44,gy=1.10,gz=-1.12,cr=.35,**PIEDS)}
+PIEDS=dict(lx=-.56,lz=-.66,ll=-8,rx=.60,rz=.56,rl=-44)
+G={'DROITE':garde(bx=-.01,by=-.37,bz=.02,ba=-2,bc=-24,ca=-9,cb=0,cc=-18,na=-3,nc=-2,px=1.38,py=.62,pz=-.82,th=58,psi=-34,gx=-.42,gy=1.16,gz=-1.12,**PIEDS),
+   'GAUCHE':garde(bx=-.01,by=-.37,bz=.02,ba=-2,bc=-20,ca=-9,cb=0,cc=4,na=-3,nc=2,px=-.28,py=.74,pz=-1.42,th=50,psi=44,gx=-.86,gy=.56,gz=-.62,cr=.35,**PIEDS),
+   'HAUT':garde(bx=-.01,by=-.35,bz=.02,ba=-2,bc=-22,ca=-7,cb=0,cc=-14,na=-3,nc=-1,px=.92,py=1.58,pz=-.86,th=74,psi=-6,gx=-.44,gy=1.10,gz=-1.12,cr=.35,**PIEDS)}
 PR=dict(lx=-.46,lz=-.40,ll=-4,rx=.46,rz=.36,rl=-36)
 G['HAUT']=garde(**{**{k:x for k,x in G['HAUT'].items() if k!='ro'},'ce':-.3,'cr':.5,'px':1.12})
 G['REPOS']=garde(bx=0,by=-.17,bz=.02,ba=-1,bc=-18,ca=-5,cc=-12,na=-3,nc=-2,px=1.12,py=-.40,pz=-.50,th=-20,psi=-4,gx=-.62,gy=.12,gz=-.66,**PR)

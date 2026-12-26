@@ -19,6 +19,7 @@ local function orient(v)
 	if a.Magnitude < 1e-6 then return CFrame.identity end
 	return CFrame.fromAxisAngle(a.Unit, math.acos(math.clamp(-u.Y, -1, 1)))
 end
+local function segment(u, x) local y = -u.Unit return CFrame.fromMatrix(Vector3.zero, x, y, x:Cross(y)) end
 local function doux(x) x = math.clamp(x, 0, 1) return x * x * (3 - 2 * x) end
 M.doux = doux
 local LMAX, LJ = 1.9375 * .985, 2.25 * .9995
@@ -66,7 +67,8 @@ local function pose(v, roulis)
 		local pole = (h - u * h:Dot(u)).Unit
 		local x2 = vv.Magnitude / 2
 		local e2 = u * x2 + pole * math.sqrt(math.max(0, 1.125 ^ 2 - x2 * x2))
-		local A2, F2 = orient(e2), orient(vv - e2)
+		local axe = u:Cross(pole).Unit -- vraie charnière : la cuisse regarde où le genou plie
+		local A2, F2 = segment(e2, axe), segment(vv - e2, axe)
 		o[s .. "H"], o[s .. "K"], o[s .. "A"] = root.Rotation:Inverse() * A2, A2:Inverse() * F2, F2:Inverse() * rot(v[k .. "p"], 0, v[k .. "l"])
 	end
 	if math.abs(v.pr) > .05 and PRISE then o.Grip = PRISE:Inverse() * CFrame.Angles(0, 0, -rad(v.pr)) * PRISE end
@@ -163,13 +165,15 @@ function M.etat(nom, t)
 	for k in pairs(a) do d[k] = (b[k] - a[k]) / .004 end
 	return { v = c.v(t), d = d, src = nom, pr = c.pr }
 end
-function M.repos() -- tenue de repos, immobile : point de départ des gestes donnés arme basse
+function M.fixe(nom) -- garde ou tenue de repos, immobile : point de départ ou d'arrivée d'un passage
 	local d = {}
 	for _, k in ipairs(PISTES) do d[k] = 0 end
-	return { v = table.clone(G.REPOS), d = d, src = "REPOS" }
+	return { v = table.clone(G[nom]), d = d, src = nom == "REPOS" and nom or "GARDE_" .. nom }
 end
+function M.repos() return M.fixe("REPOS") end
+function M.gardeDe(nom) return D.clips[nom].g0 end
 function M.passage(E, vers, tIN, T, bosse)
-	local F = vers == "REPOS" and M.repos() or M.etat(vers, tIN)
+	local F = tIN and M.etat(vers, tIN) or M.fixe(vers) -- sans instant : une garde ou la tenue de repos
 	local bo = bosse or D.bosses[E.src .. "_" .. vers] or {}
 	T = math.max(T, .08)
 	F.v.ro += 360 * math.round((E.v.ro - F.v.ro) / 360)
@@ -210,7 +214,7 @@ function M.clipAxes(vieux)
 	local function image(i, v)
 		local o, t = pose(v), table.create(16)
 		for q, jn in ipairs(JN) do t[q] = o[jn] end
-		t[16] = vieux[i][16]
+		t[16] = GRIP -- la prise des gestes : l'ancienne garde inclinait l'épée de 25° dans le poing, elle sautait au départ d'un coup
 		c[i] = t
 	end
 	for q, d in ipairs(dirs) do
@@ -294,7 +298,7 @@ function M.installer(A)
 	for _, dir in ipairs({ "DROITE", "GAUCHE", "HAUT" }) do
 		local L = geste(A["dir_ArmingSword_light_" .. dir], dir)
 		A["dir_ArmingSword_light_" .. dir] = L
-		if dir ~= "HAUT" then L.rayonTouche = 1.3 end -- même distance touchée qu'avec les anciens coups (le serveur voit l'élan avec un léger retard)
+		if dir ~= "HAUT" then L.rayonTouche = 1.1 end -- même distance touchée qu'avant (5,2 studs) : le serveur voit l'élan avec un léger retard
 		local r0 = A["dir_ArmingSword_riposte_" .. dir]
 		if r0 then
 			local a1, a2, b1, b2 = L.fw, L.fw + L.fa, r0.fw, r0.fw + r0.fa
@@ -345,6 +349,18 @@ function M.installer(A)
 		end
 		local BRAS, DROIT = { "RS", "RE", "RW", "LS", "LE", "LW" }, { "RS", "RE", "RW" }
 		tenue("dir_ArmingSword_tenue", pose(G.REPOS))
+		do -- repos vivant : le poids passe lentement d'une jambe à l'autre, deux souffles par passage ; pieds plantés (6,4 s, en boucle)
+			local r, n = A.dir_ArmingSword_tenue, 64
+			r.loop, r.dur, r.keys, r.cfKeys = true, 6.4, {}, true
+			for i = 0, n do
+				local w = 2 * math.pi * i / n
+				local s, h = math.sin(w), math.sin(2 * w)
+				local v = table.clone(G.REPOS)
+				v.bx += .05 * s v.by += .012 * h - .012 * s * s v.bc += 1.6 * s v.cc += 1.2 * s v.cb -= 1.4 * s v.nb += 1 * s
+				v.ca += .6 * h v.py += .018 * math.sin(2 * w - .5) v.px += .03 * s v.gy += .025 * math.sin(2 * w - .8) v.gx += .012 * h v.th += 1.2 * math.sin(2 * w - .9)
+				r.keys[i + 1] = { i / n, {}, "lin", cf = pose(v) }
+			end
+		end
 		tenue("dir_ArmingSword_marcheTenue", haut(D.tenues.marche, BRAS))
 		tenue("dir_ArmingSword_marche", haut(D.tenues.prete, BRAS))
 		tenue("arming_hold", haut(D.tenues.marche, DROIT))
@@ -403,7 +419,7 @@ function M.installer(A)
 	for i = 0, 71 do tour[i + 1] = -180 * doux((i / 71 * 1.18 - .05) / .43) end
 	A.dir_ArmingSword_dos_DROITE = geste(A.dir_ArmingSword_dos_DROITE, "DOS", { blendIn = .12, blendOut = .14, courbe = tour })
 	A.dir_ArmingSword_epaule = A.dir_ArmingSword_epaule_HAUT
-	A.dir_ArmingSword_signature_HAUT = geste(A.dir_ArmingSword_signature_HAUT, "IMPARABLE", { blendIn = .08 })
+	A.dir_ArmingSword_signature_HAUT = geste(A.dir_ArmingSword_signature_HAUT, "IMPARABLE", { blendIn = .2 })
 	A.dir_ArmingSword_thrust_ESTOC = geste(A.dir_ArmingSword_thrust_ESTOC, "ESTOC")
 	local T = CR.timing("ArmingSword", "technique")
 	A.dir_ArmingSword_technique_DROITE = geste(A.dir_ArmingSword_light_DROITE, "E", { dur = T.total, fw = T.fw, fa = T.fa, akind = "technique" })

@@ -1,73 +1,65 @@
 # Épée courte (Épée d'armes, `ArmingSword`)
 
-Référence : le Warden de For Honor, à une main. Épée toujours à droite, main gauche libre pour l'équilibre. Coups nets et compacts, pied droit devant.
-Tout est EN JEU depuis le 26/12/2026. Films : `revue/epee_courte_gestes.mp4` (coups) et `revue/epee_courte_revue.mp4` (enchaînement vers le E, course, coup arrière, feinte).
+Référence : le Centurion de For Honor. Soldat lourd, bas sur ses jambes, lame courte près du corps, poing gauche fermé prêt à frapper.
+Règle unique des appuis, pour toute l'arme : **pied gauche devant, pied droit derrière ouvert vers l'extérieur, genoux au-dessus des pieds**. En jeu depuis le 26/12/2026.
+Film : `revue/epee_courte_centurion.mp4`. Limite de la référence : seuls des textes ont été trouvés sur le Centurion, aucune image ; la posture est donc une interprétation.
 
-## Les 30 points, revue du 26/12 (seuil : 87)
+## Ce qui a changé (version Centurion)
 
-« Mesuré » : poses affichées relevées image par image dans Studio (sauts, lame ou main dans le corps, pieds). Le rendu 3D de Studio n'était pas visible pendant le travail : l'image a été contrôlée dans Blender, pas dans la fenêtre du jeu.
-
-| Point | Avant | Après | Ce qui a changé ou été vérifié |
-| --- | --- | --- | --- |
-| Dégainer, rengainer (X) | 88 | 89 | la fin rejoint la nouvelle tenue, 0 saut |
-| Repos | 60 | 89 | une main, pied droit devant comme en garde, pointe basse à droite du genou (avant : deux mains, pied gauche devant) |
-| Respiration | 70 | 88 | le buste se soulève, le bras libre suit : pointe 0,29 stud (avant 0,05) |
-| Accroupi | 88 | 88 | inchangé |
-| Pas, inversions, diagonales | 88 | 88 | inchangé |
-| Course, demi-tour, freinage | 78 | 87 | même niveau que la rapière sur le même parcours (8 petits écarts contre 5) |
-| Pieds au sol | 75 | 87 | glissement mesuré : 1,2 stud/s en marche, 0,6 à 0,9 en course |
-| Gardes et six changements | 90 | 90 | inchangé |
-| Droite, gauche, haut | 85 | 90 | arme basse, le coup part de la tenue et y revient sans passer par la garde (coude : jusqu'à 60° en une image avant, 0 saut maintenant) |
-| Molette | 84 | 88 | poignet repris (tour de 58° en une image ramené à 40°, sans saut) |
-| Neuf enchaînements | 88 | 91 | deux fois plus doux au poignet, aussi en riposte rapide |
-| Deux clics | 89 | 89 | se lie maintenant à un coup léger |
-| E | 86 | 90 | un coup léger se lie au E (Warden : léger puis coup d'épaule) |
-| Bloquer, parer, riposter | 78 | 88 | pose de blocage refaite, riposte testée contre le bot |
-| Esquive de buste (A) | 88 | 88 | inchangé |
-| Feinte | 80 | 90 | geste propre à l'épée courte (la rapière et la grande épée en avaient un, pas elle) |
-| F et réaction de la cible | 75 | 87 | réaction de la cible contrôlée, 0 saut |
-| Molette après brise-garde | 60 | 87 | contrôlé en rejouant le message du jeu, pas en vrai combat |
-| Ctrl | 89 | 89 | poignet limité à 86° (il montait à 97°) |
-| Attaque en pleine course | 55 | 89 | redessinée : grand coup tombant, pied droit posé à l'impact (Warden : Rushing Slash) |
-| Ennemi derrière | 60 | 88 | redessinée : il se retourne et la lame suit le corps |
-| Coups donnés en marchant | 80 | 87 | 11 petits sauts de pied avant réglage, 2 après |
-| 30 images/s | non noté | 88 | trois coups, enchaînement, feintes, E, deux clics, molette : 0 saut important |
-| Deux caméras | non noté | non noté | pas visible depuis ici |
-| Validation Studio | non noté | non noté | l'œil de Fafa |
-
-Corrigé en dernier : quand un coup arrivait sur la garde haute, l'avant-bras gauche sautait (45° en une image), parce que l'ancienne garde transparaissait dessous. Maximum relevé maintenant : 13°, sur les trois axes.
-
-## Cohérence avec les autres armes
-
-| | Rapière | Épée courte | Grande épée |
-| --- | --- | --- | --- |
-| Un coup toutes les | 0,79 s | 0,82 s | 0,91 s |
-| Dégâts du coup léger | 11 | 12 | 14 |
-| Pointe la plus loin (coup léger) | 6,4 à 6,6 | 4,0 à 4,4 | 6,0 à 6,5 |
-| Pointe la plus loin (molette) | 7,05 | 4,79 | 6,81 |
-
-L'épée courte est au milieu pour le rythme et les dégâts, et la plus courte : elle compense par l'élan de ses pas. Aucune valeur de combat n'a été changée pendant cette revue.
-
-## Valeurs changées
-
-| Valeur | Avant | Après |
+| Point | Avant | Maintenant |
 | --- | --- | --- |
-| Coup léger : armement / frappe / retour | 0,375 / 0,17 / 0,375 s | 0,36 / 0,15 / 0,39 s |
-| Un coup toutes les | 0,92 s | 0,84 s |
-| Élan du coup léger | 6 | 8, et 0,1 s plus tôt, avec le pas |
-| Portée sans élan : droite / gauche / haut | 5,7 / 5,5 / 4,0 studs | 5,2 / 5,15 / 5,25 studs |
-| Portée sans élan de la fente | 5,4 studs | environ 5,65 studs |
-| E | n'existait pas | 3 (épaule) + 18 (taille), portée de la poussée 5, recharge 4 s |
-| Avancer + Ctrl en garde | roulade | bond vers l'avant, garde tenue |
+| Appuis | pied droit devant | pied gauche devant, partout |
+| Droite, gauche, haut, milieu | anciens dessins | refaits de zéro : petit pas du pied gauche, talon arrière levé, hanche puis épaule |
+| Tranchant pendant la taille | non réglé | dans le sens du mouvement à l'impact : 7° d'écart au plus |
+| Milieu (molette), main | lame qui tournait de 27° par image, avant-bras à 69° de la lame | 2° par image, avant-bras à 24° de la lame |
+| E | battement, coup d'épaule, taille | direct du gauche, puis taille lourde |
+| Deux clics | appuis d'escrime | le poids recule, le pied droit passe devant, taille |
+| Repos | presque fixe | le poids passe lentement d'une jambe à l'autre, pieds plantés |
+| Marche | bras gauche qui pend | poing gauche prêt, balancement des pas conservé |
+| Course | course commune, genou plié deux fois | course propre à l'arme, un pli par foulée (133° au plus), épée basse derrière à droite |
+| F | jambe gauche | jambe droite (arrière) |
+| Prise en garde | épée inclinée de 25° dans le poing | même prise que les gestes |
 
-Dégâts inchangés pour les coups existants.
+## Mesures en jeu
+
+Poses affichées relevées image par image. Un « saut » : plus de 18° de changement de vitesse en une image. Les arrêts à l'impact ne comptent pas.
+
+| Essai | Résultat |
+| --- | --- |
+| Quatre coups, E, deux clics, depuis les trois gardes et arme basse | 0 saut, roulis de la lame 14° par image au plus |
+| Neuf enchaînements, liens vers E / deux clics / milieu | 0 saut (un écart de 19° sur un lien vers le E) |
+| Rafales, feintes, esquives, changements de garde | 0 saut |
+| 30 images/s | seulement les arrêts à l'impact et de petits écarts du pied gauche |
+| Combat contre le bot, 22 séries | seuls restent les chocs quand mon coup est paré |
+| Molette après un vrai brise-garde du bot | réussie, 0 saut |
+| Marche, course, demi-tour, freinage | 0 saut du haut du corps ; petits écarts de pied au départ et en virage |
+| Lame dans le corps | un seul contact, 0,12 stud au bassin, en combat |
+| Bouclier, rapière, grande épée | gestes d'avant, aucune erreur |
+| Deux caméras (`revue/cam_combat.png`, `cam_exploration.png`) | angles relevés en jeu, images refaites dans Blender : droite, gauche et haut se distinguent dès l'armement |
+
+Le rendu 3D de Studio n'était pas visible pendant le travail : l'image a été contrôlée dans Blender, pas dans la fenêtre du jeu.
+
+## Défauts trouvés et corrigés pendant les essais
+
+- E, deux clics ou milieu donnés depuis un autre axe : la lame part de la garde tenue et y revient.
+- Suite annulée ou refusée (touché, plus de souffle) : la lame revient d'où elle est, elle sautait.
+- Coup ralenti par la fatigue : son départ est ralenti aussi.
+- Freinage : la lame passe de l'arrière à l'avant sans à-coup.
+
+## Valeurs de combat
+
+Dégâts, durées et vitesses inchangés. Distance touchée sans verrouillage :
+
+| Coup | Avant | Maintenant |
+| --- | --- | --- |
+| Droite / gauche / haut | 5,2 / 5,15 / 5,25 studs | 5,4 / 5,4 / 5,2 studs |
+| Milieu | environ 5,65 studs | 5,5 studs (raté à 5,8) |
 
 ## Fichiers
 
-- `sources/blender/` : `gestes.py` (coups), `passages.py` (enchaînements), `relatifs.py` (esquives, F, défense), `fourreau.py` (X), `tenues.py` (repos, marche), `course.py` (attaque en course, coup arrière, feinte), `passages2.py` (léger vers E, deux clics, molette), `ea_clip.py` (calcul). Utilise `ge_lib.py` et `rendu.py` (dossier GrandeEpee).
-- `sources/luau/` : copies des modules `ReplicatedStorage.Combat` et `CombatClient`.
-- Retouches dans le jeu : `CombatClient` (garde posée sur le geste sans passer par l'attente, `gesteEC15`, rebond de la lame, bond avant), `Deplacements` (avancer + Ctrl), `Locomotion` (`fixe15`, `apresGeste15` : pas de marche fantôme après un geste).
-- Hors garde : `EpeeCourteRaccords.horsGarde` fait partir le geste de la tenue de repos et l'y ramène (même calcul que les enchaînements).
-- Sauvegardes Studio : `ServerStorage.Sauvegardes.avant_epee_courte_20261226` et `avant_revue_epee_courte`.
+- `sources/blender/` : `cc.py` (calcul de pose, gardes), `coups_cc.py` (quatre coups), `gestes_cc.py` (E, deux clics, course, arrière), `rel_cc.py` (esquives, F, défense), `pass_cc.py` (enchaînements), `axes_cc.py` (changements de garde), `course_cc.py` (course), `camera_cc.py`, `video_cc.py`, `export_cc.py`. Les autres fichiers sont ceux de la version précédente. Utilise `ge_lib.py` et `rendu.py` (dossier GrandeEpee).
+- `sources/luau/` : copies exactes des modules `ReplicatedStorage.Combat` et `CombatClient`.
+- Branchements : `GardesAxesR15` (clip de garde de l'arme calculé par `EpeeCourteCle.clipAxes`, souffle), `Locomotion` (clips `centurion` et `centurionVite`), `CombatClient` (`runClip`, bras gauche en marche).
+- Sauvegarde Studio d'avant : `ServerStorage.Sauvegardes.avant_centurion`.
 
-Épée + bouclier : garde ses anciens gestes et ses anciennes tenues (copies `_BCL`), et n'a pas de E.
+Épée + bouclier : garde ses anciens gestes (copies `_BCL`) et sa course, et n'a pas de E.
