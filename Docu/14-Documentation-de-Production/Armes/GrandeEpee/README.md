@@ -81,3 +81,13 @@ Sauvegarde d'avant : `ServerStorage.Sauvegardes.avant_grande_epee_20261226`.
 - **Sol** : quand la pointe va toucher le sol, le buste se redresse de quelques degrés (`horsSol`). Au pire des essais : 0,05 stud sous le sol, puis seuil relevé de 0,06.
 - Essais : 18 enchaînements et 140 actions contre le bot, garde levée et baissée, aucun saut. Pas essayé avec un deuxième joueur ni à 30 images par seconde.
 - Sauvegarde Studio : `ServerStorage.Sauvegardes.avant_lourdeur_20261226`.
+
+## 26/12, derniers points de la feuille de route
+
+- **X** : le coude droit tournait de 95° en un trentième de seconde. `GrandeEpeeCle.degaine` répartit cette rotation (24° au plus par clé), main et épée au même endroit. La tête reste écartée tant que la lame est à côté.
+- **Esquives (Ctrl)** : bassin et jambes partent de la pose affichée, au départ et à la fin. À-coups de pied sur 10 esquives : 36 avant, 1 après.
+- **Entrée et sortie de garde** : départ doux (ressort amorti dans `CombatClient`), environ 0,16 s.
+- Contrôles en jeu : repos, accroupi, pas, diagonales, course, X, garde, coups, pointe, coup de pied, E, esquives, et 9 frappes reçues du bot en garde. Refait à 30 images par seconde (bridé) : les coups touchent, aucune erreur.
+- Les 30 points sont cochés. Ceux de 82 à 87 en relecture le sont sur l'accord de Fafa. Pas revus aujourd'hui : se ressaisir (molette après brise-garde) et un deuxième joueur en réseau.
+- Pistes : esquive arrière à distinguer davantage de l'avant, recul d'armement de la pointe.
+- Sauvegarde Studio : `ServerStorage.Sauvegardes.avant_degaine_bras_20261226`.
