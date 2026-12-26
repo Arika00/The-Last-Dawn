@@ -42,6 +42,7 @@ local function brasGarde(q, dl)
 	return r
 end
 function M.garde(nom, q) gardes[nom] = brasGarde(q, nom == "REPOS" and 0 or 180) end
+function M.gardeAffichee(dir) return gardes[dir] and gardes[dir].q end
 local LMAX = 1.9375 * .985
 -- v : pistes ; g0, w0 / g1, w1 : garde de départ / d'arrivée et leur poids (orientation des mains, coudes)
 local function pose(v, g0, w0, g1, w1, dl)

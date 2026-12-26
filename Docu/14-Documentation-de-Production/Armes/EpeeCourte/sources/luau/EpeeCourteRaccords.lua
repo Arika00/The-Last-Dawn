@@ -79,6 +79,10 @@ function M.horsGarde(s, act, p, adur, pose, w, bo, char, now)
 	if not act.ecOk then return pose, w end
 	local nom = a.epeeCourte
 	local bas = 1 - math.clamp(s.guardW, 0, 1) -- 1 : arme basse
+	if not act.ecHors and bas > 0 then -- garde brisée ou lâchée en plein geste : le bras gauche se détend en 0,35 s, pas d'un coup
+		act.ecBasT = act.ecBasT or now
+		bas = math.min(bas, EC.doux((now - act.ecBasT) / .35))
+	end
 	act.ecBas = bas
 	local d0, d1 = a.feinte and .001 or a.akind and .12 or .16, a.feinte and .32 or .22
 	if not act.ecHors then -- donné en garde

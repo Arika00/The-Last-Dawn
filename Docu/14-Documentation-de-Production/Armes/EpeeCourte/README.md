@@ -35,7 +35,7 @@ Tout est EN JEU depuis le 26/12/2026. Films : `revue/epee_courte_gestes.mp4` (co
 | Deux caméras | non noté | non noté | pas visible depuis ici |
 | Validation Studio | non noté | non noté | l'œil de Fafa |
 
-Reste connu : un saut isolé de l'avant-bras gauche (33°, une image) relevé une fois en 40 s de combat en garde contre le bot.
+Corrigé en dernier : quand un coup arrivait sur la garde haute, l'avant-bras gauche sautait (45° en une image), parce que l'ancienne garde transparaissait dessous. Maximum relevé maintenant : 13°, sur les trois axes.
 
 ## Cohérence avec les autres armes
 
