@@ -52,11 +52,11 @@ Poses affichées relevées image par image. Un « saut » : plus de 18° de chan
 | Molette après un vrai brise-garde du bot | réussie, 0 saut |
 | Marche, course, demi-tour, freinage | 0 saut du haut du corps ; petits écarts de pied au départ et en virage |
 | Lame dans le corps | un seul contact, 0,12 stud au bassin, en combat |
-| Bouclier, rapière, grande épée | gestes d'avant, aucune erreur |
+| Rapière, grande épée | gestes d'avant, aucune erreur |
 | Deux caméras (`revue/cam_combat.png`, `cam_exploration.png`) | angles relevés en jeu, images refaites dans Blender : droite, gauche et haut se distinguent dès l'armement |
 
 Ces mesures sont celles de la première version Centurion. Pour la version ample, coups, enchaînements, rafales de clics, feintes, course, saut, distances et 45 s de combat contre le bot ont été refaits, et la fenêtre du jeu a été regardée (repos, course, coups).
-Défaut connu, commun à toutes les armes : au départ de course et en demi-tour, le premier pied se pose un peu sèchement (`Locomotion`, non modifié ici).
+Le premier pied au départ de course et au demi-tour est corrigé depuis : voir `../../Locomotion/README.md`.
 
 ## Défauts trouvés et corrigés pendant les essais
 
@@ -81,6 +81,23 @@ Dégâts, durées et vitesses inchangés. Les coups plus amples touchent un peu 
 - `sources/blender/` : `cc.py` (calcul de pose, gardes), `coups_cc.py` (quatre coups), `gestes_cc.py` (E, deux clics, course, arrière), `rel_cc.py` (esquives, F, défense), `pass_cc.py` (enchaînements), `axes_cc.py` (changements de garde), `course_cc.py` (course), `camera_cc.py`, `video_cc.py`, `export_cc.py`. Les autres fichiers sont ceux de la version précédente. Utilise `ge_lib.py` et `rendu.py` (dossier GrandeEpee).
 - `sources/luau/` : copies exactes des modules `ReplicatedStorage.Combat` et `CombatClient`.
 - Branchements : `GardesAxesR15` (clip de garde de l'arme calculé par `EpeeCourteCle.clipAxes`, souffle), `Locomotion` (clips `centurion` et `centurionVite`), `CombatClient` (`runClip`, bras gauche en marche).
-- Sauvegardes Studio : `ServerStorage.Sauvegardes.avant_centurion` et `avant_centurion_ample`.
+- Bouclier : `bcl*.py` et `bcl*.json` (bras du bouclier), `bcl_export.py` ; module `EpeeCourteBouclier.lua`. Modifications de `CombatClient` : `sources/luau/CombatClient_bouclier.diff`.
+- Sauvegardes Studio : `ServerStorage.Sauvegardes.avant_centurion`, `avant_centurion_ample` et `avant_bouclier_centurion`.
 
-Épée + bouclier : garde ses anciens gestes (copies `_BCL`) et sa course, et n'a pas de E.
+## Épée + bouclier (26/12)
+
+Mêmes gestes, gardes, marche et course que sans bouclier ; seul le bras gauche change : il tient le bouclier devant le flanc, l'ouvre pour laisser passer la lame, puis le referme.
+F est un coup de bouclier dessiné pour chacun des trois axes de garde. Images : `revue/bouclier_*.jpg`.
+
+| Point | Avant | Maintenant |
+| --- | --- | --- |
+| Sauts sur les coups et les enchaînements | jusqu'à 374 (pointe) | 0 |
+| Roulis de la lame | 40 à 45° par image | 18° au plus |
+| Lame contre bouclier ou tête | contacts | aucun |
+| Droite, gauche (dernière distance qui touche) | 5,4 | 5,5 |
+| Haut | 5,1 | 5,2 |
+| Milieu | 5,5 | 5,7 |
+
+Dégâts inchangés. Sortir ou ranger l'épée ne fait plus sauter le bouclier.
+Restent : six petits mouvements vifs du bouclier quand il encaisse ou pare, et un léger contact du bouclier avec la tête (0,12 stud) vu une fois en combat.
+Le E reste coupé avec le bouclier.

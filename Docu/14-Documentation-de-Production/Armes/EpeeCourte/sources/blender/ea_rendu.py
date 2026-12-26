@@ -18,7 +18,7 @@ def lire(txt):
         out.append((float(p[0]),P))
     return out
 def planche(poses,out,titres,vues=('dos','profil','face'),pas=5.4,px=150,sous=None,cible=None):
-    sc=init(); peau=mat('p',(.62,.47,.34)); g=mat('g',(.45,.3,.22)); noir=mat('n',(.05,.05,.07)); fer=mat('f',(.8,.83,.88)); cuir=mat('c',(.12,.06,.03)); sol=mat('s',(.2,.2,.22)); tun=mat('t',(.16,.2,.13)); tun2=mat('t2',(.11,.14,.09)); rouge=mat('r',(.35,.12,.1))
+    sc=init(); bois=mat('bois',(.30,.05,.04)); peau=mat('p',(.62,.47,.34)); g=mat('g',(.45,.3,.22)); noir=mat('n',(.05,.05,.07)); fer=mat('f',(.8,.83,.88)); cuir=mat('c',(.12,.06,.03)); sol=mat('s',(.2,.2,.22)); tun=mat('t',(.16,.2,.13)); tun2=mat('t2',(.11,.14,.09)); rouge=mat('r',(.35,.12,.1))
     lac=dict(dos=0,profil=90,face=180,trois=145); H=7.4
     for r,v in enumerate(vues):
         for i,P in enumerate(poses):
@@ -26,6 +26,9 @@ def planche(poses,out,titres,vues=('dos','profil','face'),pas=5.4,px=150,sous=No
             def corps(P,B,m=None):
                 for k,d in BOX.items(): boite(sc,k,d,B@P[k],m or (noir if k in('LT','RUL','RLL','RF') else tun if k in('UT','RUA') else tun2 if k=='LUA' else g if k in('LLA','LH','LUL','LLL','LF') else peau))
                 E=B@P['epee']; boite(sc,'lame',(.22,2.14,.06),E,fer,(0,1.49,0)); boite(sc,'garde',(.93,.13,.12),E,noir,(0,.38,0)); boite(sc,'pom',(.2,.75,.18),E,cuir,(0,-.1,0))
+                if 'bcl' in P:
+                    for q in range(4): boite(sc,'bcl',(.09,2.17,.9),B@P['bcl']@Matrix.Translation((-.325,0,0))@Rx(math.radians(45*q)),m or bois)
+                    boite(sc,'umbo',(.2,.42,.42),B@P['bcl']@Matrix.Translation((-.43,0,0)),fer)
             corps(P,B)
             if cible and cible[i] is not None: corps(cible[i][1],B@cible[i][0],rouge)
             boite(sc,'sol',(3.6,.04,3.6),B@Matrix.Translation((0,-3.03,0)),sol)

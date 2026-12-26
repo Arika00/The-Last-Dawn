@@ -1,0 +1,19 @@
+# Extraits : CombatClient, GardesAxesR15, Locomotion (26/12). Avant : ServerStorage.Sauvegardes.avant_bouclier_centurion
+=== CombatClient
++ if char and name == "shield_bash" and weaponName(char) == "ArmingSword" then name = "dir_ArmingSword_bash_" .. (char:GetAttribute("GardeDir") or CC.DEFAULT_DIR) end
+- st.poseAff and not char:FindFirstChild("BouclierBras")            -> + st.poseAff
+- runClip : "centurion" seulement sans bouclier                     -> + "centurion" toujours
+- s.AT = Anims._tenuesBCL avec bouclier                             -> + s.AT = Anims
+- garde affichée et gardeEC : sans bouclier seulement               -> + avec ou sans bouclier
+- pose « pare » avec bouclier                                       -> + jamais pour ArmingSword (c'est le bouclier qui pare)
++ s.actWVu = actW
++ bclEpee(char, s, j, dt, now) : appelé au début de bouclierPost pour ArmingSword. Mélange, dans l'ordre :
++   EpeeCourteCle.bcl.repos(), marche(), clip de course centurion (BS, BE, BW), garde(dir) ou passage de garde (axesV4 id 7),
++   geste en cours (s.lastActPose.BS/BE/BW, poids s.actWVu), puis reaction("ENCAISSE" | "DEVIE" | "BAISSE", dir)
++ bouclierPost enveloppé : épée sortie ou rangée, LS / LE / LW passent d'une tenue à l'autre en 0,35 s
+=== GardesAxesR15
++ if id==2 or id==7 then clip = EpeeCourteCle.clipAxes(clip, id==7, prise du bouclier) end ; respiration pour 2 et 7
+=== Locomotion
++ if fx.kind == "skid" then lo.skid9 = now end ; fondu 0.1 -> 0.14
++ mc.dep9 = { ..., r = (now - (lo.skid9 or 0) < .4) and .19 or .07, m = MCF.departM ~= nil and po ~= nil and po.L.Z < po.R.Z - .12 }
++ if D.ph and D.m then D.ph = (D.ph + .5) % 1 end ; mcSample(D.m and "departM" or "depart", fp, false)

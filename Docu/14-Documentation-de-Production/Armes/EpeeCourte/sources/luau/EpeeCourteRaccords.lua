@@ -72,7 +72,7 @@ end
 function M.horsGarde(s, act, p, adur, pose, w, bo, char, now)
 	local a = act.anim
 	if act.ecOk == nil then
-		act.ecOk = not char:FindFirstChild("BouclierBras") and (a.epeeCourte or a.reactionEpee or a.brise) and true or false
+		act.ecOk = (a.epeeCourte or a.reactionEpee or a.brise) and true or false
 		act.ecHors = act.ecOk and s.guardW < .5 -- donné arme basse
 	end
 	if not act.ecOk then return pose, w end

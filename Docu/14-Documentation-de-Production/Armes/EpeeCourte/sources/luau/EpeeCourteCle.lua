@@ -3,6 +3,7 @@
 -- Le roulis de la lame est une piste (ro) : la main ne tourne jamais toute seule. pr : inclinaison de l'épée dans le poing (l'avant-bras passe derrière la lame à l'estoc).
 local D = require(script.Parent:WaitForChild("EpeeCourteCourbes"))
 local DR = require(script.Parent:WaitForChild("EpeeCourteRelatifs"))
+local DB = require(script.Parent:WaitForChild("EpeeCourteBouclier")) -- bras gauche avec le bouclier
 local courbe = require(script.Parent:WaitForChild("GrandeEpeeCle")).courbe
 local M = {}
 local CF, V, rad, deg = CFrame.new, Vector3.new, math.rad, math.deg
@@ -12,6 +13,9 @@ local PRISE = nil -- Tool.Grip de l'arme (CombatConfig), pour l'inclinaison dans
 local MAIN_G = CFrame.fromEulerAnglesYXZ(rad(-8), 0, rad(4))
 local JN = { "Root", "Waist", "Neck", "RS", "RE", "RW", "LS", "LE", "LW", "RH", "RK", "RA", "LH", "LK", "LA" }
 local PISTES = { "bx","by","bz","ba","bb","bc","ca","cb","cc","na","nb","nc","px","py","pz","th","psi","ro","pr","gx","gy","gz","rx","ry","rz","rp","rl","lx","ly","lz","lp","ll","cr","cl","ce","ci" }
+local PB = { "ux","uy","uz","us","ut","uw" } -- bouclier : poignet (depuis le bassin), bascule du coude, pronation, inclinaison du poignet
+for _, k in ipairs(PB) do PISTES[#PISTES + 1] = k end
+local function avecU(v, u) for i, k in ipairs(PB) do v[k] = u[i] end return v end
 local function rot(x, y, z) return CFrame.Angles(0, rad(z), 0) * CFrame.Angles(0, 0, -rad(y)) * CFrame.Angles(rad(x), 0, 0) end
 local function orient(v)
 	local u = v.Unit
@@ -33,6 +37,22 @@ local function bras(sh, but, h)
 	local x = (.9375 ^ 2 - 1 + L * L) / (2 * L)
 	local e = u * x + pole * math.sqrt(math.max(0, .9375 ^ 2 - x * x))
 	return e, vv - e
+end
+-- bras qui porte le bouclier : vraie charnière au coude ; la face du bouclier est l'extérieur de la main
+local function brasBouclier(v, B, chest)
+	local sh = (B * CF(-.8125, 1.3125, 0)).Position
+	local vv = V(v.bx + v.ux, v.by + v.uy, v.bz + v.uz) - sh
+	local L = math.clamp(vv.Magnitude, .35, LMAX)
+	local u = vv.Unit
+	vv = u * L
+	local h = chest:VectorToWorldSpace(V(-.74, -1, .45))
+	h = CFrame.fromAxisAngle(u, rad(v.us)):VectorToWorldSpace((h - u * h:Dot(u)).Unit)
+	local x = (.9375 ^ 2 - 1 + L * L) / (2 * L)
+	local e = u * x + h * math.sqrt(math.max(0, .9375 ^ 2 - x * x))
+	local f = vv - e
+	local axe = e.Unit:Cross(f.Unit).Unit
+	local A, F = segment(e, axe), segment(f, axe)
+	return chest:Inverse() * A, A:Inverse() * F, CFrame.Angles(0, rad(v.ut), 0) * CFrame.Angles(0, 0, rad(v.uw))
 end
 local function pose(v, roulis)
 	local o = {}
@@ -56,6 +76,7 @@ local function pose(v, roulis)
 	e, f = bras((B * CF(-.8125, 1.3125, 0)).Position, B * V(v.gx, v.gy, v.gz), chest:VectorToWorldSpace(V(-.74 - .5 * c + .45 * ci, -1 + .9 * c - .3 * ci, .45 - .2 * c + 1.6 * ci)))
 	A, F = orient(e), orient(f)
 	o.LS, o.LE, o.LW = chest:Inverse() * A, A:Inverse() * F, MAIN_G
+	if v.ux ~= 0 then o.BS, o.BE, o.BW = brasBouclier(v, B, chest) end
 	for _, x in ipairs({ { "R", "r", 1 }, { "L", "l", -1 } }) do
 		local s, k, i = x[1], x[2], x[3]
 		local hip = (root * CF(.3125 * i, -.375, 0)).Position
@@ -78,7 +99,8 @@ end
 M.poseDe = pose
 local function plein(t) local v = {} for _, k in ipairs(PISTES) do v[k] = t[k] or 0 end return v end
 local G = {}
-for k, t in pairs(D.gardes) do G[k] = plein(t) end
+for k, t in pairs(D.gardes) do G[k] = avecU(plein(t), DB.gardes[k]) end
+local function tenueDe(nom) return avecU(plein(D.tenues[nom]), DB.tenues[nom]) end
 local affichees = {}
 function M.gardeAffichee(dir)
 	if not affichees[dir] and G[dir] then affichees[dir] = pose(G[dir]) end
@@ -130,7 +152,7 @@ local clips = {}
 local function clip(nom)
 	local c = clips[nom]
 	if c then return c end
-	local d = D.clips[nom]
+	local d = D.clips[nom] or DB.gestes[nom]
 	local g = G[d.g0]
 	c = { dur = d.dur, f = {}, pr = d.pr ~= nil }
 	for _, k in ipairs(PISTES) do
@@ -141,6 +163,12 @@ local function clip(nom)
 		if t[#t - 1] < d.dur - 1e-3 then t[#t + 1] = d.dur t[#t + 1] = base end
 		c.f[k] = courbe(t)
 	end
+	local b = DB.clips[nom]
+	if b then for i, k in ipairs(PB) do
+		local t = {}
+		for _, x in ipairs(b) do t[#t + 1] = x[1] t[#t + 1] = x[i + 1] end
+		c.f[k] = courbe(t)
+	end end
 	function c.v(t) local o = {} t = math.clamp(t, 0, c.dur) for k, f in pairs(c.f) do o[k] = f(t) end return o end
 	clips[nom] = c
 	return c
@@ -172,7 +200,7 @@ function M.fixe(nom) -- garde ou tenue de repos, immobile : point de départ ou 
 	return { v = table.clone(G[nom]), d = d, src = nom == "REPOS" and nom or "GARDE_" .. nom }
 end
 function M.repos() return M.fixe("REPOS") end
-function M.gardeDe(nom) return D.clips[nom].g0 end
+function M.gardeDe(nom) return (D.clips[nom] or DB.gestes[nom]).g0 end
 function M.passage(E, vers, tIN, T, bosse)
 	local F = tIN and M.etat(vers, tIN) or M.fixe(vers) -- sans instant : une garde ou la tenue de repos
 	local bo = bosse
@@ -183,6 +211,16 @@ function M.passage(E, vers, tIN, T, bosse)
 		bo = {}
 		for q, x in pairs(tot) do bo[q] = x * k end
 		for q, x in pairs(tard) do bo[q] = (bo[q] or 0) + x * (1 - k) end
+	end
+	do -- bouclier : son propre détour, pour laisser passer la lame
+		local cle = E.src .. "_" .. ((tIN or vers == "REPOS") and vers or "GARDE_" .. vers)
+		local axe = E.src:gsub("^GARDE_", "")
+		local k = E.src ~= axe and 0 or (axe == "DROITE" or axe == "GAUCHE" or axe == "HAUT") and tIN and math.clamp((.72 - (E.t or 1)) / .1, 0, 1) or 1
+		local a, b = DB.bosses[cle], tIN and DB.bosses["TARD_" .. axe .. "_" .. vers]
+		if a or b then
+			bo = table.clone(bo)
+			for i, n in ipairs(PB) do bo[n] = (a and a[i] or 0) * k + (b and b[i] or 0) * (1 - k) end
+		end
 	end
 	T = math.max(T, .08)
 	F.v.ro += 360 * math.round((E.v.ro - F.v.ro) / 360)
@@ -211,7 +249,7 @@ function M.passage(E, vers, tIN, T, bosse)
 	return R
 end
 -- ===== GARDES AFFICHÉES (GardesAxesR15) : même découpage que l'ancien clip : 3 gardes, 3 marches de 16 images, 3 passages d'un axe à l'autre =====
-function M.clipAxes(vieux)
+function M.clipAxes(vieux, bcl, prise) -- bcl : avec le bouclier (bras gauche, et place du bouclier dans la main)
 	local dirs = { "GAUCHE", "DROITE", "HAUT" }
 	local c = table.create(126)
 	local a, b = 0, 0
@@ -224,6 +262,7 @@ function M.clipAxes(vieux)
 	local function image(i, v)
 		local o, t = pose(v), table.create(16)
 		for q, jn in ipairs(JN) do t[q] = o[jn] end
+		if bcl then t[7], t[8], t[9], t[17] = o.BS, o.BE, o.BW, prise end
 		t[16] = GRIP -- la prise des gestes : l'ancienne garde inclinait l'épée de 25° dans le poing, elle sautait au départ d'un coup
 		c[i] = t
 	end
@@ -246,6 +285,7 @@ function M.clipAxes(vieux)
 			local u = (i - x[3]) / (x[4] - x[3])
 			local s, w, v = doux(u), math.sin(math.pi * u) ^ 2, {}
 			for _, k in ipairs(PISTES) do v[k] = A[k] + (B[k] - A[k]) * s + (bo[k] or 0) * w end
+			for i, k in ipairs(PB) do v[k] += DB.bossesAxes[x[1] .. "_" .. x[2]][i] * w end
 			image(i, v)
 		end
 	end
@@ -259,7 +299,7 @@ local function periodique(c)
 	return courbe(t)
 end
 function M.course(n)
-	local function cycle(foulee, ca, by, amp)
+	local function cycle(foulee, ca, by, amp, U)
 		local app, z0 = .24, -.94
 		local z1 = z0 + app * foulee
 		local Z = periodique({ 0, z0, app * .33, z0 + app * .33 * foulee, app * .67, z0 + app * .67 * foulee, app, z1, .33, z1 + .22, .45, 1.30, .57, .42, .70, -.72, .83, -1.36, .93, -1.22 })
@@ -286,20 +326,31 @@ function M.course(n)
 			v.px, v.py, v.pz = 1.18 + .02 * a, -.30 + by * .4 - .09 * a + .04 * math.cos(4 * math.pi * (ph - .13)), -.16 + .44 * a
 			v.th, v.psi, v.cr, v.ce = 12 - 13 * S(.04), -9 + 4 * S(.06), -.7, -.8
 			v.ro = pose(v, true)
+			local c1, s1 = math.cos(2 * math.pi * ph), math.sin(2 * math.pi * ph)
+			for i, k in ipairs(PB) do v[k] = U[1][i] + U[2][i] * c1 + U[3][i] * s1 end
 			frames[i + 1] = pose(v)
 		end
 		return { f = frames, n = n, c = { stride = foulee, plein = true } }
 	end
-	return cycle(9.6, -19, -.40, 1), cycle(10, -26, -.44, 1.04)
+	return cycle(9.6, -19, -.40, 1, DB.course), cycle(10, -26, -.44, 1.04, DB.sprint)
 end
+-- ===== BOUCLIER AU BRAS (CombatClient.bouclierPost) : bras gauche des tenues, de la garde et des réactions =====
+local bras3 = {}
+local function brasDe(cle, v)
+	if not bras3[cle] then local o = pose(v) bras3[cle] = { LS = o.BS, LE = o.BE, LW = o.BW } end
+	return bras3[cle]
+end
+M.bcl = {
+	repos = function() return brasDe("repos", G.REPOS) end,
+	marche = function() return brasDe("marche", tenueDe("marche")) end,
+	garde = function(dir) return brasDe(dir, G[dir]) end,
+	reaction = function(nom, dir) return brasDe(nom .. dir, avecU(table.clone(G[dir]), DB.reactions[nom .. "_" .. dir])) end, -- ENCAISSE, DEVIE, BAISSE
+}
 -- pose les gestes dans CombatAnims
 function M.installer(A)
 	local CR = require(script.Parent.CombatRules)
 	PRISE = CR.Config.WEAPONS.ArmingSword.grip or GRIP
-	-- avec le bouclier au bras, rien ne change : les gestes d'avant sont gardés sous « _BCL » (CombatServer et CombatClient les prennent d'eux-mêmes)
-	for nom, a in pairs(table.clone(A)) do
-		if type(a) == "table" and nom:sub(1, 16) == "dir_ArmingSword_" and a.keys and nom:sub(-4) ~= "_BCL" and not nom:find("_technique_", 1, true) and not A[nom .. "_BCL"] then A[nom .. "_BCL"] = a end
-	end
+	-- avec le bouclier au bras : les mêmes gestes ; seul le bras gauche change (BS, BE, BW dans chaque pose)
 	local function geste(anim, nom, plus)
 		local a = table.clone(anim)
 		a.keys, a.cfKeys, a.epeeCourte, a.blendIn, a.blendOut, a.mocap, a.linger, a.lingerVals = M.cles(nom), true, nom, .05, .08, nil, nil, nil
@@ -341,18 +392,18 @@ function M.installer(A)
 			end
 		end
 	end
-	-- tenues hors garde (repos complet ; en marche : les deux bras, le poing gauche fermé) ; bouclier au bras : les anciennes restent (« _BCL »)
+	-- tenues hors garde (repos complet ; en marche : les deux bras, le poing gauche fermé)
 	do
 		local function tenue(nom, cf)
-			A[nom .. "_BCL"] = A[nom]
 			local p = {}
+			cf = table.clone(cf)
+			cf.BS, cf.BE, cf.BW = nil, nil, nil
 			for j, c in pairs(cf) do
 				local x, y, z = c:ToEulerAnglesYXZ()
 				p[j] = { deg(x), deg(y), deg(z), c.X * 100, c.Y * 100, c.Z * 100 }
 			end
 			A[nom] = { pose = p, cf = cf }
 		end
-		A._tenuesBCL = setmetatable({}, { __index = function(_, k) return A[k .. "_BCL"] or A[k] end })
 		local function haut(t, liste)
 			local o, r = pose(plein(t)), {}
 			for _, j in ipairs(liste) do r[j] = o[j] end
@@ -378,7 +429,6 @@ function M.installer(A)
 		-- X : la fin du dégainé (et le début du rengainé) rejoint la nouvelle tenue
 		for _, nom in ipairs({ "arming_draw", "arming_sheathe" }) do
 			local a = A[nom]
-			A[nom .. "_BCL"] = a
 			local b = table.clone(a)
 			b.keys = table.clone(a.keys)
 			for i, k in ipairs(b.keys) do
@@ -419,6 +469,9 @@ function M.installer(A)
 		for _, c in ipairs({ "D_", "G_" }) do A["dir_ArmingSword_blocDos_" .. c .. dir], A["dir_ArmingSword_paradeDos_" .. c .. dir] = nil, nil end
 	end
 	for _, dir in ipairs({ "DROITE", "GAUCHE", "HAUT" }) do
+		-- F avec le bouclier : un pas, le corps derrière, le bouclier projeté devant (contact à 0,30 s)
+		local nb = "BASH_" .. dir
+		A["dir_ArmingSword_bash_" .. dir] = { dur = M.duree(nb), keys = M.cles(nb), cfKeys = true, blendIn = .05, blendOut = .1, brise = true, bash = true, dir = dir }
 		-- feinte : le coup est retenu, le poids recule, garde tenue ; coup qui arrive : la lame se met en travers, mêmes appuis que la garde
 		local k, dur = M.clesRel("Feinte", dir)
 		A["dir_ArmingSword_feinte_" .. dir] = { dur = dur, keys = k, cfKeys = true, blendIn = .001, blendOut = .1, feinte = true, reactionEpee = true, dir = dir }
