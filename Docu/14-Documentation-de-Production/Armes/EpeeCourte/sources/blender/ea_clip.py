@@ -44,7 +44,7 @@ def pose_de(v,gd=None,w0=0,w1=0):
     sl=B@T(-.8125,1.3125,0); bl=B@Vector((v['gx'],v['gy'],v['gz'])); c=v['cl']; h=R3(chest)@Vector((-.74-.5*c,-1+.9*c,.45-.2*c)); vv=bl-sl.translation; D=vv.length
     if D>L: vv=vv*(L/D); D=L
     h=guide(h,chest,gd,w0,w1,'L'); u=vv.normalized(); pole=(h-u*h.dot(u)).normalized(); x=(.9375**2-1+D*D)/(2*D); e=u*x+pole*math.sqrt(max(0,.9375**2-x*x)); f=vv-e
-    HL=melange(orient(f)@eul(12,0,-6),chest,gd,w0,w1,'L'); A,F=vrilles(e,f,gd,w0,w1,'L'); o['LS']=R3(sl).inverted()@A; o['LE']=A.inverted()@F; o['LW']=F.inverted()@HL
+    HL=melange(orient(f)@Ry(math.pi)@eul(-10,0,5),chest,gd,w0,w1,'L'); A,F=vrilles(e,f,gd,w0,w1,'L'); o['LS']=R3(sl).inverted()@A; o['LE']=A.inverted()@F; o['LW']=F.inverted()@HL
     for s,k,i in (('R','r',1),('L','l',-1)):
         hip=root@T(.3125*i,-.375,0); Rf=rot(v[k+'p'],0,v[k+'l']); la=rad(v[k+'l']); hint=Vector((-math.sin(la)+i*.18,0,-math.cos(la)))
         o[s+'H'],o[s+'K'],o[s+'A'],_=chaine(hip,Vector((v[k+'x'],-2.625+v[k+'y'],v[k+'z'])),hint,Rf,1.125,1.125)
@@ -62,7 +62,7 @@ def guide(h,ch,gd,w0,w1,s):
 def vrilles(e,f,gd,w0,w1,s):
     A,F=orient(e),orient(f)
     if gd:
-        a=pres(gd[0][s]['a'],0)*w0+pres(gd[1][s]['a'],0)*w1; b=pres(gd[0][s]['f'],0)*w0+pres(gd[1][s]['f'],0)*w1; A=A@Ry(rad(a)); F=F@Ry(rad(b))
+        K=180 if s=='L' else 0; a=pres(gd[0][s]['a'],0)*w0+pres(gd[1][s]['a'],0)*w1; b=K+(pres(gd[0][s]['f'],K)-K)*w0+(pres(gd[1][s]['f'],K)-K)*w1; A=A@Ry(rad(a)); F=F@Ry(rad(b))
     return A,F
 def lerpj(a,b,w):
     q=a.to_quaternion().slerp(b.to_quaternion(),w).to_matrix().to_4x4(); q.translation=a.translation.lerp(b.translation,w); return q

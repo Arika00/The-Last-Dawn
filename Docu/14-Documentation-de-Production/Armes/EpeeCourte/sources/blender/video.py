@@ -32,11 +32,11 @@ def frame(sc,obs,c,t,out,avec):
                 o.hide_render=False; o.matrix_world=B@M@(X['epee'] if k in('lame','garde','pom') else X[k])
     sc.render.filepath=out; bpy.ops.render.render(write_still=True)
 if __name__=='__main__':
-    import os; os.makedirs('im',exist_ok=True); sc,obs=scene(); noms=dict(DROITE='Coup droit',GAUCHE='Revers gauche',HAUT='Coup haut, a une main',IMPARABLE='Deux clics : grande taille imparable',E='E : battement, coup d\'epaule, taille')
+    import os; os.makedirs('im',exist_ok=True); sc,obs=scene(); noms=dict(DROITE='Coup droit',GAUCHE='Revers gauche',HAUT='Coup haut, a une main',ESTOC='Molette : fente courte',IMPARABLE='Deux clics : grande taille imparable',E='E : battement, coup d\'epaule, taille')
     if len(sys.argv)>1: frame(sc,obs,technique(),float(sys.argv[1]),'test.jpg',True); sys.exit()
     v=subprocess.Popen('ffmpeg -y -loglevel error -f rawvideo -pix_fmt rgb24 -s 1280x560 -r 30 -i - -c:v libx264 -crf 19 -pix_fmt yuv420p epee_courte_gestes.mp4'.split(),stdin=subprocess.PIPE)
     from PIL import Image,ImageDraw,ImageFont; f1=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',24); f2=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',17)
-    for c in(droite(),gauche(),haut(),imparable(),technique()):
+    for c in(droite(),gauche(),haut(),estoc(),imparable(),technique()):
         L={}; dt=.4/30
         def img(t):
             k=round(t/dt*2)/2
