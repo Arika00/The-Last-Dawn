@@ -2,7 +2,7 @@
 
 Référence : le Centurion de For Honor. Soldat lourd, bas sur ses jambes, lame courte près du corps, poing gauche fermé prêt à frapper.
 Règle unique des appuis, pour toute l'arme : **pied gauche devant, pied droit derrière ouvert vers l'extérieur, genoux au-dessus des pieds**. En jeu depuis le 26/12/2026.
-Film : `revue/epee_courte_centurion.mp4`. Limite de la référence : seuls des textes ont été trouvés sur le Centurion, aucune image ; la posture est donc une interprétation.
+Films : `revue/epee_courte_ample.mp4` (coups, enchaînement et course actuels) et `revue/epee_courte_centurion.mp4` (première version Centurion ; gardes, E, deux clics, saut et F y sont toujours à jour). Limite de la référence : seuls des textes ont été trouvés sur le Centurion, aucune image ; la posture est donc une interprétation.
 
 ## Ce qui a changé (version Centurion)
 
@@ -16,9 +16,27 @@ Film : `revue/epee_courte_centurion.mp4`. Limite de la référence : seuls des t
 | Deux clics | appuis d'escrime | le poids recule, le pied droit passe devant, taille |
 | Repos | presque fixe | le poids passe lentement d'une jambe à l'autre, pieds plantés |
 | Marche | bras gauche qui pend | poing gauche prêt, balancement des pas conservé |
-| Course | course commune, genou plié deux fois | course propre à l'arme, un pli par foulée (133° au plus), épée basse derrière à droite |
+| Course | course commune, genou plié deux fois | course propre à l'arme, un pli par foulée (133° au plus), coudes en arrière près du corps, épée basse pointée vers l'avant |
 | F | jambe gauche | jambe droite (arrière) |
 | Prise en garde | épée inclinée de 25° dans le poing | même prise que les gestes |
+
+## Version ample (26/12, après trois enregistrements du jeu)
+
+| Point | Avant | Maintenant |
+| --- | --- | --- |
+| Droite | le buste tourne de 90° | 124° ; la lame part loin derrière l'épaule, fin à gauche derrière la hanche |
+| Gauche | le buste tourne de 68° | 100° ; la lame part de derrière le flanc gauche, fin loin à droite |
+| Haut | lame au-dessus du front | lame derrière la tête, fin plus basse |
+| Milieu | le buste tourne de 77° | 106° ; main tirée derrière la hanche, pas plus long |
+| Poignet au repos / en marche / en course | 66° / non relevé / cassé, lame vers l'arrière | 37° / 26 à 38° / 26° au plus |
+| Coudes en course | coude gauche écarté sur le côté, bras droit loin du corps | les deux coudes en arrière, près du corps |
+| Départ de course | le bras gauche tombait en une image puis remontait | il passe directement du repos à la course |
+| Clic en fin de coup | jusqu'à 1,2 stud de saut de la pointe en une image | 0 saut sur 39 enchaînements arme basse ; 1 petit écart de coude (19°) sur 27 en garde |
+
+Cause des sauts sur un clic tardif : la fin d'un coup se fond déjà dans la tenue ; la suite reprenait d'un coup le plein contrôle de la pose. `EpeeCourteRaccords.frame` remonte
+maintenant ce poids en 0,12 s, la suite part de la lame affichée (et non du retour qu'elle remplace), et `CombatClient` lâche la pose de départ quand un coup s'enchaîne.
+
+Le milieu garde un départ très sec du coude droit (19 à 20° d'accélération sur une image à l'extension) : c'est la vitesse de l'estoc, pas une coupure.
 
 ## Mesures en jeu
 
@@ -37,7 +55,8 @@ Poses affichées relevées image par image. Un « saut » : plus de 18° de chan
 | Bouclier, rapière, grande épée | gestes d'avant, aucune erreur |
 | Deux caméras (`revue/cam_combat.png`, `cam_exploration.png`) | angles relevés en jeu, images refaites dans Blender : droite, gauche et haut se distinguent dès l'armement |
 
-Le rendu 3D de Studio n'était pas visible pendant le travail : l'image a été contrôlée dans Blender, pas dans la fenêtre du jeu.
+Ces mesures sont celles de la première version Centurion. Pour la version ample, coups, enchaînements, rafales de clics, feintes, course, saut, distances et 45 s de combat contre le bot ont été refaits, et la fenêtre du jeu a été regardée (repos, course, coups).
+Défaut connu, commun à toutes les armes : au départ de course et en demi-tour, le premier pied se pose un peu sèchement (`Locomotion`, non modifié ici).
 
 ## Défauts trouvés et corrigés pendant les essais
 
@@ -48,18 +67,20 @@ Le rendu 3D de Studio n'était pas visible pendant le travail : l'image a été 
 
 ## Valeurs de combat
 
-Dégâts, durées et vitesses inchangés. Distance touchée sans verrouillage :
+Dégâts, durées et vitesses inchangés. Les coups plus amples touchent un peu plus loin. Dernière distance qui touche, sans verrouillage (mesurée tous les 0,1 à 0,2 stud) :
 
-| Coup | Avant | Maintenant |
-| --- | --- | --- |
-| Droite / gauche / haut | 5,2 / 5,15 / 5,25 studs | 5,4 / 5,4 / 5,2 studs |
-| Milieu | environ 5,65 studs | 5,5 studs (raté à 5,8) |
+| Coup | Avant Centurion | Première version Centurion | Version ample |
+| --- | --- | --- | --- |
+| Droite | 5,2 studs | 5,4 | 5,7 |
+| Gauche | 5,15 | 5,4 | 5,5 |
+| Haut | 5,25 | 5,2 | 5,4 |
+| Milieu | environ 5,65 | 5,5 | 5,7 |
 
 ## Fichiers
 
 - `sources/blender/` : `cc.py` (calcul de pose, gardes), `coups_cc.py` (quatre coups), `gestes_cc.py` (E, deux clics, course, arrière), `rel_cc.py` (esquives, F, défense), `pass_cc.py` (enchaînements), `axes_cc.py` (changements de garde), `course_cc.py` (course), `camera_cc.py`, `video_cc.py`, `export_cc.py`. Les autres fichiers sont ceux de la version précédente. Utilise `ge_lib.py` et `rendu.py` (dossier GrandeEpee).
 - `sources/luau/` : copies exactes des modules `ReplicatedStorage.Combat` et `CombatClient`.
 - Branchements : `GardesAxesR15` (clip de garde de l'arme calculé par `EpeeCourteCle.clipAxes`, souffle), `Locomotion` (clips `centurion` et `centurionVite`), `CombatClient` (`runClip`, bras gauche en marche).
-- Sauvegarde Studio d'avant : `ServerStorage.Sauvegardes.avant_centurion`.
+- Sauvegardes Studio : `ServerStorage.Sauvegardes.avant_centurion` et `avant_centurion_ample`.
 
 Épée + bouclier : garde ses anciens gestes (copies `_BCL`) et sa course, et n'a pas de E.

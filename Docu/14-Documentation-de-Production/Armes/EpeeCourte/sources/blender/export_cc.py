@@ -10,7 +10,7 @@ def tab(v): return '{'+','.join('%s=%s'%(k,n(x)) for k,x in v.items() if n(x)!='
 O=["-- Épée courte façon Centurion : courbes des gestes dessinés dans Blender (coups_cc.py, gestes_cc.py, pass_cc.py). Temps en s, valeur ; g = valeur de la garde. Exporté par export_cc.py, ne pas modifier à la main.","local g = 1e9","return { gardes = {"]
 for k in('DROITE','GAUCHE','HAUT','REPOS'): O.append(k+'='+tab(G[k])+',')
 M=dict(rx=.32,lx=-.32)
-O.append('}, tenues = {'); O.append('marche='+tab(garde(**M,px=1.16,py=-.34,pz=-.55,th=-20,psi=-6,gx=-.74,gy=.24,gz=-.82))+','); O.append('prete='+tab(garde(**M,px=1.16,py=.10,pz=-.85,th=20,psi=0,gx=-.52,gy=.92,gz=-1.05))+',')
+O.append('}, tenues = {'); O.append('marche='+tab(garde(**M,px=1.20,py=-.56,pz=-.26,th=-8,psi=-6,cr=-.5,gx=-.74,gy=.24,gz=-.82))+','); O.append('prete='+tab(garde(**M,px=1.16,py=.06,pz=-.80,th=30,psi=-2,cr=-.4,gx=-.52,gy=.92,gz=-1.05))+',')
 O.append('}, clips = {')
 for nom,(c,p) in rec.items():
     g0=[k for k,v in G.items() if v is c.g0][0]; L=[]

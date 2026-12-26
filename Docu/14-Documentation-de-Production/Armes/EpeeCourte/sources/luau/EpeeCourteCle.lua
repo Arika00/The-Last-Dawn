@@ -11,7 +11,7 @@ local GI = GRIP:Inverse().Rotation
 local PRISE = nil -- Tool.Grip de l'arme (CombatConfig), pour l'inclinaison dans le poing
 local MAIN_G = CFrame.fromEulerAnglesYXZ(rad(-8), 0, rad(4))
 local JN = { "Root", "Waist", "Neck", "RS", "RE", "RW", "LS", "LE", "LW", "RH", "RK", "RA", "LH", "LK", "LA" }
-local PISTES = { "bx","by","bz","ba","bb","bc","ca","cb","cc","na","nb","nc","px","py","pz","th","psi","ro","pr","gx","gy","gz","rx","ry","rz","rp","rl","lx","ly","lz","lp","ll","cr","cl","ce" }
+local PISTES = { "bx","by","bz","ba","bb","bc","ca","cb","cc","na","nb","nc","px","py","pz","th","psi","ro","pr","gx","gy","gz","rx","ry","rz","rp","rl","lx","ly","lz","lp","ll","cr","cl","ce","ci" }
 local function rot(x, y, z) return CFrame.Angles(0, rad(z), 0) * CFrame.Angles(0, 0, -rad(y)) * CFrame.Angles(rad(x), 0, 0) end
 local function orient(v)
 	local u = v.Unit
@@ -52,7 +52,8 @@ local function pose(v, roulis)
 	local A, F = orient(e), orient(f)
 	o.RS, o.RE, o.RW = chest:Inverse() * A, A:Inverse() * F, F:Inverse() * H
 	c = v.cl
-	e, f = bras((B * CF(-.8125, 1.3125, 0)).Position, B * V(v.gx, v.gy, v.gz), chest:VectorToWorldSpace(V(-.74 - .5 * c, -1 + .9 * c, .45 - .2 * c)))
+	local ci = v.ci -- coude gauche ramené derrière, près du corps
+	e, f = bras((B * CF(-.8125, 1.3125, 0)).Position, B * V(v.gx, v.gy, v.gz), chest:VectorToWorldSpace(V(-.74 - .5 * c + .45 * ci, -1 + .9 * c - .3 * ci, .45 - .2 * c + 1.6 * ci)))
 	A, F = orient(e), orient(f)
 	o.LS, o.LE, o.LW = chest:Inverse() * A, A:Inverse() * F, MAIN_G
 	for _, x in ipairs({ { "R", "r", 1 }, { "L", "l", -1 } }) do
@@ -162,8 +163,8 @@ function M.etat(nom, t)
 	local c = clip(nom)
 	local t0, t1 = math.max(t - .002, 0), math.min(t + .002, c.dur)
 	local a, b, d = c.v(t0), c.v(t1), {}
-	for k in pairs(a) do d[k] = (b[k] - a[k]) / .004 end
-	return { v = c.v(t), d = d, src = nom, pr = c.pr }
+	for k in pairs(a) do d[k] = (b[k] - a[k]) / math.max(t1 - t0, .002) end
+	return { v = c.v(t), d = d, src = nom, pr = c.pr, t = t }
 end
 function M.fixe(nom) -- garde ou tenue de repos, immobile : point de départ ou d'arrivée d'un passage
 	local d = {}
@@ -174,7 +175,15 @@ function M.repos() return M.fixe("REPOS") end
 function M.gardeDe(nom) return D.clips[nom].g0 end
 function M.passage(E, vers, tIN, T, bosse)
 	local F = tIN and M.etat(vers, tIN) or M.fixe(vers) -- sans instant : une garde ou la tenue de repos
-	local bo = bosse or D.bosses[E.src .. "_" .. vers] or {}
+	local bo = bosse
+	if not bo then -- détour de la lame : réglé pour un enchaînement au plus tôt ; plus le coup est fini, moins il en faut
+		local tot, axe = D.bosses[E.src .. "_" .. vers] or {}, E.src:gsub("^GARDE_", "")
+		local k = E.src ~= axe and 0 or (axe == "DROITE" or axe == "GAUCHE" or axe == "HAUT") and math.clamp((.72 - (E.t or 1)) / .1, 0, 1) or 1
+		local tard = D.bosses["TARD_" .. axe .. "_" .. vers] or {}
+		bo = {}
+		for q, x in pairs(tot) do bo[q] = x * k end
+		for q, x in pairs(tard) do bo[q] = (bo[q] or 0) + x * (1 - k) end
+	end
 	T = math.max(T, .08)
 	F.v.ro += 360 * math.round((E.v.ro - F.v.ro) / 360)
 	local pas = {}
@@ -194,8 +203,9 @@ function M.passage(E, vers, tIN, T, bosse)
 	local pr = E.pr or F.pr
 	function R.pose(t) local o = pose(v(t)) return pr and avecPrise(o) or o end
 	function R.etat(t)
-		local a, b, d = v(math.max(t - .002, 0)), v(math.min(t + .002, T)), {}
-		for k in pairs(a) do d[k] = (b[k] - a[k]) / .004 end
+		local t0, t1, d = math.max(t - .002, 0), math.min(t + .002, T), {}
+		local a, b = v(t0), v(t1)
+		for k in pairs(a) do d[k] = (b[k] - a[k]) / (t1 - t0) end
 		return { v = v(t), d = d, src = E.src, pr = pr }
 	end
 	return R
@@ -241,7 +251,7 @@ function M.clipAxes(vieux)
 	end
 	return c
 end
--- ===== COURSE : foulée lourde et basse, un seul pli du genou par foulée, le poing gauche pompe, l'épée traîne basse à droite. Phase 0 = pose du pied droit =====
+-- ===== COURSE : foulée lourde et basse, un seul pli du genou par foulée, le poing gauche pompe, l'épée est tenue basse à droite, pointe vers l'avant. Phase 0 = pose du pied droit =====
 local function periodique(c)
 	local t = {}
 	for k = -1, 1 do for i = 1, #c, 2 do t[#t + 1] = c[i] + k t[#t + 1] = c[i + 1] end end
@@ -271,9 +281,10 @@ function M.course(n)
 			v.ca, v.cb, v.cc = ca + 1.6 * math.cos(4 * math.pi * (ph - .10)), 2 * S(.12), -6 - 11 * S(.02)
 			v.na, v.nc = ca * .30, -1
 			local a = S(0)
-			v.gx, v.gy, v.gz, v.cl = -.80 + .20 * a, .62 + .34 * a + .10 * a * a, -.38 - .72 * a, .25
-			v.px, v.py, v.pz = 1.30 + .03 * a, -.30 + by * .4 - .06 * a + .05 * math.cos(4 * math.pi * (ph - .13)), .02 + .26 * a
-			v.th, v.psi, v.cr = -24 + 4 * S(.10), -134 + 5 * S(.06), .25
+			-- les bras pompent d'avant en arrière, coudes derrière et près du corps ; la lame reste vers l'avant, dans l'axe naturel du poing
+			v.gx, v.gy, v.gz, v.cl, v.ci = -.90 + .12 * a, .62 + .36 * a, -.50 - .62 * a, -.45, 1
+			v.px, v.py, v.pz = 1.18 + .02 * a, -.30 + by * .4 - .09 * a + .04 * math.cos(4 * math.pi * (ph - .13)), -.16 + .44 * a
+			v.th, v.psi, v.cr, v.ce = 12 - 13 * S(.04), -9 + 4 * S(.06), -.7, -.8
 			v.ro = pose(v, true)
 			frames[i + 1] = pose(v)
 		end
@@ -347,7 +358,7 @@ function M.installer(A)
 			for _, j in ipairs(liste) do r[j] = o[j] end
 			return r
 		end
-		local BRAS, DROIT = { "RS", "RE", "RW", "LS", "LE", "LW" }, { "RS", "RE", "RW" }
+		local BRAS = { "RS", "RE", "RW", "LS", "LE", "LW" }
 		tenue("dir_ArmingSword_tenue", pose(G.REPOS))
 		do -- repos vivant : le poids passe lentement d'une jambe à l'autre, deux souffles par passage ; pieds plantés (6,4 s, en boucle)
 			local r, n = A.dir_ArmingSword_tenue, 64
@@ -363,7 +374,7 @@ function M.installer(A)
 		end
 		tenue("dir_ArmingSword_marcheTenue", haut(D.tenues.marche, BRAS))
 		tenue("dir_ArmingSword_marche", haut(D.tenues.prete, BRAS))
-		tenue("arming_hold", haut(D.tenues.marche, DROIT))
+		tenue("arming_hold", haut(D.tenues.marche, BRAS))
 		-- X : la fin du dégainé (et le début du rengainé) rejoint la nouvelle tenue
 		for _, nom in ipairs({ "arming_draw", "arming_sheathe" }) do
 			local a = A[nom]

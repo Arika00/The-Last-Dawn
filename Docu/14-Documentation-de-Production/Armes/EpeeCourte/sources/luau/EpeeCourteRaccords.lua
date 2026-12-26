@@ -25,7 +25,7 @@ end
 local function tP(r, act, now) return (now - r.t0) * (r.s or 1) / (act.slow or 1) end
 -- où en est la lame affichée : passage en cours ou geste
 local function etat(act, now)
-	local r = act.ecRet or act.ecFin or act.ecR
+	local r = act.ecDest and act.ecR or act.ecRet or act.ecFin or act.ecR -- la suite déjà engagée passe avant le retour qu'elle a remplacé
 	if r and tP(r, act, now) < r.p.T then return r.p.etat(tP(r, act, now)) end
 	return EC.etat(act.anim.epeeCourte, tClip(act.anim, math.min((now - act.start) / duree(act), 1)))
 end
@@ -51,6 +51,8 @@ function M.link(prev, act, now)
 	local a = act.anim
 	act.ecR = { s = act.slow or 1, t0 = now, p = EC.passage(etat(prev, now), vers, arme, part(a, arme) * duree(act)) }
 	act.ecLie = true
+	act.ecMonte = { w = prev.ecVu or 1, t0 = now }
+	return true -- le fondu part de la tenue déjà visible dessous, pas de la dernière image du geste
 end
 -- ===== HORS GARDE : les gestes sont dessinés depuis la garde ; donnés arme basse, la lame part de la tenue de repos et y revient, sans passer par la garde =====
 local RETOUR = { DROITE = .3, GAUCHE = .3, HAUT = .3, IMPARABLE = .36, E = .3, ESTOC = .34 } -- s avant la fin : la lame quitte l'accompagnement pour la tenue
@@ -130,7 +132,7 @@ function M.fin(act)
 	if act.ecRet then return math.max(1, (act.ecRet.t0 + act.ecRet.p.T - act.start) / duree(act)) end
 	return act.ecDest and 1 + .18 / duree(act) or 1
 end
-function M.frame(act, p, pose, w, now, envoyer)
+local function image(act, p, pose, w, now, envoyer)
 	local a = act.anim
 	if not ok(a) then return pose, w end
 	local r = act.ecR
@@ -150,6 +152,7 @@ function M.frame(act, p, pose, w, now, envoyer)
 			act.ecR = { s = act.slow or 1, t0 = now, p = EC.passage(E, dest, arme, T) }
 			if envoyer and AXES[dest] then envoyer(dest) end
 			act.ecRet = nil
+			act.ecMonte = { w = act.ecVu or 1, t0 = now }
 		else -- la suite est annulée (touché, refusé) : la lame repart de l'endroit où elle est, elle ne saute pas sur la fin du coup
 			act.ecRet = { s = act.slow or 1, t0 = now, p = EC.passage(etat(act, now), (act.ecBas or 0) > .5 and "REPOS" or act.ecAxe and act.ecAxe() or EC.gardeDe(a.epeeCourte), nil, math.clamp((1 - p) * duree(act), .2, .45)) }
 			act.ecR = nil
@@ -158,6 +161,14 @@ function M.frame(act, p, pose, w, now, envoyer)
 	end
 	if dest then return act.ecR.p.pose(tP(act.ecR, act, now)), 1 end
 	if act.ecRet then return act.ecRet.p.pose(now - act.ecRet.t0), 1 end
+	return pose, w
+end
+-- la fin d'un coup se fond déjà dans la tenue : quand la suite part, le poids remonte à 1 en 0,12 s au lieu de sauter
+function M.frame(act, p, pose, w, now, envoyer)
+	pose, w = image(act, p, pose, w, now, envoyer)
+	local m = act.ecMonte
+	if m and now - m.t0 < .12 then w = m.w + (w - m.w) * EC.doux((now - m.t0) / .12) end
+	act.ecVu = w
 	return pose, w
 end
 return M

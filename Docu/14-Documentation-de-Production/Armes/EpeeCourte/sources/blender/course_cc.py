@@ -14,12 +14,12 @@ def cycle(foulee,ca,by,amp=1.0,appui=.24,z0=-.94):
         for k,d in(('r',0),('l',.5)):
             q=(ph-d)%1; o[k+'x']=(.26 if k=='r' else -.26); o[k+'z']=float(P['z'](q)); o[k+'y']=max(0,float(P['y'](q))); o[k+'p']=float(P['p'](q)); o[k+'l']=-7 if k=='r' else 7
         o['ba']=ca*.55; o['bb']=-2.5*S(ph,.12); o['bc']=7*S(ph,.0); o['ca']=ca+1.6*math.cos(4*math.pi*(ph-.10)); o['cb']=2*S(ph,.12); o['cc']=-6-11*S(ph,.02); o['na']=ca*.30; o['nc']=-1
-        a=S(ph,.0)   # +1 : jambe droite devant, bras gauche devant
-        o["gx"]=-.80+.20*a; o['gy']=.62+.34*a+.10*a*a; o['gz']=-.38-.72*a; o["cl"]=.25
-        o['px']=1.30+.03*a; o['py']=-.30+by*.4-.06*a+.05*math.cos(4*math.pi*(ph-.13)); o['pz']=.02+.26*a; o['th']=-24+4*S(ph,.10); o['psi']=PSI+5*S(ph,.06); o['cr']=.25; o['pr']=0
+        a=S(ph,.0)   # +1 : jambe droite devant, bras gauche devant, bras droit derrière
+        o['gx']=-.90+.12*a; o['gy']=.62+.36*a; o['gz']=-.50-.62*a; o['cl']=-.45; o['ci']=1.0
+        o['px']=1.18+.02*a; o['py']=-.30+by*.4-.09*a+.04*math.cos(4*math.pi*(ph-.13)); o['pz']=-.16+.44*a; o['th']=PT-13*S(ph,.04); o['psi']=PSI+4*S(ph,.06); o['cr']=-.7; o['ce']=-.8; o['pr']=PP
         o['ro']=pose(o,True)[0]; return o
     return v
-PSI=-134
+PSI,PT,PP=-9,12,0
 course=cycle(9.6,-19,-.40); sprint=cycle(10.0,-26,-.44,1.04)
 def genou(o): return deg(o['RK'].to_quaternion().angle)
 if __name__=='__main__':

@@ -31,8 +31,12 @@ def gardes():
 Lg=[gardes(),clip(droite(),'Coup droit'),clip(gauche(),'Coup gauche'),clip(haut(),'Coup haut'),clip(milieu(),'Coup du milieu (molette)'),suite(['DROITE','GAUCHE','HAUT','ESTOC','E']),clip(imparable(),'Deux clics : taille imparable'),
    Seq('COURSE',"Course avec l'épée",.5333*3,lambda t:pose(course_cc.course(t/.5333))),clip(saut(),'Attaque en pleine course'),Seq('PIED','F : coup de pied, jambe arrière',1.0,lambda t:rel_cc.R['Pied'].pose(t,'DROITE'))]
 if __name__=='__main__':
+    import sys
+    AMPLE='ample' in sys.argv   # seulement ce qui a changé dans la version ample
+    if AMPLE: Lg=[c for c in Lg if c.nom in('DROITE','GAUCHE','HAUT','ESTOC','SUITE','COURSE')]
+    sortie='epee_courte_ample.mp4' if AMPLE else 'epee_courte_centurion.mp4'
     os.makedirs('im3',exist_ok=True); sc,obs=V.scene(); f1=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',24); f2=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',17)
-    v=subprocess.Popen('ffmpeg -y -loglevel error -f rawvideo -pix_fmt rgb24 -s 1280x560 -r 30 -i - -c:v libx264 -crf 19 -pix_fmt yuv420p epee_courte_centurion.mp4'.split(),stdin=subprocess.PIPE)
+    v=subprocess.Popen('ffmpeg -y -loglevel error -f rawvideo -pix_fmt rgb24 -s 1280x560 -r 30 -i - -c:v libx264 -crf 19 -pix_fmt yuv420p '.split()+[sortie],stdin=subprocess.PIPE)
     for c in Lg:
         L=[]; n=int(c.dur*60)+(0 if c.nom=='COURSE' else 1)
         for i in range(n): p='im3/%s_%03d.jpg'%(c.nom,i); V.frame(sc,obs,c,min(i/60,c.dur),p,False); L.append(Image.open(p).convert('RGB'))

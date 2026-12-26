@@ -7,7 +7,7 @@ from ge_lib import rot, R3, orient, chaine, dedans, ang, piste, deg, rad
 from ea_rendu import planche
 import numpy as np
 GI=GRIP.inverted().to_3x3().to_4x4()
-PISTES=["bx","by","bz","ba","bb","bc","ca","cb","cc","na","nb","nc","px","py","pz","th","psi","ro","pr","gx","gy","gz","rx","ry","rz","rp","rl","lx","ly","lz","lp","ll","cr","cl","ce"]
+PISTES=["bx","by","bz","ba","bb","bc","ca","cb","cc","na","nb","nc","px","py","pz","th","psi","ro","pr","gx","gy","gz","rx","ry","rz","rp","rl","lx","ly","lz","lp","ll","cr","cl","ce","ci"]
 LMAX=1.9375*.985; LJ=2.25*.9995
 def base_lame(v): return Ry(rad(v['psi']))@Rx(rad(v['th']-90))
 def bras2(sh,but,h,L=LMAX):
@@ -30,7 +30,7 @@ def pose(v,naturel=False):
     if naturel: return rn
     E=b@Ry(rad(v['ro'])); H=E@Rz(-rad(v['pr']))@GI
     A,F=orient(e),orient(f); o['RS']=chest.inverted()@A; o['RE']=A.inverted()@F; o['RW']=F.inverted()@H
-    c=v['cl']; h=R3(chest)@Vector((-.74-.5*c,-1+.9*c,.45-.2*c)); sh=(B@T(-.8125,1.3125,0)).translation; e,f=bras2(sh,B@Vector((v['gx'],v['gy'],v['gz'])),h)
+    c=v['cl']; i_=v['ci']; h=R3(chest)@Vector((-.74-.5*c+.45*i_,-1+.9*c-.3*i_,.45-.2*c+1.6*i_)); sh=(B@T(-.8125,1.3125,0)).translation; e,f=bras2(sh,B@Vector((v['gx'],v['gy'],v['gz'])),h)
     A,F=orient(e),orient(f); o['LS']=chest.inverted()@A; o['LE']=A.inverted()@F; o['LW']=eul(-8,0,4)
     for s,k,i in (('R','r',1),('L','l',-1)):
         hip=root@T(.3125*i,-.375,0); pp=rad(v[k+'p']); yp=max(v[k+'y'],.42*abs(math.sin(pp))-.375*(1-math.cos(pp))); Rf=rot(v[k+'p'],0,v[k+'l']); la=rad(v[k+'l']); hint=Vector((-math.sin(la)+i*.18,0,-math.cos(la)))
@@ -110,7 +110,7 @@ G={'DROITE':garde(bx=-.01,by=-.37,bz=.02,ba=-2,bc=-24,ca=-9,cb=0,cc=-18,na=-3,nc
    'HAUT':garde(bx=-.01,by=-.35,bz=.02,ba=-2,bc=-22,ca=-7,cb=0,cc=-14,na=-3,nc=-1,px=.92,py=1.58,pz=-.86,th=74,psi=-6,gx=-.44,gy=1.10,gz=-1.12,cr=.35,**PIEDS)}
 PR=dict(lx=-.46,lz=-.40,ll=-4,rx=.46,rz=.36,rl=-36)
 G['HAUT']=garde(**{**{k:x for k,x in G['HAUT'].items() if k!='ro'},'ce':-.3,'cr':.5,'px':1.12})
-G['REPOS']=garde(bx=0,by=-.17,bz=.02,ba=-1,bc=-18,ca=-5,cc=-12,na=-3,nc=-2,px=1.12,py=-.40,pz=-.50,th=-20,psi=-4,gx=-.62,gy=.12,gz=-.66,**PR)
+G['REPOS']=garde(bx=0,by=-.17,bz=.02,ba=-1,bc=-18,ca=-5,cc=-12,na=-3,nc=-2,px=1.22,py=-.62,pz=-.16,th=-9,psi=-5,cr=-.5,gx=-.62,gy=.14,gz=-.70,**PR)
 G['PRETE']=garde(bx=0,by=-.20,bz=.02,ba=-1,bc=-18,ca=-6,cc=-14,na=-3,nc=-2,px=1.10,py=.10,pz=-.78,th=22,psi=-2,gx=-.46,gy=.92,gz=-.98,**PR)
 if __name__=='__main__':
     for n,v in G.items():
