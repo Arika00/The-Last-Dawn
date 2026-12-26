@@ -2,7 +2,7 @@
 
 Référence : le Centurion de For Honor. Soldat lourd, bas sur ses jambes, lame courte près du corps, poing gauche fermé prêt à frapper.
 Règle unique des appuis, pour toute l'arme : **pied gauche devant, pied droit derrière ouvert vers l'extérieur, genoux au-dessus des pieds**. En jeu depuis le 26/12/2026.
-Films : `revue/epee_courte_ample.mp4` (coups, enchaînement et course actuels) et `revue/epee_courte_centurion.mp4` (première version Centurion ; gardes, E, deux clics, saut et F y sont toujours à jour). Limite de la référence : seuls des textes ont été trouvés sur le Centurion, aucune image ; la posture est donc une interprétation.
+Films : `revue/epee_courte_ample.mp4` (passe d'avant : les coups, la course et le saut ont encore changé depuis, voir la section suivante) et `revue/epee_courte_centurion.mp4` (première version Centurion ; gardes, E, deux clics, saut et F y sont toujours à jour). Limite de la référence : seuls des textes ont été trouvés sur le Centurion, aucune image ; la posture est donc une interprétation.
 
 ## Ce qui a changé (version Centurion)
 
@@ -37,6 +37,38 @@ Cause des sauts sur un clic tardif : la fin d'un coup se fond déjà dans la ten
 maintenant ce poids en 0,12 s, la suite part de la lame affichée (et non du retour qu'elle remplace), et `CombatClient` lâche la pose de départ quand un coup s'enchaîne.
 
 Le milieu garde un départ très sec du coude droit (19 à 20° d'accélération sur une image à l'extension) : c'est la vitesse de l'estoc, pas une coupure.
+
+## Passe « saut, course, poignet, ampleur » (26/12, soir)
+
+Images : `revue/saut_en_courant.jpg`, `course_avant.jpg`, `course_apres.jpg`, `coup_*.jpg`.
+
+| Point | Avant | Maintenant |
+| --- | --- | --- |
+| Saut en courant | le corps se pliait en deux (buste à 50°) | le pied au sol pousse, la foulée s'envole, réception sur l'autre pied et la course continue ; buste à 6 à 11° en l'air, 26° à la réception |
+| Course | coude et poignet mous | bras de coureur, poignet droit (13° au plus sans bouclier), lame portée devant |
+| Poignet pendant l'estoc | 51° à l'impact, jusqu'à 85° | 20° au plus, main, avant-bras et lame alignés ; même règle pour les quatre coups |
+| Droite, gauche, milieu | | armement plus loin derrière, fin plus loin de l'autre côté, estoc plus long |
+| Poignet entre deux coups, clics au hasard | jusqu'à 148°, l'épaule se retournait en une image | 78° au plus, plus aucun retournement |
+| Coup donné en changeant de garde au même instant | la lame sautait (coude : 66° en une image) | elle part de là où elle est, 0 saut |
+
+Trois causes corrigées dans `EpeeCourteRaccords` : un coup ralenti par la fatigue transmettait la vitesse de son dessin et non la sienne (`ralentir`) ; le coup attendu recalculait un second détour au lieu de finir le premier (`suite`) ;
+un coup léger partait de sa propre garde et non de la garde affichée (`tenue`, `EpeeCourteCle.entre`).
+
+Essais en jeu à 60 images/s, clics au hasard : environ 180 s arme basse, 80 s en garde, et avec le bouclier 80 s en garde et 80 s arme basse. Il reste de petits à-coups (coude gauche et buste au départ de l'estoc, 10 à 20°) et, avec le bouclier, de rares effleurements lame / bouclier (0,07 stud).
+Le E et les deux clics n'ont pas été redessinés : leur poignet monte encore à 60 à 70°.
+Non refait dans cette passe : 30 images/s, deux joueurs, combat complet contre le bot.
+
+**Portée : elle augmente.** Dégâts, durées et `CombatConfig` inchangés, mais la lame va plus loin. Même essai avant et après (cible immobile, de dos, sans bouclier, à 0,1 stud près) :
+
+| Coup | Avant | Maintenant |
+| --- | --- | --- |
+| Droite | 5,3 | 5,9 |
+| Gauche | 5,3 | 5,7 |
+| Haut | 4,5 | 5,1 |
+| Milieu | 5,6 | 6,6 |
+
+Ces chiffres ne se comparent pas à ceux du tableau « Valeurs de combat » plus bas, mesurés autrement.
+Sauvegarde Studio : `ServerStorage.Sauvegardes.avant_epee_saut_estoc`.
 
 ## Mesures en jeu
 
@@ -78,7 +110,7 @@ Dégâts, durées et vitesses inchangés. Les coups plus amples touchent un peu 
 
 ## Fichiers
 
-- `sources/blender/` : `cc.py` (calcul de pose, gardes), `coups_cc.py` (quatre coups), `gestes_cc.py` (E, deux clics, course, arrière), `rel_cc.py` (esquives, F, défense), `pass_cc.py` (enchaînements), `axes_cc.py` (changements de garde), `course_cc.py` (course), `camera_cc.py`, `video_cc.py`, `export_cc.py`. Les autres fichiers sont ceux de la version précédente. Utilise `ge_lib.py` et `rendu.py` (dossier GrandeEpee).
+- `sources/blender/` : `cc.py` (calcul de pose, gardes), `coups_cc.py` (quatre coups), `gestes_cc.py` (E, deux clics, course, arrière), `rel_cc.py` (esquives, F, défense), `pass_cc.py` (enchaînements), `axes_cc.py` (changements de garde), `course_cc.py` (course et saut en courant), `opt_prise.py` et `prises.json` (poignet des coups), `pli3.py` (poignet des raccords), `annule.py` (coups annulés), `camera_cc.py`, `video_cc.py`, `export_cc.py`. Les autres fichiers sont ceux de la version précédente. Utilise `ge_lib.py` et `rendu.py` (dossier GrandeEpee).
 - `sources/luau/` : copies exactes des modules `ReplicatedStorage.Combat` et `CombatClient`.
 - Branchements : `GardesAxesR15` (clip de garde de l'arme calculé par `EpeeCourteCle.clipAxes`, souffle), `Locomotion` (clips `centurion` et `centurionVite`), `CombatClient` (`runClip`, bras gauche en marche).
 - Bouclier : `bcl*.py` et `bcl*.json` (bras du bouclier), `bcl_export.py` ; module `EpeeCourteBouclier.lua`. Modifications de `CombatClient` : `sources/luau/CombatClient_bouclier.diff`.

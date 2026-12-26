@@ -41,11 +41,11 @@ if __name__=='__main__':
     seq=lambda k:depart(L[k[1]]) if k[0]=='REPOS' else retour(L[k[0]]) if k[1]=='REPOS' else lien(L[k[0]],L[k[1]])
     from multiprocessing import Pool
     def opt(k):
-        random.seed(3); best={}; BOSSE[k]=best; c=c0=cout(seq(k)); ech=dict(px=.25,py=.25,pz=.3,cr=.5,ce=.3,th=15,psi=15,ro=20,cc=6)
+        random.seed(3); best={}; BOSSE[k]=best; c=c0=cout(seq(k)); ech=dict(px=.25,py=.25,pz=.3,cr=.6,ce=.5,th=15,psi=18,ro=20,cc=6,pr=6)
         if c>.15:
-            for it in range(140):
+            for it in range(140 if c<1.6 else 900):
                 t=dict(best)
-                for q in random.sample(list(ech),2): t[q]=max(-3*ech[q],min(3*ech[q],t.get(q,0)+random.gauss(0,ech[q]*(.8 if it<70 else .35))))
+                for q in random.sample(list(ech),2): t[q]=max(-4.5*ech[q],min(4.5*ech[q],t.get(q,0)+random.gauss(0,ech[q]*(.9 if it<70 or 140<=it<500 else .3))))
                 BOSSE[k]=t; d=cout(seq(k))+.02*sum(abs(x/ech[a]) for a,x in t.items())
                 if d<c: c,best=d,t
         BOSSE[k]={a:round(x,2) for a,x in best.items()}; return k,round(c0,2),round(c,2),BOSSE[k]

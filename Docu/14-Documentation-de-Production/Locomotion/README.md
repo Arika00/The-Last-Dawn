@@ -163,3 +163,15 @@ posture de l'arme en 1 à 1,3 s, sans glisser.
 
 Mesuré en jeu, course, demi-tour, arrêt : 0 saut avec la grande épée, la hache, la rapière et la lance + bouclier ; trois petits écarts de pied à mains nues. Avec l'épée courte, 0 saut au départ ; au demi-tour, le glissement du pied passe de 0,35 à 0,32 stud par image au plus.
 Sauvegarde : `ServerStorage.Sauvegardes.avant_bouclier_centurion`.
+
+## Saut en courant à l'épée d'armes (26/12/2026)
+
+La capture d'avant (0,7 s de saut jouée en 0,15 s) pliait le corps en deux. Pour `runClip == "centurion"` seulement :
+
+- `requestJump` attend que le pied au sol finisse de pousser (`L.vue26`, 0,07 à 0,2 s) ;
+- en l'air, l'avancée du geste suit la vitesse verticale réelle (`lo.sc26`), puis la réception rend la main à la course sur l'autre pied ;
+- clips : `EpeeCourteCle.sautCourse()` (`cent_appel`, `cent_sautD/G`, `cent_amortiD/G`) ;
+- `sautDoux`, `footLock` et `hauteurPrevue` laissent la main pendant ce saut.
+
+Mesuré en jeu, cinq sauts dont deux avec le bouclier : buste à 11° au plus en l'air, 26° à la réception. Les autres armes gardent l'ancien saut, qui se plie encore (39° avec la grande épée).
+Sauvegarde : `ServerStorage.Sauvegardes.avant_epee_saut_estoc`.

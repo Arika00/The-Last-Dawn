@@ -23,11 +23,17 @@ local function finChaine(a) -- moment où le coup suivant peut partir (même cal
 end
 -- temps du passage : un coup ralenti par l'épuisement (act.slow, donné après le départ) ralentit aussi son passage, sinon il finissait avant la lame
 local function tP(r, act, now) return (now - r.t0) * (r.s or 1) / (act.slow or 1) end
+-- vitesses ramenées au temps du jeu : un coup ralenti par la fatigue avance moins vite que son dessin (sans ça, la lame repartait deux fois trop vite et le coude se retournait)
+local function ralentir(e, k)
+	if math.abs(k - 1) < .01 then return e end
+	for q, x in pairs(e.d) do e.d[q] = x * k end
+	return e
+end
 -- où en est la lame affichée : passage en cours ou geste
 local function etat(act, now)
 	local r = act.ecDest and act.ecR or act.ecRet or act.ecFin or act.ecR -- la suite déjà engagée passe avant le retour qu'elle a remplacé
-	if r and tP(r, act, now) < r.p.T then return r.p.etat(tP(r, act, now)) end
-	return EC.etat(act.anim.epeeCourte, tClip(act.anim, math.min((now - act.start) / duree(act), 1)))
+	if r and tP(r, act, now) < r.p.T then return ralentir(r.p.etat(tP(r, act, now)), (r.s or 1) / (act.slow or 1)) end
+	return ralentir(EC.etat(act.anim.epeeCourte, tClip(act.anim, math.min((now - act.start) / duree(act), 1))), EC.duree(act.anim.epeeCourte) / duree(act))
 end
 function M.queue(act, me, model, tool)
 	if not act or not ok(act.anim) or not tool then return end
@@ -40,6 +46,15 @@ function M.queue(act, me, model, tool)
 		return b.axe or me.gdir
 	end
 end
+-- le coup attendu part pendant que la lame file déjà vers lui : le même passage continue, recalé sur la durée réelle (en refaire un ajoutait un second détour et pliait le poignet)
+local function suite(prev, vers, now, T)
+	local r = prev.ecDest == vers and prev.ecR
+	if not r or r.p.vers ~= vers then return end
+	local t0 = tP(r, prev, now)
+	local k = (r.p.T - t0) / T
+	if k < .6 or k > 1.6 then return end
+	return { T = T, vers = vers, pose = function(t) return r.p.pose(t0 + t * k) end, etat = function(t) return ralentir(r.p.etat(math.min(t0 + t * k, r.p.T)), k) end }
+end
 function M.link(prev, act, now)
 	if prev and ok(act.anim) and prev.anim.reactionEpee then act.blendIn = .14 end -- riposte juste après une parade ou un blocage : la lame part d'où elle est
 	if not prev or not ok(prev.anim) or not ok(act.anim) then return end
@@ -49,7 +64,8 @@ function M.link(prev, act, now)
 	local t = tClip(prev.anim, math.min((now - prev.start) / duree(prev), 1))
 	if t < (DEBUT[prev.anim.epeeCourte] or .5) or now - prev.start > duree(prev) + .2 then return end
 	local a = act.anim
-	act.ecR = { s = act.slow or 1, t0 = now, p = EC.passage(etat(prev, now), vers, arme, part(a, arme) * duree(act)) }
+	local T = part(a, arme) * duree(act)
+	act.ecR = { s = act.slow or 1, t0 = now, p = suite(prev, vers, now, T) or EC.passage(etat(prev, now), vers, arme, T, nil, arme / T) }
 	act.ecLie = true
 	act.ecMonte = { w = prev.ecVu or 1, t0 = now }
 	return true -- le fondu part de la tenue déjà visible dessous, pas de la dernière image du geste
@@ -64,6 +80,13 @@ function M.feinte(act, now)
 	local r = EC.passage(etat(act, now), "REPOS", nil, dur, b)
 	for i = 0, n - 1 do K[i + 1] = { i / (n - 1), {}, "lin", cf = r.pose(i / (n - 1) * dur) } end
 	return { dur = dur, keys = K, cfKeys = true, blendIn = .001, blendOut = .1, feinte = true, reactionEpee = true }
+end
+local NOMS = { "GAUCHE", "DROITE", "HAUT" }
+local function tenue(s, axe) -- la garde vraiment affichée : un coup donné en changeant d'axe part de là où est la lame
+	local b = s.axesV4
+	if not b or not NOMS[b.dir] then return EC.fixe(axe), axe end
+	if b.to then return EC.entre(NOMS[b.dir], NOMS[b.to], b.t) end
+	return EC.fixe(NOMS[b.dir]), NOMS[b.dir]
 end
 local function posture(s, char, now) -- à l'arrêt, la posture de repos est déjà là sous la fin du geste
 	local r = char:FindFirstChild("HumanoidRootPart")
@@ -88,21 +111,32 @@ function M.horsGarde(s, act, p, adur, pose, w, bo, char, now)
 		local axe, g0 = char:GetAttribute("GardeDir"), EC.gardeDe(nom)
 		if not act.ecParti then
 			act.ecParti = true
-			if AXES[axe] and axe ~= g0 and not act.ecR then
+			local E, vu = tenue(s, AXES[axe] and axe or g0)
+			if vu ~= g0 and not act.ecR then
 				local arme = SPECIAUX[nom]
-				act.ecR = { s = act.slow or 1, t0 = act.start, p = EC.passage(EC.fixe(axe), nom, arme, part(a, arme) * duree(act)) }
+				act.ecR = { s = act.slow or 1, t0 = act.start, p = EC.passage(E, nom, arme, part(a, arme) * duree(act), nil, arme / (part(a, arme) * duree(act))) }
 				act.ecLie = true
 			end
 		end
 		if p > part(a, EC.duree(nom) - RETOUR[nom]) and not act.ecDest then
 			if act.ecFin == nil then
-				act.ecFin = AXES[axe] and axe ~= g0 and { s = act.slow or 1, t0 = now, p = EC.passage(EC.etat(nom, tClip(a, p)), axe, nil, (1 - p) * adur) } or false
+				act.ecFin = AXES[axe] and axe ~= g0 and { s = act.slow or 1, t0 = now, p = EC.passage(ralentir(EC.etat(nom, tClip(a, p)), EC.duree(nom) / adur), axe, nil, (1 - p) * adur) } or false
 				act.ecFinG = act.ecFin and true or nil
 			end
 			if act.ecFin then act.ecTard = true return act.ecFin.p.pose(now - act.ecFin.t0), 1 end
 		end
 	end
 	if not act.ecHors then -- donné en garde
+		if bas <= 0 and AXES[nom] and not act.ecParti then
+			act.ecParti = true
+			if not act.ecR and not a.enRiposte and p < .1 then
+				local E, vu = tenue(s, nom)
+				if vu ~= nom then
+					local T = part(a, ARME) * duree(act)
+					act.ecR, act.ecLie = { s = act.slow or 1, t0 = act.start, p = EC.passage(E, nom, ARME, T, nil, ARME / T) }, true
+				end
+			end
+		end
 		if bas <= 0 then return pose, w end
 		if act.ecTard == nil then act.ecTard = p > (RETOUR[nom] and part(a, EC.duree(nom) - RETOUR[nom]) or .7) + .02 end
 		if act.ecTard then act.ecBas = 0 return pose, w end -- la garde tombe quand le geste est déjà revenu en garde : elle s'abaisse d'elle-même ensuite
@@ -111,7 +145,7 @@ function M.horsGarde(s, act, p, adur, pose, w, bo, char, now)
 	if RETOUR[nom] and bas > 0 then
 		if act.ecHors and not act.ecR and not act.ecParti then -- départ : de la tenue à l'armement
 			local arme = SPECIAUX[nom] or ARME
-			act.ecR = { s = act.slow or 1, t0 = act.start, p = EC.passage(EC.repos(), nom, arme, part(a, arme) * duree(act)) }
+			act.ecR = { s = act.slow or 1, t0 = act.start, p = EC.passage(EC.repos(), nom, arme, part(a, arme) * duree(act), nil, arme / (part(a, arme) * duree(act))) }
 		end
 		act.ecParti = true
 		local p1 = part(a, EC.duree(nom) - RETOUR[nom])
@@ -149,7 +183,7 @@ local function image(act, p, pose, w, now, envoyer)
 			local suiv = CR.timing("ArmingSword", GENRE[dest] or "light").total
 			local T = math.max(finChaine(a) - p, 0) * duree(act) + arme / EC.duree(dest) * suiv
 			local E = etat(act, now)
-			act.ecR = { s = act.slow or 1, t0 = now, p = EC.passage(E, dest, arme, T) }
+			act.ecR = { s = act.slow or 1, t0 = now, p = EC.passage(E, dest, arme, T, nil, EC.duree(dest) / suiv) }
 			if envoyer and AXES[dest] then envoyer(dest) end
 			act.ecRet = nil
 			act.ecMonte = { w = act.ecVu or 1, t0 = now }
