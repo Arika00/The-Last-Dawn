@@ -7,7 +7,7 @@ def go(a):
         if x<best: best,bo=x,w
     return ab,round(float(best),2),np.round(bo,2).tolist(),[B.ev(X,B.bu(*ab,bo,p,n),True)[1] for X,p in zip(XS,ps)]
 if __name__=='__main__':
-    K=[('DROITE','GAUCHE'),('DROITE','HAUT'),('IMPARABLE','G:GAUCHE'),('IMPARABLE','G:HAUT')]
+    K=[('DROITE','GAUCHE'),('DROITE','HAUT'),('DROITE','IMPARABLE'),('IMPARABLE','G:GAUCHE'),('IMPARABLE','G:HAUT')]
     with Pool(2) as P: R=P.map(go,[(ab,g) for ab in K for g in(1,2,3,4)],chunksize=1)
     b=json.load(open('bcl_bosses.json'))
     for ab in K: r=min((r for r in R if r[0]==ab),key=lambda r:r[1]+5*sum(map(len,r[3]))); print(r); b['_'.join(ab).replace('G:','GARDE_')]=r[2]

@@ -38,6 +38,26 @@ maintenant ce poids en 0,12 s, la suite part de la lame affichée (et non du ret
 
 Le milieu garde un départ très sec du coude droit (19 à 20° d'accélération sur une image à l'extension) : c'est la vitesse de l'estoc, pas une coupure.
 
+## Audit de posture (27/12)
+
+Images : `revue/posture_avant.jpg`, `revue/posture_apres.jpg`. Mesures dans Blender (`posture.py`) : équilibre, genoux, buste, torsion, regard, coudes. Les planches `coup_*.jpg` datent d'avant cette passe. E, estoc et sons non modifiés.
+
+| Coup | Défaut | Avant | Maintenant |
+| --- | --- | --- | --- |
+| Droite | bras replié à l'impact ; buste couché sur le côté en fin de coup | coude 121° ; 30° | 93° ; 17° |
+| Gauche | buste couché ; genou avant qui se bloque au moment du pas | 25° ; genou 4° | 16° ; 31° |
+| Haut | jambe avant raide dans le pas ; coude au-dessus de l'épaule ; buste couché | genou 4° ; coude 110° ; 30° | 37° ; 93° ; 16° |
+| Deux clics | pied arrière levé avec tout le poids dessus ; bras replié ; buste couché | hors appui de 0,41 stud ; coude 114° ; 37° | dans l'appui de 0,25 ; 89° ; 24° |
+
+Sans défaut dès le départ : genoux dans l'axe des pieds, regard sur la cible, tête à hauteur constante.
+Reste : poignet à 59° dans la garde gauche tenue (la pose elle-même, pas le coup).
+
+Raccord corrigé : un coup léger demandé quand le E, les deux clics ou l'estoc étaient presque revenus en garde retournait le coude (jusqu'à 57° en une image, poignet 76°). Le détour de la lame passe maintenant à celui de la tenue (`EpeeCourteCle.passage`).
+
+Portée mesurée en jeu (cible immobile, sans bouclier) : droite 5,96 (avant 5,71), gauche 5,53 (5,62), haut 5,88 (5,90), estoc 5,98 (5,99), deux clics 6,09 (5,99). Dégâts et durées inchangés.
+Essais en jeu, clics au hasard : 44 s arme basse et 120 s en garde, 66 s en garde avec bouclier, et 44 s avec bouclier à 34 images/s. Poignet 60° au plus. Non refait : combat complet contre le bot, deux joueurs.
+Sauvegarde Studio : `ServerStorage.Sauvegardes.avant_epee_posture`.
+
 ## Coup lourd, haut, E, estoc, son (26/12, nuit)
 
 Images : `revue/coup_*.jpg`. Mesures dans Blender (`mes.py`) ; portée mesurée en jeu sur une cible immobile, de dos, sans bouclier, à 0,1 stud près.

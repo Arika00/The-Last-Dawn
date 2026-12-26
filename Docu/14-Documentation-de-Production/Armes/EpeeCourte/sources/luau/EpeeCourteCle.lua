@@ -226,6 +226,11 @@ function M.passage(E, vers, tIN, T, bosse, kF) -- kF : vitesse du geste d'arriv�
 		bo = {}
 		for q, x in pairs(tot) do bo[q] = x * k end
 		for q, x in pairs(tard) do bo[q] = (bo[q] or 0) + x * (1 - k) end
+		if E.retour then -- E, deux clics ou estoc déjà presque revenus : le détour prévu pour la fin du geste retournait le coude, on passe à celui de la tenue
+			local w = doux(E.retour)
+			for q, x in pairs(bo) do bo[q] = x * (1 - w) end
+			for q, x in pairs(E.versRepos and D.bosses["REPOS_" .. vers] or {}) do bo[q] = (bo[q] or 0) + x * w end
+		end
 	end
 	do -- bouclier : son propre détour, pour laisser passer la lame
 		local cle = E.src .. "_" .. ((tIN or vers == "REPOS") and vers or "GARDE_" .. vers)
@@ -259,7 +264,7 @@ function M.passage(E, vers, tIN, T, bosse, kF) -- kF : vitesse du geste d'arriv�
 		local t0, t1, d = math.max(t - .002, 0), math.min(t + .002, T), {}
 		local a, b = v(t0), v(t1)
 		for k in pairs(a) do d[k] = (b[k] - a[k]) / (t1 - t0) end
-		return { v = v(t), d = d, src = E.src, pr = pr }
+		return { v = v(t), d = d, src = E.src, pr = pr, versRepos = vers == "REPOS", retour = not tIN and E.src ~= "DROITE" and E.src ~= "GAUCHE" and E.src ~= "HAUT" and math.clamp(t / T, 0, 1) or nil }
 	end
 	return R
 end

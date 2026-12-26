@@ -4,7 +4,7 @@ import random, sys
 from multiprocessing import Pool
 L.update(SAUT=saut(),DOS=dos()); RET.update(SAUT=.3,DOS=.3)
 ECH=dict(px=.25,py=.25,pz=.3,cr=.6,ce=.5,th=15,psi=18,ro=20,cc=6,pr=6); D3=('DROITE','GAUCHE','HAUT'); Z={k:0. for k in PISTES}
-FINC=dict(ESTOC=.965,E=1.24,IMPARABLE=1.49,SAUT=.86,DOS=.98); PSP=dict(ESTOC=(.56,.575,.59,.62,.70,.80,.90),E=(.92,1.02,1.12),IMPARABLE=(1.08,1.2,1.32),SAUT=(.74,.84,.92),DOS=(.78,.92,1.05)); PGA=dict(HAUT=(.56,.66,.76),ESTOC=(.625,.70,.80),E=(.94,1.05),IMPARABLE=(1.13,1.25))
+FINC=dict(ESTOC=.965,E=1.24,IMPARABLE=1.49,SAUT=.86,DOS=.98); PSP=dict(ESTOC=(.56,.575,.59,.62,.70,.80,.90),E=(.92,1.02,1.12),IMPARABLE=(1.08,1.2,1.32),SAUT=(.74,.84,.92),DOS=(.78,.92,1.05)); PGA=dict(DROITE=(.56,.66,.76),GAUCHE=(.56,.66,.76),HAUT=(.56,.66,.76),ESTOC=(.625,.70,.80),E=(.94,1.05),IMPARABLE=(1.13,1.25))
 def cas4(a,b):
     if a=='REPOS': return [(REPOS0,etat(L[b],IN[b]),IN[b]*s,s,1,0) for s in(1,1.35)]
     if b=='REPOS': return [(etat(L[a],L[a].dur-RET[a]),REPOS0,RET[a]*s,s,1,0) for s in(1,1.35)]
@@ -14,6 +14,9 @@ def cas4(a,b):
         for p,bas,s in((.56,0,1),(.62,0,1.35),(.67,0,1),(.72,0,1),(.80,0,1),(.68,1,1),(.76,1,1.35),(.82,1,1),(.90,1,1)):
             k=0 if bas else max(0,min(1,(.72-p)/.1)); R.append((st_ret(L[a],p) if bas else etat(L[a],p),etat(L[b],IN[b]),(max(CH-p,0)+IN[b])*s,s,k,1-k))
         if a!=b: R.append(((G[a],Z),etat(L[b],IN[b]),IN[b],1,0,1))
+        for p,u,c in((.62,.60,0),(.70,.35,1)):   # la suite change en plein passage
+            d=[x for x in('GAUCHE','DROITE','HAUT') if x!=b][c]; T=max(CH-p,0)+IN[d]; k=max(0,min(1,(.72-p)/.1)); x0,x1=BOSSE.get((a,d),{}),BOSSE.get(('TARD_'+a,d),{}); f=passage(etat(L[a],p),etat(L[d],IN[d]),T,{q:x0.get(q,0)*k+x1.get(q,0)*(1-k) for q in{*x0,*x1}}); t=u*T
+            h=2e-3; v0,v1=f(t-h),f(t+h); p2=p+t; k=max(0,min(1,(.72-p2)/.1)); R.append(((f(t),{q:(v1[q]-v0[q])/(2*h) for q in v0}),etat(L[b],IN[b]),max(CH-p2,0)+IN[b],1,k,1-k))
         return R
     R=[]
     for p in PSP[a]:
@@ -41,7 +44,7 @@ def opt(k):
     c,m,t0,t1,d0=best; z=lambda t:{q:round(x,2) for q,x in t.items() if abs(x)>.005}
     return a,b,round(d0[0],2),round(d0[1]),round(c,2),round(m),z(t0),z(t1),deux
 if __name__=='__main__':
-    N=('HAUT','ESTOC','E','IMPARABLE'); K=[(a,b) for a in('DROITE','GAUCHE') for b in N]+[('HAUT',b) for b in(*D3,'ESTOC','E','IMPARABLE')]+[(a,b) for a in PSP for b in D3]+[('REPOS',b) for b in N]+[(a,'REPOS') for a in N]+[(a,'GARDE_'+g) for a in N for g in D3]
+    N=(*D3,'ESTOC','E','IMPARABLE'); K=[(a,b) for a in D3 for b in N]+[(a,b) for a in PSP for b in D3]+[('REPOS',b) for b in (*D3,'IMPARABLE')]+[(a,'REPOS') for a in(*D3,'IMPARABLE')]+[(a,'GARDE_'+g) for a in(*D3,'IMPARABLE') for g in D3]
     with Pool(2) as P:
         for r in P.imap_unordered(opt,K):
             print(*r[:6],flush=True); BOSSE[(r[0],r[1])]=r[6]

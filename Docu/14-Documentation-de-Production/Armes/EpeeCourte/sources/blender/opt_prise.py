@@ -15,6 +15,7 @@ def cout(c,contact):
         s+=w*max(0,b-lim)**1.5*.02; mx=max(mx,b*bord)
         q=[p['RLA']@Vector((x*.17,y*.5,z*.17)) for x in(-1,1) for y in(-1,0,1) for z in(-1,1)]+[p['RUA']@Vector((0,-.45,0)),p['RH'].translation]
         for k in('UT','Head','LT'): s+=12*max(0,max(dedans(p[k],BOX[k],x) for x in q)-.02)
+        sh=(p['UT']@Vector((.8125,.5625,0))); eb=p['RLA']@Vector((0,.5,0)); s+=1.2*w*max(0,eb.y-sh.y+.05)*(1 if p['RH'].translation.y<sh.y else 0)   # coude haut alors que la main est basse
         pts=[p['epee']@Vector((0,y,0)) for y in(.45,.8,1.2,1.6,2.0,2.5)]
         for k in('Head','UT','LT','RUL','LUL','LUA','LLA','LH','LLL','RUA'): s+=12*max(0,max(dedans(p[k],BOX[k],x) for x in pts))
     for j in('RS','RE','RW'):
