@@ -7,13 +7,14 @@ def decompose(E):
 def defaut(z):
     l, r = max(-z, 0), max(z, 0); g = garde(z); psi, th, ro = decompose(g['epee']); e = g['epee'].translation
     d = dict(bx=.04 * z, by=-.23 - .028 * abs(z), bz=0, ba=0, bb=0, bc=17 - 7 * l + 3 * r, ca=-7, cb=-2 * z, cc=12 + 9 * l - 26 * r, na=-3, nb=0, nc=-2 - 4 * z,
-             psi=psi, th=th, ro=ro, px=e.x, py=e.y, pz=e.z, da=0, db=0, ga=0, gb=0, er=0, el=0)
+             psi=psi, th=th, ro=ro, px=e.x, py=e.y, pz=e.z, da=0, db=0, ga=0, gb=0, gy=0, gd=0, er=0, el=0)
     for k, i in (('r', 1), ('l', -1)): d.update({k + 'x': i * .59, k + 'y': 0, k + 'z': -.66 * i, k + 'p': 0, k + 'l': -7 if i == 1 else 34})
     return d
+def glisse(v): return T(v['gd'], v['gy'], 0)      # main gauche déplacée le long de l'épée (demi-épée) et écartée d'elle
 def pose_de(v):
     c, e = v['er'], v['el']
     return pose(dict(root=T(v['bx'], v['by'], v['bz']) @ rot(v['ba'], v['bb'], v['bc']), chest=rot(v['ca'], v['cb'], v['cc']), neck=rot(v['na'], v['nb'], v['nc']),
-        epee=epee(v['psi'], v['th'], v['ro'], (v['px'], v['py'], v['pz'])), mD=main(MD, v['da'], v['db']), mG=main(MG, v['ga'], v['gb']),
+        epee=epee(v['psi'], v['th'], v['ro'], (v['px'], v['py'], v['pz'])), mD=main(MD, v['da'], v['db']), mG=glisse(v) @ main(MG, v['ga'], v['gb']),
         coudeR=(.74 + .5 * c, -1 + .35 * c, .45 - .75 * c), coudeL=(-.74 - .5 * e, -1 + .35 * e, .45 - .75 * e),
         pieds={K: dict(x=v[k + 'x'], y=v[k + 'y'], z=v[k + 'z'], pas=v[k + 'p'], lacet=v[k + 'l']) for K, k in (('R', 'r'), ('L', 'l'))}))
 class Clip:
@@ -41,7 +42,7 @@ class Clip:
         def fn(i):
             v = s.v(s.temps(i)); q = dict(v, da=0, db=0, ga=0, gb=0)
             c, e = q['er'], q['el']
-            return dict(root=T(v['bx'], v['by'], v['bz']) @ rot(v['ba'], v['bb'], v['bc']), chest=rot(v['ca'], v['cb'], v['cc']), neck=rot(v['na'], v['nb'], v['nc']),
+            return dict(glisse=glisse(v), root=T(v['bx'], v['by'], v['bz']) @ rot(v['ba'], v['bb'], v['bc']), chest=rot(v['ca'], v['cb'], v['cc']), neck=rot(v['na'], v['nb'], v['nc']),
                 epee=epee(v['psi'], v['th'], v['ro'], (v['px'], v['py'], v['pz'])), coudeR=(.74 + .5 * c, -1 + .35 * c, .45 - .75 * c), coudeL=(-.74 - .5 * e, -1 + .35 * e, .45 - .75 * e), pieds=garde(0)['pieds'])
         m = lisse_mains(fn, s.N, borne, w)
         for cle, n in (('mD', 'd'), ('mG', 'g')):

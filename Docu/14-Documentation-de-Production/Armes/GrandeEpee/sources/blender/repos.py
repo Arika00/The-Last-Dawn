@@ -9,7 +9,7 @@ def pose_repos():
     o = {}; root = T(*ROOT[3:]) @ eul(*ROOT[:3]); o['Root'] = root
     o['Waist'] = eul(1, -11, 2.5); o['Neck'] = eul(0, 3.2, -1)
     o['RS'], o['RE'], o['RW'] = eul(-40.5, 24.8, 27.8), eul(44.4, 180, 180), eul(41, 1.1, 48.7)
-    o['LS'], o['LE'], o['LW'] = eul(7, 6, -12), eul(27), eul(9, 0, 6)
+    o['LS'], o['LE'], o['LW'] = eul(13, 14, -9), eul(41), eul(13, 0, 8)
     for s, i, x, z, l in (('R', 1, .50, -.36, -20), ('L', -1, -.44, .24, 20)):
         o[s + 'H'], o[s + 'K'], o[s + 'A'], tx = chaine(root @ T(.3125 * i, -.375, 0), Vector((x, -2.625, z)), Vector((i * .3, 0, -1)), eul(0, l, 0), 1.125, 1.125); print(s, round(tx, 3))
     # charnière du genou pure : la vrille passe dans la hanche

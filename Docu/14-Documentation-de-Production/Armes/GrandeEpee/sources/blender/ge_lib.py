@@ -106,7 +106,7 @@ def lisse_mains(poses_fn, N, borne=38, w=6e-3):
         for f in range(N):
             p = poses_fn(f)
             for g, (a, b) in enumerate(grille):
-                q = dict(p); q[k] = main(base, a, b); o = pose(q); P = fk(o); c = 'R' if s == 'D' else 'L'
+                q = dict(p); q[k] = (p.get('glisse') if s == 'G' and p.get('glisse') else Matrix.Identity(4)) @ main(base, a, b); o = pose(q); P = fk(o); c = 'R' if s == 'D' else 'L'
                 an = ang(P[c + 'H'], P[c + 'LA']); cout[f, g] = max(0, an - 25) ** 2 / 400 + (a * a + b * b) * 2e-5
         G = np.array(grille, float); D = ((G[:, None] - G[None]) ** 2).sum(-1) * w
         i0 = grille.index((min(range(-80, 81, 8), key=abs), min(range(-borne, borne + 1, 8), key=abs)))

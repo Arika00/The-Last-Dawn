@@ -1,0 +1,39 @@
+# Grande épée : animations et intégration
+
+Référence : Warmonger (For Honor). Ample, souple, lourd ; à pied l'épée est portée à l'épaule, en garde elle est tenue à deux mains.
+Les gestes sont des courbes faites dans Blender (`sources/blender`), envoyées au jeu en modules (`Combat.GrandeEpeeCle.*`) et recalculées à l'identique.
+
+## État au 26/12/2026 : 85/100 en relecture indépendante (77, puis 82, puis 85) ; barre à 88
+
+| Point | Module en jeu | Source | Note |
+| --- | --- | --- | --- |
+| Repos, marche, course, accroupi | `CombatAnims.sword_hold`, `CombatData.Sword.holdLegsDoux` | `repos.py` | 84 |
+| X, dégainer et ranger | `sword_draw`, `sword_sheathe` | (existant, tête écartée) | 84 |
+| Coup droit, coup gauche | `GrandeEpeeDroiteR15`, `GrandeEpeeGaucheR15` | (validés, inchangés) | validés par Fafa |
+| Coup haut | `GrandeEpeeCle.Haut` | `taille_haut.py` | 87 |
+| Molette, pointe | `GrandeEpeeCle.Estoc` | `estoc.py` | 84 |
+| Enchaînements | `GardeNordiqueR15`, `Locomotion.jambesArquees` | | 85 |
+| Deux clics, charge imparable | `GrandeEpeeCle.Charge` | `charge.py` | 84 |
+| A, feinte | `GrandeEpeeCle.Feinte*` | `feinte.py` | 88 |
+| F, brise-garde | `GrandeEpeeCle.Pied` | `defense.py` | 85 |
+| Bloquer, parer, garde brisée, se ressaisir | `Bloc`, `Parade`, `Ebranle`, `Vacille`, `Ressaisir` | `defense.py` | 82 |
+| Ctrl, esquives | `Recul`, `EsqDroite`, `EsqGauche`, `EsqAvant` | `recul.py`, `esquives.py` | 86 |
+| E, demi-épée | pas en jeu, en attente de l'accord de Fafa | `demi_epee.py` | 81 (proposition) |
+
+Dégâts, portées et temps des coups : inchangés.
+
+## Changements hors de l'arme (tous conditionnés à la grande épée)
+
+- `Locomotion.jambesArquees` : pieds qui n'ont plus le droit de sauter d'une image à l'autre, appuis pendant les coups et la charge.
+- `CombatServer` : la retraite (Ctrl) ne fait plus tomber la garde, comme à la rapière.
+- `Contexte` : pas de coup d'épaule de bousculade quand l'épée est tenue à deux mains (il décollait la main gauche).
+- `GardeNordiqueR15` : main gauche ramenée sur la poignée pendant coups, rebonds et fondus.
+- `CombatAnims.sword_sig_victime` : la victime de la charge recule d'un demi-pas au lieu d'entrer dans l'attaquant.
+
+Sauvegarde d'avant : `ServerStorage.Sauvegardes.avant_grande_epee_20261226`.
+
+## Reste à faire
+
+- E après accord ; esquive arrière à distinguer de l'avant ; recul d'armement de la pointe.
+- Un petit à-coup de jambe par combat de 50 s (0,14 à 0,19 stud).
+- Non testé : 30 images par seconde, second joueur en réseau.
