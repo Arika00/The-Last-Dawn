@@ -1,5 +1,5 @@
 -- Enchaînements de la grande épée : la fin d'un coup file directement vers l'armement du suivant (neuf passages dessinés dans Blender,
--- GrandeEpeeCle.Passages), dans tous les sens, sans repasser par la garde. Aucun temps de coup n'est modifié : seule la pose affichée change.
+-- GrandeEpeeCle.Passages), dans tous les sens, sans repasser par la garde. Le coup suivant part au point d'enchaînement (chainAt de CombatConfig) ; ce module ne change que la pose affichée.
 local GE=require(game:GetService("ReplicatedStorage").Combat.GrandeEpeeCle)
 local CR=require(game:GetService("ReplicatedStorage").Combat.CombatRules)
 local M={}
@@ -29,11 +29,19 @@ local function mixSuivi(a,b,w,mem)
  for k,m in pairs(a) do if not o[k] then o[k]=m:Lerp(CFrame.identity,w) end end
  return o
 end
+-- point d'enchaînement (part du coup) : même calcul que le serveur (chainAt de CombatConfig)
+local function coupe(a)
+ if a.akind=="technique" then return 1 end
+ local L=CR.Config.WEAPONS.Sword.light
+ return a.fw+a.fa+(1-a.fw-a.fa)*(L.chainAt or 1)
+end
+-- passage prêt pour ces deux coups (gardé en mémoire : les deux poses ne changent pas)
+local prets=setmetatable({},{__mode="k"})
 local function passage(a,dir,u,sample,anims)
- local c=GE.passage(LETTRE[a.dir]..LETTRE[dir])(.35*u+.65*smooth(u))
- if u<.2 then c=mix(sample(a,finDe(a)),c,smooth(u/.2)) end
- if u>.72 then c=mix(c,sample(anims["dir_Sword_light_"..dir],IN),smooth((u-.72)/.28)) end
- return c
+ local p=prets[a]
+ if not p then p={} prets[a]=p end
+ if not p[dir] then p[dir]=GE.passage(LETTRE[a.dir]..LETTRE[dir],sample(a,finDe(a)),sample(anims["dir_Sword_light_"..dir],IN)) end
+ return p[dir](.5*u+.5*smooth(u))
 end
 -- où en est l'épée dans une pose (poignée et pointe, repère du corps)
 local function epee(q)
@@ -63,7 +71,16 @@ function M.queue(act,me,model,tool)
  end
 end
 function M.link(prev,act,now)
- if not prev or not prev.grDest or not prev.grLast or not ok(act.anim) or act.anim.akind=="technique" then return end
+ if not prev or not prev.grLast or not ok(prev.anim) or not ok(act.anim) or act.anim.akind=="technique" then return end
+ if not prev.grDest then
+  -- clic après le point d'enchaînement : le coup part tout de suite, le passage se fait pendant son armement, depuis la pose affichée
+  local p=(now-prev.start)/(prev.anim.dur*(prev.slow or 1))
+  if p<finDe(prev.anim) or not M.sample then return end
+  act.grDe,act.raccord=prev.anim,true
+  act.grU=entree(prev.anim,act.anim.dir,prev.grLast,.6,M.sample,M.anims)
+  act.grFrom,act.grFromW,act.grT,act.grMem=prev.grLast,prev.grLastW or 1,now,{}
+  return
+ end
  act.grDe,act.grU,act.raccord=prev.anim,math.min(prev.grU or 0,.97),true
  if act.anim.dir==prev.grDest then act.grFrom,act.grFromW,act.grT,act.grMem=prev.grFrom,prev.grFromW,prev.grT,prev.grMem
  else act.grFrom,act.grFromW,act.grT,act.grMem=prev.grLast,prev.grLastW or 1,now,{} end
@@ -71,6 +88,7 @@ end
 -- durée de vie affichée : le passage continue un court instant si le coup suivant tarde (réseau)
 function M.fin(act) return act.grDest and 1+.18/(act.anim.dur*(act.slow or 1)) or 1 end
 function M.frame(act,p,sample,pose,w,now,anims,envoyer)
+ M.sample,M.anims=sample,anims
  local a=act.anim
  if not ok(a) then return pose,w end
  if act.grDe then
@@ -87,12 +105,12 @@ function M.frame(act,p,sample,pose,w,now,anims,envoyer)
   if dest and envoyer then envoyer(dest) end
   if dest then
    act.grP0=p
-   act.grU0=(p-pf>.03 or act.grLast==nil) and entree(a,dest,act.grFrom,math.clamp((p-pf)/(1-pf)*.55,.02,.55),sample,anims) or 0
+   act.grU0=(p-pf>.03 or act.grLast==nil) and entree(a,dest,act.grFrom,math.clamp((p-pf)/(coupe(a)-pf)*.55,.02,.6),sample,anims) or 0
   end
  end
  if dest then
   local d=a.dur*(act.slow or 1)
-  act.grU=math.min(act.grU0+(1-act.grU0)*(p-act.grP0)*d/((1-act.grP0)*d+IN*anims["dir_Sword_light_"..dest].dur),1)
+  act.grU=math.min(act.grU0+(1-act.grU0)*(p-act.grP0)*d/(math.max(coupe(a)-act.grP0,0)*d+IN*anims["dir_Sword_light_"..dest].dur),1)
   pose,w=passage(a,dest,act.grU,sample,anims),1
  end
  if act.grFrom then

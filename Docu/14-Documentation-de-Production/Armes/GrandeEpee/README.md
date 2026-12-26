@@ -48,3 +48,11 @@ Sauvegarde d'avant : `ServerStorage.Sauvegardes.avant_grande_epee_20261226`.
 - **Dash** : trois niveaux dans `ReplicatedStorage.Combat.DashPoids` (léger 4 studs, moyen 3,2, lourd 2,4 ; recul 5 / 4 / 3), pour toutes les armes, client et serveur.
 - **Rebond d'une lame bloquée, garde baissée** : l'épée passait une image par l'épaule et revenait par le sol ; corrigé.
 - Sauvegarde Studio : `ServerStorage.Sauvegardes.avant_grande_epee_enchainements_20261226`.
+
+## 26/12, mains et rythme des enchaînements
+
+- **Mains et coudes** : dans les passages, les bras sont recalculés à partir des vraies poses de fin de coup et d'armement (`sources/blender/bras.py`, `GrandeEpeeCle.passage`). Le coude ne change plus de côté d'un coup.
+- **Vrille** : `GrandeEpeeCle.naturel` répartit la rotation de la main entre l'avant-bras et le poignet, sur la garde et tous les gestes de l'arme. Épée, mains et coudes restent au même endroit.
+- **Droite → haut, droite → droite, gauche → gauche** : la lame passe devant le corps, plus derrière le dos.
+- **Rythme** : `CombatConfig.WEAPONS.Sword.light.chainAt = 0.6`. Un coup enchaîné part 0,2 s plus tôt (environ 0,97 s entre deux coups, au lieu de 1,16 s). Un coup seul garde sa durée.
+- Sauvegarde Studio : `ServerStorage.Sauvegardes.avant_mains_raccords_20261226`.
