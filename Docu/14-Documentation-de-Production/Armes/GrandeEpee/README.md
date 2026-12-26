@@ -56,3 +56,10 @@ Sauvegarde d'avant : `ServerStorage.Sauvegardes.avant_grande_epee_20261226`.
 - **Droite → haut, droite → droite, gauche → gauche** : la lame passe devant le corps, plus derrière le dos.
 - **Rythme** : `CombatConfig.WEAPONS.Sword.light.chainAt = 0.6`. Un coup enchaîné part 0,2 s plus tôt (environ 0,97 s entre deux coups, au lieu de 1,16 s). Un coup seul garde sa durée.
 - Sauvegarde Studio : `ServerStorage.Sauvegardes.avant_mains_raccords_20261226`.
+
+## 26/12, coup imparable réduit à la grande taille
+
+- **Deux clics** : plus de course, de coup d'épaule ni de poussée. Il s'enroule, lame derrière lui, puis balaie à l'horizontale (`taille_imparable.py`, `GrandeEpeeCle.Imparable`). Impact à 0,73 s (avant 1,4 s), 30 dégâts comme avant, touche jusqu'à environ 6 studs. La taille balaie large : un pas de côté ne suffit pas, il faut reculer.
+- **Coups légers** : 0,44 / 0,14 / 0,44 s (avant 0,5 / 0,16 / 0,5). Environ 0,87 s entre deux coups enchaînés.
+- **Endurance, PROVISOIRE** : `EnduranceConfig.PROVISOIRE = 0.5`. Coups, dashs, roulades et sprint coûtent moitié moins, toutes armes. Remettre 1 pour l'équilibrage normal.
+- Sauvegarde Studio : `ServerStorage.Sauvegardes.avant_taille_imparable_20261226`.
