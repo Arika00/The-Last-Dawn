@@ -9,7 +9,7 @@ local M={}
 local LETTRE={DROITE="D",GAUCHE="G",HAUT="H"}
 local FIN={DROITE=.60,GAUCHE=.63,HAUT=.60}   -- part du coup où le passage commence (la lame finit sa course sur son élan)
 local IN={DROITE=.36,GAUCHE=.36,HAUT=.41}    -- part du coup suivant où le passage lui rend la main (juste avant que la lame parte)
-local RESSORT_DEBUT, RESSORT_FIN = 11, 24    -- plus petit = élan plus long
+local RESSORT_DEBUT, RESSORT_FIN = 12, 24    -- plus petit = élan plus long
 local function smooth(x) x=math.clamp(x,0,1) return x*x*(3-2*x) end
 local function ok(a) return a and a.grandeEpeeR15 and LETTRE[a.dir] and (a.akind=="light" or a.akind=="riposte" or a.akind=="technique") end
 local function finDe(a) return a.akind=="technique" and .70 or (a.enRiposte and a.enRiposte(FIN[a.dir]) or FIN[a.dir]) end
@@ -54,7 +54,7 @@ local function passage(a,dir,s,sample,anims)
  while i<N-1 and L[i+1]<d do i+=1 end
  return e.f((i+(d-L[i])/math.max(L[i+1]-L[i],1e-4))/N)
 end
-local function allure(x) return .72*x+.28*smooth(x) end
+local function allure(x) x=math.clamp(x,0,1)^1.12 return .68*x+.32*smooth(x) end -- lourdeur : la lame repart un peu plus lentement, puis prend sa vitesse
 -- clic tardif : l'épée revient déjà vers la garde ; on entre dans le passage à l'endroit le plus proche de la pose affichée
 local function entree(a,dir,pose,uMax,sample,anims)
  local p0,t0=epee(pose)
@@ -112,6 +112,24 @@ local function inertie(act,pose,now)
   else o[k]=m end
  end
  return o
+end
+-- la pointe ne passe pas sous le sol : le buste se redresse de quelques degrés (mains et épée suivent ensemble)
+local SOL,DOUX=-2.84,.12 -- hauteur mini de la pointe (repère du corps), marge d'adoucissement
+local function horsSol(q)
+ local I=CFrame.identity
+ local root=q.Root or I
+ local U=CR.upperTorso(root,q.Waist or I)
+ local t=(CR.handFK(U,"R",q.RS or I,q.RE or I,q.RW or I)*(q.SwordOffset or I)*GE.PRISE)*Vector3.new(0,4.35,0)
+ local x=SOL-t.Y
+ if x<=-DOUX then return q end
+ if x<DOUX then x=(x+DOUX)^2/(4*DOUX) end
+ local d=(t-U.Position)*Vector3.new(1,0,1)
+ if d.Magnitude<1 then return q end
+ local rot=CFrame.fromAxisAngle(d.Unit:Cross(Vector3.yAxis),math.min(x/d.Magnitude,.12))
+ local w=q.Waist or I
+ q=table.clone(q)
+ q.Waist=CFrame.new(w.Position)*root.Rotation:Inverse()*rot*root.Rotation*w.Rotation
+ return q
 end
 local function complet(q) if not q.SwordOffset then q=table.clone(q) q.SwordOffset=CFrame.identity end return q end
 -- un coup est en attente : l'axe visé est lu en continu (il peut encore changer)
@@ -185,6 +203,6 @@ function M.frame(act,p,sample,pose,w,now,anims,envoyer)
  local h=act.grHist
  act.grHist={{pose=pose,t=now},h and h[1] or nil}
  act.grLastW=w
- return pose,w
+ return horsSol(pose),w
 end
 return M

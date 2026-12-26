@@ -73,3 +73,11 @@ Sauvegarde d'avant : `ServerStorage.Sauvegardes.avant_grande_epee_20261226`.
 - Durées, dégâts et portée inchangés.
 - Essais : 18 enchaînements sans saut, puis 180 actions contre le bot. Un seul à-coup du bras gauche, non reproduit sur les 90 dernières. Pas essayé avec un deuxième joueur ni à 30 images par seconde.
 - Sauvegarde Studio : `ServerStorage.Sauvegardes.avant_inertie_20261226`.
+
+## 26/12, un peu plus de poids
+
+- **Coups légers** : 0,47 / 0,14 / 0,46 s, `chainAt = 0.65` (avant 0,44 / 0,14 / 0,44 et 0,6). Un enchaînement dure 0,91 s au lieu de 0,84 s, soit 8 % de plus. Dégâts et portée inchangés.
+- **Lourdeur** : la lame repart un peu plus lentement entre deux coups, puis prend sa vitesse (`allure`).
+- **Sol** : quand la pointe va toucher le sol, le buste se redresse de quelques degrés (`horsSol`). Au pire des essais : 0,05 stud sous le sol, puis seuil relevé de 0,06.
+- Essais : 18 enchaînements et 140 actions contre le bot, garde levée et baissée, aucun saut. Pas essayé avec un deuxième joueur ni à 30 images par seconde.
+- Sauvegarde Studio : `ServerStorage.Sauvegardes.avant_lourdeur_20261226`.
