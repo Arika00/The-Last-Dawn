@@ -71,6 +71,20 @@ Suite (27/12, soir), film `revue/refonte/enchainements_et_reactions.mp4` :
 - Limites : coup haut arrêté avant 0,40 s, l'avant-bras tourne d'un coup (il touche vers 0,52 s en jeu). Paré à gauche : le bras gauche part un peu vite. Non testé : deux joueurs, sprint avec bouclier.
 - Retour en arrière : `ServerStorage.Sauvegardes.avant_epee_refonte`.
 
+## Passes d'après le Centurion en vidéo (27/12, 23 h 40) — PROPOSITION, pas en jeu
+
+Film `revue/centurion_video/avant_maintenant.mp4`, fichier `epee_centurion.blend`. Sources : `sources/blender/centurion/`.
+
+| | Droite | Gauche | Haut |
+| --- | --- | --- | --- |
+| Descente de la tête (studs) : en jeu -> passe 3 | 0,20 -> 0,89 | 0,20 -> 0,78 | 0,34 -> 1,21 |
+| Buste penché au maximum | 17° -> 40° | 12° -> 36° | 18° -> 48° |
+| Rotation du buste | 112° -> 164° | 102° -> 150° | 44° -> 115° |
+| Portée dans Blender | 4,88 -> 5,06 | 4,66 -> 4,66 | 4,91 -> 5,10 |
+
+Corps bas jusqu'à 0,66 s environ. Durée 0,90 s, fenêtre 0,36-0,51 s. Poignet 28° au plus dans les coups, 32° dans les enchaînements des trois coups. Aucun contact lame-corps dans les coups ; dans les liens, avant-bras contre buste 0,21 au plus. Gardes : poignet 14°, main à la hanche (droite, gauche). Course : lame basse, épaules +-7,5°.
+Notes : passe 1 82, passe 2 86, passe 3 88. Reste : liens tardifs avec E, estoc, deux clics (poignet jusqu'à 71°, réglés pour les anciennes gardes), bouclier, réactions, puis intégration.
+
 ## Revue face au Centurion en vidéo (27/12, 22 h 30)
 
 Première fois que la référence est regardée en vidéo (avant : textes seulement). Vidéos YouTube `89djK-UJUHU` (coups, 19,1 à 21,7 s) et `NKUGSlmgK48` (course, 365 s). Lecture à l'œil, caméra mobile. Images : `revue/refonte/revue_mes_trois_coups.jpg`, `revue_course.jpg`.
