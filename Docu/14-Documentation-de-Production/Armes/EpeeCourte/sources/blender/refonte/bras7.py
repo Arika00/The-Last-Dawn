@@ -1,6 +1,6 @@
 import ctypes as Ct, numpy as np, json, sys
 from coups7 import *
-Lb=Ct.CDLL('/home/claude/ea/v7/bras.so'); Dp=Ct.POINTER(Ct.c_double)
+Lb=Ct.CDLL('/home/claude/ea8/bras.so'); Dp=Ct.POINTER(Ct.c_double)
 class PP(Ct.Structure): _fields_=[('N',Ct.c_int),('nt',Ct.c_int),('nb',Ct.c_int),('dt',Ct.c_double),('T',Dp),('nk',Ct.c_int*5),('kt',Dp*5),('ky',Dp*5),('chest',Dp),('sh',Dp),('boxm',Dp),('boxh',Dp),('t0',Ct.c_double),('t1',Ct.c_double),('tc',Ct.c_double),('GI',Ct.c_double*9),('lim',Dp),('wbord',Ct.c_double),('cy',Ct.c_double),('cx',Ct.c_double)]
 Lb.cherche.restype=Ct.c_double; Lb.evalue.restype=Ct.c_double; Lb.cherche.argtypes=[Ct.POINTER(PP),Dp,Ct.c_int,Ct.c_ulonglong,Dp]; Lb.evalue.argtypes=[Ct.POINTER(PP),Dp,Dp]
 KB=['Head','UT','LT','RUL','LUL','RLL','LLL','LUA','LLA','LH']; a_=lambda x:np.ascontiguousarray(np.array(x,float)); ptr=lambda a:a.ctypes.data_as(Dp)

@@ -2,7 +2,7 @@
 import sys, os, subprocess, time
 from course7 import *
 import course7, importlib.util
-sys.path.append('/home/claude/ea')
+sys.path.append('/home/claude/ea8')
 from ea_rendu import init, mat, boite, C as CB
 from PIL import Image, ImageDraw, ImageFont
 import course_cc as vieux

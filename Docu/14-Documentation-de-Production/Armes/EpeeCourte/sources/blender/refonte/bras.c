@@ -49,3 +49,25 @@ D cherche(P*p,D*x,int it,unsigned long long seed,D*det){sd=seed*0x9E3779B97F4A7C
   D cy=cout(p,y,0);if(cy<c||rnd()<exp((c-cy)/Tm)){c=cy;memcpy(x,y,n*sizeof(D));if(c<best){best=c;memcpy(b,x,n*sizeof(D));}}}
  memcpy(x,b,n*sizeof(D));cout(p,x,det);return best;}
 D evalue(P*p,D*x,D*det){return cout(p,x,det);}
+
+// ---- raccords : plusieurs passages partagent les mêmes détours x[9] (au plus tôt) et y[9] (tardif). base[9] par image, w0/w1 = poids des deux détours
+typedef struct{int nc,nb,nx;const int*len;const D*base;const D*w;const D*chest;const D*sh;const D*boxm;const D*boxh;D GI[9];const D*ech;D limp;D cy;}R;
+static D coutr(const R*p,const D*x,D*det){D s=0,pm=0,jm=0,cm=0;M gi;memcpy(gi.m,p->GI,sizeof gi.m);int f=0;
+ for(int c=0;c<p->nc;c++){static __thread M RS[200],RE[200],RW[200];static __thread D ro[200];int N=p->len[c];
+  for(int i=0;i<N;i++,f++){D v[9];for(int k=0;k<9;k++){v[k]=p->base[9*f+k]+x[k]*p->w[2*f]+(p->nx>9?x[9+k]*p->w[2*f+1]:0);}D cr=v[0],ce=v[1],pr=v[2]*M_PI/180,rr=v[3]*M_PI/180;ro[i]=v[3];M ch;memcpy(ch.m,p->chest+9*f,sizeof ch.m);V sh=v3(p->sh[3*f],p->sh[3*f+1],p->sh[3*f+2]);
+   if(v[2]<-1)s+=.03*(-1-v[2]);if(v[2]>66)s+=.05*(v[2]-66);
+   V but=v3(v[4],v[5],v[6]);V h=ap(&ch,v3(.74+.5*cr-.5*ce,-1+.9*cr+.4*ce,.45-.2*cr-1.4*ce));V vv=sub(but,sh);D d=len(vv);if(d<.2)d=.2;const D L=1.9375*.985;if(d>L){s+=4*(d-L);vv=mul(vv,L/d);d=L;}if(d<.75)s+=2*(.75-d);
+   V u=nor(vv),pole=nor(sub(h,mul(u,dot(h,u))));D a=(.9375*.9375-1+d*d)/(2*d),q=.9375*.9375-a*a;V e=add(mul(u,a),mul(pole,sqrt(q>0?q:0))),fa=sub(vv,e),fu=nor(fa);
+   M b1=ry(v[7]*M_PI/180),b2=rx((v[8]-90)*M_PI/180),b=mm(&b1,&b2),r=ry(rr),E=mm(&b,&r),z=rz(-pr),H0=mm(&E,&z),H=mm(&H0,&gi);M A=orient(e),F=orient(fa);RS[i]=mtm(&ch,&A);RE[i]=mtm(&A,&F);RW[i]=mtm(&F,&H);
+   V hy=v3(H.m[1],H.m[4],H.m[7]);D cc=-dot(hy,fu);if(cc>1)cc=1;if(cc<-1)cc=-1;D w=acos(cc)*57.29577951;if(w>p->limp)s+=.03*pow(w-p->limp,1.4);if(w>pm)pm=w;
+   V wr=add(sh,vv),el=add(sh,e),hc=add(wr,ap(&H,v3(0,-.1875,0))),g0=add(hc,ap(&H,v3(0,-.06,.0864))),dl=v3(E.m[1],E.m[4],E.m[7]);
+   D ly=.5*(sh.y+wr.y)+p->cy;if(el.y>ly)s+=1.2*(el.y-ly);D bas=g0.y+2.5*dl.y+3;if(bas<.35)s+=6*(.35-bas);
+   V pts[10];int np=0;D ys[6]={.45,.8,1.2,1.6,2.0,2.5};for(int j=0;j<6;j++)pts[np++]=add(g0,mul(dl,ys[j]));pts[np++]=add(wr,mul(fu,-.05));pts[np++]=add(wr,mul(fu,-.5));pts[np++]=add(wr,mul(fu,-.95));pts[np++]=hc;
+   for(int k=0;k<p->nb;k++){const D*m=p->boxm+12*(p->nb*f+k),*hh=p->boxh+3*k;D best=-9;for(int j=0;j<np;j++){if(j>=6&&k>2)break;V r_=v3(pts[j].x-m[9],pts[j].y-m[10],pts[j].z-m[11]);M mr;memcpy(mr.m,m,sizeof mr.m);V l=apt(&mr,r_);D mg=j>=6?.15:.04;D g=fmin(fmin(hh[0]+mg-fabs(l.x),hh[1]+mg-fabs(l.y)),hh[2]+mg-fabs(l.z));if(j==8&&k==1)g-=.12;if(g>best)best=g;}if(best>0){s+=12*best;if(best-.04>cm)cm=best-.04;}}}
+  D g[3]={0,0,0};for(int i=1;i<N;i++){D e[3]={angr(&RS[i-1],&RS[i]),angr(&RE[i-1],&RE[i]),angr(&RW[i-1],&RW[i])};D lv[3]={22,22,18};for(int j=0;j<3;j++){if(e[j]>lv[j])s+=.04*(e[j]-lv[j]);if(i>1){D k=fabs(e[j]-g[j]);if(k>5)s+=.06*(k-5);if(k>jm)jm=k;}g[j]=e[j];}}
+ }
+ for(int k=0;k<p->nx;k++)s+=.02*fabs(x[k]/p->ech[k%9])*p->nc*.3;if(det){det[0]=pm;det[1]=jm;det[2]=cm;}return s;}
+D evr(R*p,D*x,D*det){return coutr(p,x,det);}
+D cherr(R*p,D*x,int it,unsigned long long seed,D*det){sd=seed*0x9E3779B97F4A7C15ULL+1;for(int i=0;i<20;i++)rnd();int n=p->nx;D y[18],b[18];D c=coutr(p,x,0),best=c;memcpy(b,x,n*8);
+ for(int i=0;i<it;i++){D f=1-(D)i/it,s=.05+.9*f,Tm=.6*f*f*(1+.05*best)+1e-4;memcpy(y,x,n*8);int m=1+(int)(rnd()*3);for(int q=0;q<m;q++){int k=(int)(rnd()*n);y[k]+=gs()*p->ech[k%9]*s;D l=4.5*p->ech[k%9];if(y[k]>l)y[k]=l;if(y[k]<-l)y[k]=-l;}D cy=coutr(p,y,0);if(cy<c||rnd()<exp((c-cy)/Tm)){c=cy;memcpy(x,y,n*8);if(c<best){best=c;memcpy(b,x,n*8);}}}
+ memcpy(x,b,n*8);coutr(p,x,det);return best;}

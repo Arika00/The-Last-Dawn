@@ -1,7 +1,7 @@
 # Les trois coups directionnels refaits de zéro (27/12), d'après le cahier des charges : une trajectoire propre à chacun,
 # et une vraie chaîne : appui -> bassin -> buste -> épaule/main -> pointe. Chaque étage part et finit un peu après le précédent.
 # DROITE : taille diagonale, haut droit -> bas gauche. GAUCHE : revers presque horizontal qui remonte. HAUT : abattage dans l'axe.
-import sys; sys.path[:0]=['/home/claude/ea']
+import sys; sys.path[:0]=['/home/claude/ea8']
 from cc import *
 import json, os
 def g(*a): return [(0,None)]+[tuple(x) for x in a]
@@ -51,7 +51,7 @@ def _haut(**k): return dict(
     cl=g((.34,0),(.48,-.4),(.62,-.4),(.82,0)),ci=g((.34,0),(.50,.3),(.62,.4),(.82,0)),cr=g((.16,.5),(.36,.5),(.50,.1),(.62,0)),ce=g((.16,.1),(.36,.1),(.50,0)),**appui(zl=-1.38,pivot=-14,talon=-46))
 COUPE=dict(DROITE=(.37,.60),GAUCHE=(.37,.60),HAUT=(.37,.60,-85)); LAM=dict(DROITE=2.0e-6,GAUCHE=1.4e-6,HAUT=2.0e-6)
 CLES=dict(DROITE=_droite,GAUCHE=_gauche,HAUT=_haut); CONTACT=dict(DROITE=.45,GAUCHE=.45,HAUT=.46)
-F7='/home/claude/ea/v7/prises7.json'
+F7='/home/claude/ea8/prises7.json'
 def prises(nom):
     return json.load(open(F7)).get(nom,{}) if os.path.exists(F7) else {}
 def coup(nom,X=None):

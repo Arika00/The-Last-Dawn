@@ -52,7 +52,16 @@ Durée 0,90 s et fenêtre de dégâts 0,36-0,51 s inchangées. Pendant le coup :
 
 Course : foulée 12 studs au lieu de 9,6 (3 pas/s au lieu de 3,75 à 18 studs/s), bassin plus haut, genou qui se tend à la poussée, épaules qui tournent contre le bassin.
 
-Reste : garde gauche (poignet 59°), enchaînements, bouclier, réactions aux impacts, départ de course, intégration.
+Suite (27/12, soir), toujours en attente de validation, film `revue/refonte/enchainements_et_reactions.mp4` :
+
+- **Gardes** (`cc.py`) : poignet gauche 59° -> 21°, droite 47° -> 28°, haut 33° inchangé ; main à la même place, lame un peu plus droite.
+- **Enchaînements** (`trans8.py`) : tous les liens recalculés. Lien donné à temps : poignet 28° au plus ; clic très tardif : 40 à 51° pendant 2 à 4 images. Lame dans le corps : 0,08 stud au plus (deux clics vers gauche ou droite).
+- **Bouclier** (`bcl_coups.py`, `bcl_liens.py`) : bras gauche refait pour les trois coups.
+- **Réactions de l'attaquant** (`chocs8.py`) : calculées depuis la pose à l'instant du choc. Bloqué 0,46 s, paré 0,95 s (étourdi) ou 0,55 s. Vérifiées pour un choc entre 0,375 et 0,505 s : poignet 33° au plus. Coup haut arrêté avant 0,40 s : le bras saute, à borner à l'intégration.
+
+**Déjà dans Studio** : `Locomotion.CorpsV9`, épée d'armes seulement : le buste ne s'incline plus de côté au départ, seulement dans un virage déjà lancé (0° au lieu de 7,5° pour un départ à 90°, simulation du module, pas encore vu en jeu). Sauvegarde `ServerStorage.Sauvegardes.avant_epee_refonte`.
+
+Reste : intégration (courbes, gardes, réactions, foulée de 12 studs dans `Locomotion`), essais en jeu.
 
 ## Audit de posture (27/12)
 
