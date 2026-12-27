@@ -3,6 +3,7 @@
 -- Le roulis de la lame est une piste (ro) : la main ne tourne jamais toute seule. pr : inclinaison de l'épée dans le poing (l'avant-bras passe derrière la lame à l'estoc).
 local D = require(script.Parent:WaitForChild("EpeeCourteCourbes"))
 local DR = require(script.Parent:WaitForChild("EpeeCourteRelatifs"))
+local DC = require(script.Parent:WaitForChild("EpeeCourteChocs")) -- coup bloqué ou paré
 local DB = require(script.Parent:WaitForChild("EpeeCourteBouclier")) -- bras gauche avec le bouclier
 local courbe = require(script.Parent:WaitForChild("GrandeEpeeCle")).courbe
 local M = {}
@@ -268,6 +269,46 @@ function M.passage(E, vers, tIN, T, bosse, kF) -- kF : vitesse du geste d'arriv�
 	end
 	return R
 end
+-- ===== COUP ARRÊTÉ : la réaction part de la pose vraiment affichée. BLOQUE : la lame bute, rebondit, revient. PARE : la lame est chassée, le corps est emporté, le pied droit rattrape =====
+local ARME = { cr = true, ce = true, pr = true, ro = true, ux = true, uy = true, uz = true, us = true, ut = true, uw = true }
+local SUIVI = { "px", "py", "pz", "th", "psi", "ro", "cc", "bc", "ca" } -- pris un peu en arrière sur le geste : la lame repart d'où elle vient
+function M.choc(v0, nom, tc, quoi, dur, vers) -- vers : garde (ou REPOS) où la lame revient
+	local S = DC[quoi]
+	local E = S and S[nom]
+	if not E then return end
+	dur = dur or S.dur
+	local k, vr, g, m = dur / S.dur, clip(nom).v(math.max(tc - S.rec, 0)), table.clone(G[vers]), #E
+	vr.ro += 360 * math.round((v0.ro - vr.ro) / 360)
+	g.ro += 360 * math.round((v0.ro - g.ro) / 360)
+	local T, C = { 0 }, { v0 }
+	for i, d in ipairs(E) do
+		local v = table.clone(v0)
+		if i > 1 then for _, q in ipairs(SUIVI) do v[q] = vr[q] end end
+		local u = doux((i - 1) / m)
+		for q in pairs(ARME) do v[q] = v0[q] + (g[q] - v0[q]) * u end
+		for q, x in pairs(d) do v[q] += x end
+		if quoi == "PARE" and i == m then for _, q in ipairs(PISTES) do if not ARME[q] then v[q] = .5 * v[q] + .5 * g[q] end end end
+		T[i + 1], C[i + 1] = S.t[i] * k, v
+	end
+	T[m + 2], C[m + 2] = dur, g
+	local F = {}
+	for _, q in ipairs(PISTES) do
+		local t = {}
+		for i, x in ipairs(T) do t[#t + 1] = x t[#t + 1] = C[i][q] end
+		F[q] = courbe(t)
+	end
+	local n, K = math.round(dur * 60) + 1, {}
+	for i = 0, n - 1 do
+		local t, v = i / (n - 1) * dur, {}
+		for q, f in pairs(F) do v[q] = f(t) end
+		local w1 = t < .6 * dur and math.sin(math.pi * t / (.6 * dur)) ^ 2 or 0
+		local w2 = t > .3 * dur and math.sin(math.pi * (t - .3 * dur) / (.7 * dur)) ^ 2 or 0
+		for q, x in pairs(E.b1) do v[q] += x * w1 end
+		for q, x in pairs(E.b2) do v[q] += x * w2 end
+		K[i + 1] = { i / (n - 1), {}, "lin", cf = avecPrise(pose(v)) }
+	end
+	return K, dur
+end
 -- ===== GARDES AFFICHÉES (GardesAxesR15) : même découpage que l'ancien clip : 3 gardes, 3 marches de 16 images, 3 passages d'un axe à l'autre =====
 function M.clipAxes(vieux, bcl, prise) -- bcl : avec le bouclier (bras gauche, et place du bouclier dans la main)
 	local dirs = { "GAUCHE", "DROITE", "HAUT" }
@@ -337,15 +378,16 @@ local function brasCourse(v, R, L, poign, deh)
 	return v
 end
 local function brasDePhase(ph, k)
-	local a, b, h = math.cos(2 * math.pi * (ph - .02)), math.cos(2 * math.pi * (ph - .05)), math.cos(4 * math.pi * (ph - .13))
-	return { -6 - 26 * k * b, 82 + 9 * b + 3 * h, 14, 4 }, { 2 + 40 * k * a, 94 + 12 * a + 3 * h, 13, 10 + 8 * a }
+	local a, b, h = math.cos(2 * math.pi * (ph - .03)), math.cos(2 * math.pi * (ph - .07)), math.cos(4 * math.pi * (ph - .14))
+	return { -9 - 29 * k * b, 86 + 8 * b + 3 * h, 10, 1 }, { -4 + 41 * k * a, 92 + 15 * a + 3 * h, 9, 8 + 8 * a }, 17 - 13 * b, 8 -- le poignet amortit : la lame hoche moins que l'avant-bras
 end
-local APPUI, Z0 = .24, -.94
+local APPUI, Z0 = .22, -.88 -- 27/12 : foulée de 12 studs, bassin haut, la jambe se tend à la poussée (course7.py)
 local function jambesDe(foulee, amp)
 	local z1 = Z0 + APPUI * foulee
-	return periodique({ 0, Z0, APPUI * .33, Z0 + APPUI * .33 * foulee, APPUI * .67, Z0 + APPUI * .67 * foulee, APPUI, z1, .33, z1 + .22, .45, 1.30, .57, .42, .70, -.72, .83, -1.36, .93, -1.22 }),
-		periodique({ 0, 0, APPUI * .5, 0, APPUI * .8, .04, APPUI, .30, .33, .72, .45, 1.12 * amp, .57, 1.02 * amp, .70, .74 * amp, .83, .36, .93, .10 }),
-		periodique({ 0, 7, .05, 0, APPUI * .5, 0, APPUI * .8, -16, APPUI, -40, .33, -62, .45, -60, .57, -34, .70, -4, .83, 12, .93, 12 })
+	local function m(u) return Z0 + u * foulee end
+	return periodique({ 0, Z0, APPUI * .3, m(APPUI * .3), APPUI * .6, m(APPUI * .6), APPUI * .8, m(APPUI * .8) - .10, APPUI, z1 - .42, .30, 1.60, .40, 1.32, .52, .50, .64, -.40, .76, -.94, .87, -1.10, .94, -1.03 }),
+		periodique({ 0, 0, APPUI * .3, 0, APPUI * .55, .02, APPUI * .8, .19, APPUI, .46, .30, .84 * amp, .40, 1.14 * amp, .52, 1.14 * amp, .64, .92 * amp, .76, .60, .87, .30, .94, .11 }),
+		periodique({ 0, 6, APPUI * .22, 0, APPUI * .5, 0, APPUI * .8, -24, APPUI, -52, .30, -74, .40, -78, .52, -58, .64, -32, .76, -6, .86, 11, .94, 12 })
 end
 local function bouclierCourse(v, U, ph)
 	local c1, s1 = math.cos(2 * math.pi * ph), math.sin(2 * math.pi * ph)
@@ -354,19 +396,19 @@ local function bouclierCourse(v, U, ph)
 end
 local function foulee(long, ca, by, amp, k, U) -- valeurs des courbes à la phase ph (sans les bras)
 	local Z, Y, P = jambesDe(long, amp)
-	local H = periodique({ .09, by - .05, .34, by + .09, .59, by - .05, .84, by + .09 })
+	local H = periodique({ .10, by - .12, .36, by + .06, .60, by - .12, .86, by + .06 })
 	return function(ph)
 		local function S(d) return math.cos(2 * math.pi * (ph - d)) end
 		local v = plein({})
-		v.by, v.bz, v.bx = H(ph % 1), -.10, .05 * S(.12)
+		v.by, v.bz, v.bx = H(ph % 1), -.06 + .03 * math.cos(4 * math.pi * (ph - .30)), .045 * S(.11)
 		for c, d in pairs({ r = 0, l = .5 }) do
 			local q = (ph - d) % 1
-			v[c .. "x"], v[c .. "l"] = c == "r" and .26 or -.26, c == "r" and -7 or 7
+			v[c .. "x"], v[c .. "l"] = c == "r" and .23 or -.23, c == "r" and -4 or 4
 			v[c .. "z"], v[c .. "y"], v[c .. "p"] = Z(q), math.max(0, Y(q)), P(q)
 		end
-		v.ba, v.bb, v.bc = ca * .55, -2.5 * S(.12), 8 * S(0)
-		v.ca, v.cb, v.cc = ca + 1.6 * math.cos(4 * math.pi * (ph - .10)), 2 * S(.12), -2 - 13 * S(.02)
-		v.na, v.nc = ca * .30, -1
+		v.ba, v.bb, v.bc = ca * .55, -3.2 * S(.11), 10 * S(-.02)
+		v.ca, v.cb, v.cc = ca + 1.8 * math.cos(4 * math.pi * (ph - .12)), 2.2 * S(.11), -1 - 16 * S(.03)
+		v.na, v.nc = ca * .22, 0
 		return bouclierCourse(v, U, ph)
 	end, function(ph) return brasDePhase(ph, k) end, H, Z, Y, P
 end
@@ -377,14 +419,14 @@ function M.course(n)
 		for i = 0, n - 1 do frames[i + 1] = pose(brasCourse(base(i / n), bras2(i / n))) end
 		return { f = frames, n = n, c = { stride = long, plein = true } }
 	end
-	return cycle(9.6, -17, -.40, 1, 1, DB.course), cycle(10, -23, -.44, 1.04, 1.1, DB.sprint)
+	return cycle(12, -12.5, -.12, 1, 1, DB.course), cycle(12.8, -17, -.16, 1.05, 1.1, DB.sprint)
 end
 -- ===== SAUT EN COURANT : la foulée qui s'envole. appel : dernier appui (cycle) ; saut : 0 = le pied quitte le sol, 1 = l'autre pied se pose ; amorti : les jambes plient, la foulée reprend =====
 function M.sautCourse()
-	local by, ca = -.40, -17
-	local base, bras2, H, Z, Y, P = foulee(9.6, ca, by, 1, 1, DB.course)
+	local by, ca = -.12, -12.5
+	local base, bras2, H, Z, Y, P = foulee(12, ca, by, 1, 1, DB.course)
 	local function rail(...) return courbe({ ... }) end
-	local AB, AC = rail(0, 0, .10, -.13, .17, -.05, .24, .12, .36, .04, .5, 0), rail(0, 0, .10, -2, .24, 7, .5, 0)
+	local AB, AC = rail(0, 0, .09, -.13, .16, -.05, APPUI, .12, .35, .04, .5, 0), rail(0, 0, .09, -2, APPUI, 5, .5, 0)
 	local R = { appel = { f = {}, n = 32 } }
 	for i = 0, 31 do
 		local ph = i / 32
@@ -392,29 +434,29 @@ function M.sautCourse()
 		v.by += AB(ph % .5) v.ca += AC(ph % .5)
 		R.appel.f[i + 1] = pose(brasCourse(v, bras2(ph)))
 	end
-	local Lz, Ly, Lp = rail(0, -.98, .30, -1.22, .62, -1.52, .86, -1.36, 1, -.94), rail(0, .66, .30, 1.22, .62, .98, .86, .36, 1, 0), rail(0, 0, .30, -12, .62, 8, .86, 14, 1, 7)
-	local Tz, Ty, Tp = rail(0, Z(.24), .22, 1.66, .52, 1.52, .80, 1.24, 1, Z(.5)), rail(0, Y(.24), .22, .62, .52, 1.02, .80, 1.14, 1, Y(.5)), rail(0, P(.24), .22, -58, .52, -66, .80, -58, 1, P(.5))
-	local By, Ca = rail(0, H(.24) + .12, .25, -.10, .55, -.14, .85, -.24, 1, H(.5)), rail(0, -10, .35, -5, .65, -9, 1, -20)
+	local Lz, Ly, Lp = rail(0, Z(.5 + APPUI), .30, -1.05, .62, -1.36, .86, -1.22, 1, Z0), rail(0, Y(.5 + APPUI), .30, 1.05, .62, .92, .86, .36, 1, 0), rail(0, P(.5 + APPUI), .30, -8, .62, 8, .86, 13, 1, 6)
+	local Tz, Ty, Tp = rail(0, Z(APPUI), .22, 1.60, .52, 1.44, .80, 1.02, 1, Z(.5)), rail(0, Y(APPUI), .22, .74, .52, 1.06, .80, 1.16, 1, Y(.5)), rail(0, P(APPUI), .22, -66, .52, -72, .80, -66, 1, P(.5))
+	local By, Ca = rail(0, H(APPUI) + .12, .25, .06, .55, .03, .85, -.08, 1, H(.5)), rail(0, ca + 5, .35, -4, .65, -7, 1, ca - 1)
 	for _, cote in ipairs({ "D", "G" }) do -- D : le pied droit pousse
 		local S, A = { f = {}, n = 25 }, { f = {}, n = 17 }
 		for i = 0, 24 do
 			local u = i / 24
-			local ph, e = .24 + .26 * u, math.sin(math.pi * u) ^ 2
+			local ph, e = APPUI + (.5 - APPUI) * u, math.sin(math.pi * u) ^ 2
 			local b, v, c = base(ph), plein({}), Ca(u)
-			v.by, v.bz, v.bx = By(u), -.10 - .04 * e, b.bx * (1 - e)
+			v.by, v.bz, v.bx = By(u), b.bz * (1 - e) - .10 * e, b.bx * (1 - e)
 			local t, l = cote == "D" and "r" or "l", cote == "D" and "l" or "r"
 			v[t .. "z"], v[t .. "y"], v[t .. "p"], v[l .. "z"], v[l .. "y"], v[l .. "p"] = Tz(u), Ty(u), Tp(u), Lz(u), Ly(u), Lp(u)
-			v.rx, v.lx, v.rl, v.ll = .26, -.26, -7, 7
+			v.rx, v.lx, v.rl, v.ll = .23, -.23, -4, 4
 			v.ba, v.bb, v.bc, v.ca, v.cb, v.cc = c * .5, b.bb * (1 - e), b.bc - 3 * e, c, b.cb * (1 - e), b.cc + 4 * e
-			v.na, v.nc = c * .3 - 3 * e, -1
+			v.na, v.nc = c * .22 - 3 * e, 0
 			if cote == "G" then
-				v.bx, v.bb, v.bc, v.cb, v.cc = -v.bx, -v.bb, -v.bc, -v.cb, -4 - v.cc
+				v.bx, v.bb, v.bc, v.cb, v.cc = -v.bx, -v.bb, -v.bc, -v.cb, -2 - v.cc
 				ph += .5
 			end
-			local r, g = bras2(ph)
+			local r, g, pg = bras2(ph)
 			local s = math.sin(math.pi * u)
 			bouclierCourse(v, DB.course, ph)
-			S.f[i + 1] = pose(brasCourse(v, { r[1] + 8 * s, r[2] - 6 * s, r[3] + 13 * s, r[4] - 8 * s }, { g[1] + 10 * s, g[2] - 22 * s, g[3] + 20 * s, g[4] - 14 * s }, 16 + 6 * s, 10 + 4 * s))
+			S.f[i + 1] = pose(brasCourse(v, { r[1] + 8 * s, r[2] - 6 * s, r[3] + 13 * s, r[4] - 8 * s }, { g[1] + 10 * s, g[2] - 22 * s, g[3] + 20 * s, g[4] - 14 * s }, pg + 6 * s, 8 + 4 * s))
 		end
 		for i = 0, 16 do
 			local q = i / 16
@@ -422,8 +464,8 @@ function M.sautCourse()
 			local ph = .5 + .5 * q + (cote == "G" and .5 or 0)
 			local v = base(ph % 1)
 			v.by -= .24 * w v.ca -= 7 * w v.ba -= 3 * w v.na += 4 * w
-			local r, g = bras2(ph)
-			A.f[i + 1] = pose(brasCourse(v, { r[1] - 4 * w, r[2] - 10 * w, r[3] + 3 * w, r[4] }, { g[1] - 6 * w, g[2] - 14 * w, g[3] + 5 * w, g[4] }))
+			local r, g, pg = bras2(ph)
+			A.f[i + 1] = pose(brasCourse(v, { r[1] - 4 * w, r[2] - 10 * w, r[3] + 3 * w, r[4] }, { g[1] - 6 * w, g[2] - 14 * w, g[3] + 5 * w, g[4] }, pg, 8))
 		end
 		R["saut" .. cote], R["amorti" .. cote] = S, A
 	end

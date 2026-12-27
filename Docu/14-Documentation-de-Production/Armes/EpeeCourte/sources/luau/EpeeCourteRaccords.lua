@@ -166,6 +166,13 @@ function M.horsGarde(s, act, p, adur, pose, w, bo, char, now)
 	act.ecW = not act.ecHors and (p > .3 and 1 or w) or act.ecLie and 1 or EC.doux(p * adur / d0)
 	return pose, math.min(act.ecW, bas > .5 and EC.doux((1 - p) * adur / d1) or math.clamp((1 - p) / bo, 0, 1))
 end
+-- coup bloqué ou paré : réaction dessinée depuis la pose affichée à l'instant du choc (droite, gauche, haut ; les autres gestes gardent le rebond commun)
+function M.choc(act, quoi, now, axe, dur, memo)
+	if not act or not ok(act.anim) or not AXES[act.anim.epeeCourte] then return end
+	memo = memo or { v = etat(act, now).v, nom = act.anim.epeeCourte, t = tClip(act.anim, math.min((now - act.start) / duree(act), 1)), vers = (act.ecBas or 0) > .5 and "REPOS" or AXES[axe] and axe or EC.gardeDe(act.anim.epeeCourte) }
+	local K, d = EC.choc(memo.v, memo.nom, memo.t, quoi, dur, memo.vers)
+	if K then return { dur = d, keys = K, cfKeys = true, blendIn = .001, blendOut = .15, bond = true, reactionEpee = true }, memo end
+end
 function M.fin(act)
 	if act.ecRet then return math.max(1, (act.ecRet.t0 + act.ecRet.p.T - act.start) / duree(act)) end
 	return act.ecDest and 1 + .18 / duree(act) or 1
