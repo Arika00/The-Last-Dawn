@@ -71,6 +71,18 @@ Suite (27/12, soir), film `revue/refonte/enchainements_et_reactions.mp4` :
 - Limites : coup haut arrêté avant 0,40 s, l'avant-bras tourne d'un coup (il touche vers 0,52 s en jeu). Paré à gauche : le bras gauche part un peu vite. Non testé : deux joueurs, sprint avec bouclier.
 - Retour en arrière : `ServerStorage.Sauvegardes.avant_epee_refonte`.
 
+## Revue face au Centurion en vidéo (27/12, 22 h 30)
+
+Première fois que la référence est regardée en vidéo (avant : textes seulement). Vidéos YouTube `89djK-UJUHU` (coups, 19,1 à 21,7 s) et `NKUGSlmgK48` (course, 365 s). Lecture à l'œil, caméra mobile. Images : `revue/refonte/revue_mes_trois_coups.jpg`, `revue_course.jpg`.
+
+| | Droite | Gauche | Haut | Estoc | E | Deux clics |
+| --- | --- | --- | --- | --- | --- | --- |
+| Descente de la tête (studs, sur 4,6) | 0,20 | 0,20 | 0,34 | 0,49 | 0,46 | 0,62 |
+| Inclinaison max du buste | 17° | 12° | 18° | 23° | 23° | 24° |
+| Rotation du buste | 112° | 102° | 44° | 135° | 119° | 169° |
+
+Constat : le corps bouge trop peu dans les trois coups. Centurion : la tête descend d'environ 15 % à un tiers de sa taille, le buste plonge et montre le dos, il reste bas après l'impact. Gauche : lame cachée par le corps de 0,13 à 0,42 s à la caméra du joueur. Gardes : lame à 62-74°, main haute (Centurion : main à la hanche, lame basse vers l'ennemi). Course : lame dressée à 38-60°, roulis 5° (Centurion : lame basse le long de la cuisse, épaules qui roulent). Note revue : 70/100.
+
 ## Audit de posture (27/12)
 
 Images : `revue/posture_avant.jpg`, `revue/posture_apres.jpg`. Mesures dans Blender (`posture.py`) : équilibre, genoux, buste, torsion, regard, coudes. Les planches `coup_*.jpg` datent d'avant cette passe. E, estoc et sons non modifiés.
