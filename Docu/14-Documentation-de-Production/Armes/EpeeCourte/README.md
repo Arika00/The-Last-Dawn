@@ -38,6 +38,22 @@ maintenant ce poids en 0,12 s, la suite part de la lame affichée (et non du ret
 
 Le milieu garde un départ très sec du coude droit (19 à 20° d'accélération sur une image à l'extension) : c'est la vitesse de l'estoc, pas une coupure.
 
+## Refonte des trois coups et de la course (27/12) — PROPOSITION, pas encore en jeu
+
+En attente de validation. Images, film et fichier Blender : `revue/refonte/`. Sources : `sources/blender/refonte/`.
+
+| Coup | Geste | Portée dans Blender (version en jeu) | Pic de vitesse de la pointe |
+| --- | --- | --- | --- |
+| Droite | taille diagonale, haut droit vers bas gauche | 4,88 (4,77) | 0,458 s |
+| Gauche | revers des côtes basses au haut du torse | 4,66 (4,59) | 0,425 s |
+| Haut | abattage dans l'axe, coude sous la main | 4,91 (4,87) | 0,454 s |
+
+Durée 0,90 s et fenêtre de dégâts 0,36-0,51 s inchangées. Pendant le coup : poignet 20° au plus, tranchant à moins de 12° de la trajectoire de 0,40 à 0,50 s, aucun contact lame ou avant-bras avec le corps, équilibre au-dessus des appuis. Ordre des pics : poids 0,37 s, bassin 0,38, buste 0,40, coude et main 0,42 à 0,45, pointe.
+
+Course : foulée 12 studs au lieu de 9,6 (3 pas/s au lieu de 3,75 à 18 studs/s), bassin plus haut, genou qui se tend à la poussée, épaules qui tournent contre le bassin.
+
+Reste : garde gauche (poignet 59°), enchaînements, bouclier, réactions aux impacts, départ de course, intégration.
+
 ## Audit de posture (27/12)
 
 Images : `revue/posture_avant.jpg`, `revue/posture_apres.jpg`. Mesures dans Blender (`posture.py`) : équilibre, genoux, buste, torsion, regard, coudes. Les planches `coup_*.jpg` datent d'avant cette passe. E, estoc et sons non modifiés.
