@@ -38,9 +38,9 @@ maintenant ce poids en 0,12 s, la suite part de la lame affichée (et non du ret
 
 Le milieu garde un départ très sec du coude droit (19 à 20° d'accélération sur une image à l'extension) : c'est la vitesse de l'estoc, pas une coupure.
 
-## Refonte des trois coups et de la course (27/12) — PROPOSITION, pas encore en jeu
+## Refonte des trois coups et de la course (27/12) — EN JEU
 
-En attente de validation. Images, film et fichier Blender : `revue/refonte/`. Sources : `sources/blender/refonte/`.
+Installée dans Studio le 27/12 au soir. Images, film et fichier Blender : `revue/refonte/`. Sources : `sources/blender/refonte/`.
 
 | Coup | Geste | Portée dans Blender (version en jeu) | Pic de vitesse de la pointe |
 | --- | --- | --- | --- |
@@ -52,16 +52,24 @@ Durée 0,90 s et fenêtre de dégâts 0,36-0,51 s inchangées. Pendant le coup :
 
 Course : foulée 12 studs au lieu de 9,6 (3 pas/s au lieu de 3,75 à 18 studs/s), bassin plus haut, genou qui se tend à la poussée, épaules qui tournent contre le bassin.
 
-Suite (27/12, soir), toujours en attente de validation, film `revue/refonte/enchainements_et_reactions.mp4` :
+Suite (27/12, soir), film `revue/refonte/enchainements_et_reactions.mp4` :
 
 - **Gardes** (`cc.py`) : poignet gauche 59° -> 21°, droite 47° -> 28°, haut 33° inchangé ; main à la même place, lame un peu plus droite.
 - **Enchaînements** (`trans8.py`) : tous les liens recalculés. Lien donné à temps : poignet 28° au plus ; clic très tardif : 40 à 51° pendant 2 à 4 images. Lame dans le corps : 0,08 stud au plus (deux clics vers gauche ou droite).
 - **Bouclier** (`bcl_coups.py`, `bcl_liens.py`) : bras gauche refait pour les trois coups.
 - **Réactions de l'attaquant** (`chocs8.py`) : calculées depuis la pose à l'instant du choc. Bloqué 0,46 s, paré 0,95 s (étourdi) ou 0,55 s. Vérifiées pour un choc entre 0,375 et 0,505 s : poignet 33° au plus. Coup haut arrêté avant 0,40 s : le bras saute, à borner à l'intégration.
 
-**Déjà dans Studio** : `Locomotion.CorpsV9`, épée d'armes seulement : le buste ne s'incline plus de côté au départ, seulement dans un virage déjà lancé (0° au lieu de 7,5° pour un départ à 90°, simulation du module, pas encore vu en jeu). Sauvegarde `ServerStorage.Sauvegardes.avant_epee_refonte`.
+### Intégration et essais en jeu (27/12, soir)
 
-Reste : intégration (courbes, gardes, réactions, foulée de 12 studs dans `Locomotion`), essais en jeu.
+- Modules : `EpeeCourteCourbes`, `EpeeCourteCle`, `EpeeCourteBouclier`, `EpeeCourteChocs` (nouveau) dans `ReplicatedStorage.Combat` ; `CombatClient.EpeeCourteRaccords`. Deux ajouts dans `CombatClient` : `rebondLame` et l'événement `Parry`. `Locomotion` : foulée propre à l'épée courte, phases du saut en course (0,22). `Locomotion.CorpsV9` : pas d'inclinaison de côté au départ.
+- Corrigé pendant les essais : garde non tenue, la lame revient au port de repos ; les réactions n'étaient réglées que pour le retour en garde (poignet 79°). Second réglage `r1`, `r2`, tous les chocs de 0,37 à 0,56 s, et réaction affichée tout de suite au lieu d'être mélangée 0,16 s avec le repos. Maximum en jeu : 46°.
+- Coups et 21 enchaînements : aucun contact avec le corps, aucun à-coup du bras droit. Clics au hasard : 84 s arme basse, 84 s en garde (poignet 65° une fois), 56 s avec bouclier (86° une fois, changement de coup très tardif), 22 s à 31 images/s.
+- Bouclier : aucun contact dans les trois coups ; deux clics, 0,08 stud.
+- Course à 18 studs/s, sprint, deux sauts lancés, demi-tours : corps incliné de 8° au plus au départ de côté.
+- Portée (cible immobile, au pas de 0,15 stud) : droite et haut entre 6,00 et 6,15 (avant 5,96 et 5,88), gauche entre 5,70 et 5,85 (5,53). Estoc, non modifié, dans la même mesure : 6,15 (5,98). Dégâts 12,4 et durée 0,90 s inchangés.
+- Blocages et parades réels contre le bot d'entraînement : la réaction part bien.
+- Limites : coup haut arrêté avant 0,40 s, l'avant-bras tourne d'un coup (il touche vers 0,52 s en jeu). Paré à gauche : le bras gauche part un peu vite. Non testé : deux joueurs, sprint avec bouclier.
+- Retour en arrière : `ServerStorage.Sauvegardes.avant_epee_refonte`.
 
 ## Audit de posture (27/12)
 

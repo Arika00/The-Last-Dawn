@@ -33,6 +33,7 @@ def cles(c,tc,quoi,dur=None):
 def choc(c,tc,quoi,dur=None,bo=None):
     dur,T,K=cles(c,tc,quoi,dur); F={q:piste([(t,v[q]) for t,v in zip(T,K)]) for q in PISTES}; b=BO.get('%s_%s'%(quoi,c.nom),[{},{}]) if bo is None else bo
     return dur,lambda t:{q:float(f(min(max(t,0),dur)))+b[0].get(q,0)*w1(t,dur)+b[1].get(q,0)*w2(t,dur) for q,f in F.items()}
+ITS=20000
 TC=(.375,.41,.44,.47,.505)
 def go(a):
     import trans8 as TR; from bras7 import Lb,a_,ptr,KB; import ctypes as Ct
@@ -45,7 +46,7 @@ def go(a):
                 for k in KB: m=F[k]; bm+=[m[i][k2] for i in range(3) for k2 in range(3)]+list(m.translation)
     P.arr=[a_(x) for x in(ba,w,ch,sh,bm,[[BOX[k][j]/2 for j in range(3)] for k in KB])]; P.ln=np.array(ln,np.int32); p=TR.RR(); p.nc=len(ln); p.nb=len(KB); p.nx=18; p.len=P.ln.ctypes.data_as(Ct.POINTER(Ct.c_int)); p.base,p.w,p.chest,p.sh,p.boxm,p.boxh=[ptr(x) for x in P.arr]
     for i in range(9): p.GI[i]=GI[i//3][i%3]
-    p.ech=ptr(TR.ECH); p.limp=28; p.cy=.12; P.p=p; z=np.zeros(18); c0=P.ev(z); R=[P.ch(z,20000,sd) for sd in range(1,6)]; b=min(R,key=lambda r:r[0]); return quoi,n,round(c0[0],1),c0[1].round(1).tolist(),round(b[0],2),b[2].round(2).tolist(),[{q:round(float(x),3) for q,x in zip(TR.V9,b[1][o:o+9])} for o in(0,9)]
+    p.ech=ptr(TR.ECH); p.limp=28; p.cy=.12; P.p=p; z=np.zeros(18); c0=P.ev(z); R=[P.ch(z,ITS,sd) for sd in range(1,6)]; b=min(R,key=lambda r:r[0]); return quoi,n,round(c0[0],1),c0[1].round(1).tolist(),round(b[0],2),b[2].round(2).tolist(),[{q:round(float(x),3) for q,x in zip(TR.V9,b[1][o:o+9])} for o in(0,9)]
 if __name__=='__main__':
     import sys; from multiprocessing import Pool
     if 'opt' in sys.argv:

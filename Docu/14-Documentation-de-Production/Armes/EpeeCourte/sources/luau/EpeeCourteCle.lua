@@ -297,14 +297,16 @@ function M.choc(v0, nom, tc, quoi, dur, vers) -- vers : garde (ou REPOS) où la 
 		for i, x in ipairs(T) do t[#t + 1] = x t[#t + 1] = C[i][q] end
 		F[q] = courbe(t)
 	end
+	local b1, b2 = E.b1, E.b2
+	if vers == "REPOS" then b1, b2 = E.r1, E.r2 end
 	local n, K = math.round(dur * 60) + 1, {}
 	for i = 0, n - 1 do
 		local t, v = i / (n - 1) * dur, {}
 		for q, f in pairs(F) do v[q] = f(t) end
 		local w1 = t < .6 * dur and math.sin(math.pi * t / (.6 * dur)) ^ 2 or 0
 		local w2 = t > .3 * dur and math.sin(math.pi * (t - .3 * dur) / (.7 * dur)) ^ 2 or 0
-		for q, x in pairs(E.b1) do v[q] += x * w1 end
-		for q, x in pairs(E.b2) do v[q] += x * w2 end
+		for q, x in pairs(b1) do v[q] += x * w1 end
+		for q, x in pairs(b2) do v[q] += x * w2 end
 		K[i + 1] = { i / (n - 1), {}, "lin", cf = avecPrise(pose(v)) }
 	end
 	return K, dur
