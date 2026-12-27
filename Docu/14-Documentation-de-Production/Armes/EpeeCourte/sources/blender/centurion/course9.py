@@ -18,12 +18,12 @@ def lame_basse(o,R,L,el,ouv,X):   # la lame descend le long de la cuisse droite,
     m,f=main_bras(-1,*L); o['gx'],o['gy'],o['gz']=Vector((-.8125,1.3125,0))+m; o['cl'],o['ci']=-1.1,.75
     return o
 S=lambda t,d=0:math.cos(2*math.pi*(t-d))
-PRISE=dict(cr=-.10,ce=-.74,ro=-72.4,pr=38.2)
+PRISE=dict(cr=-.43,ce=1.17,ro=-100.4,pr=0)
 def bras_de(ph,k=1.0):   # coudes serrés, bras de l'épée bas et compact ; le bras libre pompe
     a=S(ph,.03); b=S(ph,.07); h=math.cos(4*math.pi*(ph-.14))
     R=(-20-20*k*b,58+8*b+3*h,13,2); L=(-6+42*k*a,96+15*a+3*h,10,8+8*a)
     return R,L,(-34-13*b+3*h,180+0*b)
-PSI=[-8,-7.9]
+PSI=[-2.5,-4.4]
 def cycle(foulee,ca,by,amp=1.0,k=1.0):
     P=jambes(foulee,amp); H=per((.10,by-.12),(.36,by+.06),(.60,by-.12),(.86,by+.06))
     def v(ph):

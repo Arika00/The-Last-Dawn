@@ -326,7 +326,7 @@ function M.clipAxes(vieux, bcl, prise) -- bcl : avec le bouclier (bras gauche, e
 		local o, t = pose(v), table.create(16)
 		for q, jn in ipairs(JN) do t[q] = o[jn] end
 		if bcl then t[7], t[8], t[9], t[17] = o.BS, o.BE, o.BW, prise end
-		t[16] = GRIP -- la prise des gestes : l'ancienne garde inclinait l'épée de 25° dans le poing, elle sautait au départ d'un coup
+		t[16] = GRIP * CFrame.Angles(0, 0, rad(v.pr)) -- la prise des gestes, avec l'inclinaison de l'épée dans le poing : l'ancienne garde inclinait l'épée de 25° dans le poing, elle sautait au départ d'un coup
 		c[i] = t
 	end
 	for q, d in ipairs(dirs) do
@@ -359,29 +359,19 @@ local function mainBras(cote, sw, co, ouv, ren)
 	local a, b = math.sin(e) * math.cos(r), -math.cos(e) * math.cos(r)
 	return V(cote * (math.sin(o) - .9375 * math.sin(r)), -math.cos(s) * math.cos(o) + .9375 * b, -math.sin(s) - .9375 * a), V(-cote * math.sin(r), b, -a)
 end
-local function brasCourse(v, R, L, poign, deh)
-	poign, deh = rad(poign or 16), rad(deh or 10)
-	local chest = rot(v.ca, v.cb, v.cc)
-	local B = CF(v.bx, v.by, v.bz) * chest
-	local m, f = mainBras(1, R[1], R[2], R[3], R[4])
-	local p = B * (V(.8125, 1.3125, 0) + m)
-	v.px, v.py, v.pz = p.X, p.Y, p.Z
-	f = chest:VectorToWorldSpace(f).Unit
-	local lat = (chest.RightVector * .35 + V(.65, 0, 0)).Unit
-	local n = lat:Cross(f).Unit
-	if n.Y <= 0 and f.Y <= .99 then n = -n end
-	local d = n * math.cos(poign) + f * math.sin(poign)
-	d = (d * math.cos(deh) + lat * math.sin(deh)).Unit
-	v.th, v.psi = deg(math.asin(math.clamp(d.Y, -1, 1))), deg(math.atan2(-d.X, -d.Z))
-	v.cr, v.ce, v.pr = -1.3, -.7, 0
-	m = mainBras(-1, L[1], L[2], L[3], L[4])
+-- 27/12, d'après la vidéo du Centurion : coudes serrés, la lame descend le long de la cuisse droite, pointe en bas (course9.py)
+local function brasCourse(v, R, L, th, psi)
+	local B = CF(v.bx, v.by, v.bz) * rot(v.ca, v.cb, v.cc)
+	local p = B * (V(.8125, 1.3125, 0) + mainBras(1, R[1], R[2], R[3], R[4]))
+	v.px, v.py, v.pz, v.th, v.psi = p.X, p.Y, p.Z, th, psi
+	v.cr, v.ce, v.ro, v.pr = -.43, 1.17, -100.4, 0
+	local m = mainBras(-1, L[1], L[2], L[3], L[4])
 	v.gx, v.gy, v.gz, v.cl, v.ci = -.8125 + m.X, 1.3125 + m.Y, m.Z, -1.1, .75
-	v.ro = pose(v, true)
 	return v
 end
 local function brasDePhase(ph, k)
 	local a, b, h = math.cos(2 * math.pi * (ph - .03)), math.cos(2 * math.pi * (ph - .07)), math.cos(4 * math.pi * (ph - .14))
-	return { -9 - 29 * k * b, 86 + 8 * b + 3 * h, 10, 1 }, { -4 + 41 * k * a, 92 + 15 * a + 3 * h, 9, 8 + 8 * a }, 17 - 13 * b, 8 -- le poignet amortit : la lame hoche moins que l'avant-bras
+	return { -20 - 20 * k * b, 58 + 8 * b + 3 * h, 13, 2 }, { -6 + 42 * k * a, 96 + 15 * a + 3 * h, 10, 8 + 8 * a }, -34 - 13 * b + 3 * h, -2.5 - 4.4 * b
 end
 local APPUI, Z0 = .22, -.88 -- 27/12 : foulée de 12 studs, bassin haut, la jambe se tend à la poussée (course7.py)
 local function jambesDe(foulee, amp)
@@ -408,8 +398,8 @@ local function foulee(long, ca, by, amp, k, U) -- valeurs des courbes à la phas
 			v[c .. "x"], v[c .. "l"] = c == "r" and .23 or -.23, c == "r" and -4 or 4
 			v[c .. "z"], v[c .. "y"], v[c .. "p"] = Z(q), math.max(0, Y(q)), P(q)
 		end
-		v.ba, v.bb, v.bc = ca * .55, -3.2 * S(.11), 10 * S(-.02)
-		v.ca, v.cb, v.cc = ca + 1.8 * math.cos(4 * math.pi * (ph - .12)), 2.2 * S(.11), -1 - 16 * S(.03)
+		v.ba, v.bb, v.bc = ca * .55, -4.5 * S(.11), 10 * S(-.02)
+		v.ca, v.cb, v.cc = ca + 1.8 * math.cos(4 * math.pi * (ph - .12)), 7.5 * k * S(.09), -1 - 19 * S(.03)
 		v.na, v.nc = ca * .22, 0
 		return bouclierCourse(v, U, ph)
 	end, function(ph) return brasDePhase(ph, k) end, H, Z, Y, P
@@ -421,11 +411,11 @@ function M.course(n)
 		for i = 0, n - 1 do frames[i + 1] = pose(brasCourse(base(i / n), bras2(i / n))) end
 		return { f = frames, n = n, c = { stride = long, plein = true } }
 	end
-	return cycle(12, -12.5, -.12, 1, 1, DB.course), cycle(12.8, -17, -.16, 1.05, 1.1, DB.sprint)
+	return cycle(12, -16, -.14, 1, 1, DB.course), cycle(12.8, -21, -.19, 1.05, 1.1, DB.sprint)
 end
 -- ===== SAUT EN COURANT : la foulée qui s'envole. appel : dernier appui (cycle) ; saut : 0 = le pied quitte le sol, 1 = l'autre pied se pose ; amorti : les jambes plient, la foulée reprend =====
 function M.sautCourse()
-	local by, ca = -.12, -12.5
+	local by, ca = -.14, -16
 	local base, bras2, H, Z, Y, P = foulee(12, ca, by, 1, 1, DB.course)
 	local function rail(...) return courbe({ ... }) end
 	local AB, AC = rail(0, 0, .09, -.13, .16, -.05, APPUI, .12, .35, .04, .5, 0), rail(0, 0, .09, -2, APPUI, 5, .5, 0)
@@ -455,10 +445,10 @@ function M.sautCourse()
 				v.bx, v.bb, v.bc, v.cb, v.cc = -v.bx, -v.bb, -v.bc, -v.cb, -2 - v.cc
 				ph += .5
 			end
-			local r, g, pg = bras2(ph)
+			local r, g, th, psi = bras2(ph)
 			local s = math.sin(math.pi * u)
 			bouclierCourse(v, DB.course, ph)
-			S.f[i + 1] = pose(brasCourse(v, { r[1] + 8 * s, r[2] - 6 * s, r[3] + 13 * s, r[4] - 8 * s }, { g[1] + 10 * s, g[2] - 22 * s, g[3] + 20 * s, g[4] - 14 * s }, pg + 6 * s, 8 + 4 * s))
+			S.f[i + 1] = pose(brasCourse(v, { r[1] + 8 * s, r[2] - 6 * s, r[3] + 13 * s, r[4] - 8 * s }, { g[1] + 10 * s, g[2] - 22 * s, g[3] + 20 * s, g[4] - 14 * s }, th + 10 * s, psi))
 		end
 		for i = 0, 16 do
 			local q = i / 16
@@ -466,8 +456,8 @@ function M.sautCourse()
 			local ph = .5 + .5 * q + (cote == "G" and .5 or 0)
 			local v = base(ph % 1)
 			v.by -= .24 * w v.ca -= 7 * w v.ba -= 3 * w v.na += 4 * w
-			local r, g, pg = bras2(ph)
-			A.f[i + 1] = pose(brasCourse(v, { r[1] - 4 * w, r[2] - 10 * w, r[3] + 3 * w, r[4] }, { g[1] - 6 * w, g[2] - 14 * w, g[3] + 5 * w, g[4] }, pg, 8))
+			local r, g, th, psi = bras2(ph)
+			A.f[i + 1] = pose(brasCourse(v, { r[1] - 4 * w, r[2] - 10 * w, r[3] + 3 * w, r[4] }, { g[1] - 6 * w, g[2] - 14 * w, g[3] + 5 * w, g[4] }, th + 14 * w, psi))
 		end
 		R["saut" .. cote], R["amorti" .. cote] = S, A
 	end

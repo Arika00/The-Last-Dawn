@@ -71,7 +71,7 @@ Suite (27/12, soir), film `revue/refonte/enchainements_et_reactions.mp4` :
 - Limites : coup haut arrêté avant 0,40 s, l'avant-bras tourne d'un coup (il touche vers 0,52 s en jeu). Paré à gauche : le bras gauche part un peu vite. Non testé : deux joueurs, sprint avec bouclier.
 - Retour en arrière : `ServerStorage.Sauvegardes.avant_epee_refonte`.
 
-## Passes d'après le Centurion en vidéo (27/12, 23 h 40) — PROPOSITION, pas en jeu
+## Passes d'après le Centurion en vidéo (27/12) — EN JEU le 28/12
 
 Film `revue/centurion_video/avant_maintenant.mp4`, fichier `epee_centurion.blend`. Sources : `sources/blender/centurion/`.
 
@@ -83,7 +83,19 @@ Film `revue/centurion_video/avant_maintenant.mp4`, fichier `epee_centurion.blend
 | Portée dans Blender | 4,88 -> 5,06 | 4,66 -> 4,66 | 4,91 -> 5,10 |
 
 Corps bas jusqu'à 0,66 s environ. Durée 0,90 s, fenêtre 0,36-0,51 s. Poignet 28° au plus dans les coups, 32° dans les enchaînements des trois coups. Aucun contact lame-corps dans les coups ; dans les liens, avant-bras contre buste 0,21 au plus. Gardes : poignet 14°, main à la hanche (droite, gauche). Course : lame basse, épaules +-7,5°.
-Notes : passe 1 82, passe 2 86, passe 3 88. Reste : liens tardifs avec E, estoc, deux clics (poignet jusqu'à 71°, réglés pour les anciennes gardes), bouclier, réactions, puis intégration.
+Notes : passe 1 82, passe 2 86, passe 3 88.
+
+### Passe 4 et mise en jeu (28/12, nuit)
+
+- Estoc, E et deux clics : clips inchangés. Ils partent des anciennes gardes, gardées sous `VD` et `VH` ; le jeu y passe depuis la garde tenue.
+- Garde droite recalée : le coude était sur un point instable (retournement de 147° à la moindre esquive). Les gestes relatifs restent à 40° au plus dans Blender.
+- Changement de garde : `axes9.py`, poignet 23° au plus (62° avant). Tous les raccords refaits : 54° au plus dans Blender, clics tardifs compris.
+- Bouclier refait pour les trois coups, les raccords, le coup de bouclier et la course.
+- `RaccordDoux` ne prolonge plus l'élan pendant une réaction : le buste partait 40° trop loin et la pointe passait sous le sol.
+- Essais en jeu : 42 combinaisons de gestes (poignet 46° au plus), changements d'axe pendant les coups (37°), réactions garde tenue ou non (37°, pointe à 0,86 stud du sol au moins), course, sprint, deux sauts, bouclier. Clics au hasard : poignet 91° une fois avec bouclier, 79° une fois sans (clics très tardifs).
+- Portée (cible immobile) : droite 6,0, gauche 5,7 à 5,85, haut 6,15 à 6,3 ; avant 6,0 à 6,15, 5,7 à 5,85, 6,0 à 6,15. Dégâts 12,4.
+- Restes : lame contre jambe 0,09 au retour de la droite ; épée contre avant-bras gauche 0,16 avec bouclier ; à-coup du bras gauche (61 à 64°) deux fois avec bouclier. Non testé : deux joueurs, 30 images/s, course avec bouclier.
+- Retour en arrière : `ServerStorage.Sauvegardes.avant_centurion_video`.
 
 ## Revue face au Centurion en vidéo (27/12, 22 h 30)
 

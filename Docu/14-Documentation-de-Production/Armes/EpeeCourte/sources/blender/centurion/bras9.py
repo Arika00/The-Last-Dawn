@@ -43,5 +43,5 @@ if __name__=='__main__':
     with Pool(2) as P: R=P.map(travail,[(n,s,it) for n in noms for s in range(ns)],chunksize=1)
     A=json.load(open(F7)) if os.path.exists(F7) else {}
     for n in noms:
-        L=sorted([r for r in R if r[0]==n],key=lambda r:r[2]); print(n,[(r[1],round(r[2],2),[round(float(z),2) for z in r[4]]) for r in L[:5]]); S=Prob(coup(n,{}),[0,.05,.12,.20,.29,.36,.41,.45,.49,.53,.58,.65,.76,.90],.385,.515,CONTACT[n]); A[n]=S.dico(L[0][3])
+        L=sorted([r for r in R if r[0]==n],key=lambda r:r[2]+.08*max(0,r[4][1]-12)); print(n,[(r[1],round(r[2],2),[round(float(z),2) for z in r[4]]) for r in L[:5]]); S=Prob(coup(n,{}),[0,.05,.12,.20,.29,.36,.41,.45,.49,.53,.58,.65,.76,.90],.385,.515,CONTACT[n]); A[n]=S.dico(L[0][3])
     json.dump(A,open(F7,'w')); print(round(time.time()-t))

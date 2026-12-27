@@ -20,7 +20,7 @@ function M.apply(s, joints, now, dt)
 	local ac = s.action
 	local fixe = s.lo and s.lo.fixe15 or false -- faux : on frappe en marchant, les jambes passent de la marche au geste
 	if ac ~= st.ac or fixe ~= st.fixe then st.ac, st.fixe, st.acT = ac, fixe, now end
-	local permis = not (ac and fixe and now - st.acT > 0.07)
+	local permis = not (ac and (ac.anim.choc or fixe and now - st.acT > 0.07)) -- 28/12 : choc : la réaction part déjà de la pose affichée ; prolonger l'élan emportait le buste de 40° et la pointe dans le sol
 	local neuf = ac and now - st.acT < 0.03 and 0.25 or (ac and not fixe or now - st.acT < 0.2) and 0.6 or 1 -- (0,6 : coup donné en marchant, les jambes passent de la marche au geste) le geste démarre : le pied tenu au sol à côté de sa place (footLock) ne saute pas, même d'un petit écart
 	dt = math.clamp(dt, 1 / 240, 0.05)
 	local f60 = math.clamp(dt * 60, 0.6, 3)

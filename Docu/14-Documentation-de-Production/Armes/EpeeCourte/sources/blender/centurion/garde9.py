@@ -8,6 +8,10 @@ def ev(v,r):
     for k in('Head','UT','LT','LUA','LLA','LH'): s+=10*max(0,max(dedans(p[k],BOX[k],x) for x in pts)+.05)
     for k in('Head','UT','LT'): s+=10*max(0,max(dedans(p[k],BOX[k],x) for x in q))
     s+=sum(abs(v[k]-r[k])*c for k,c in dict(px=1.4,py=1.4,pz=1.4,th=.05,psi=.03).items())+.02*(abs(v['cr'])+abs(v['ce']))+.004*v['pr']; X=p['UT'].inverted()@el; s+=(0 if r is G['GAUCHE'] else 2.5*max(0,X.x-1.10)+1.2*max(0,.10-X.z)+(1.5*max(0,X.y-.05) if r is G['DROITE'] else 0)); return s,w
+def perp(v):   # stabilité du coude : la direction du coude ne doit pas se confondre avec la direction épaule -> main
+    c=v['cr']; ch=rot(v['ca'],v['cb'],v['cc']); h=(ch.to_3x3()@Vector((.74+.5*c-.5*v['ce'],-1+.9*c+.4*v['ce'],.45-.2*c-1.4*v['ce']))).normalized(); p=fkea(pose(v)); u=(p['RLA']@Vector((0,-.45,0))-p['UT']@Vector((.8125,.5625,0))).normalized(); return (h-u*h.dot(u)).length
+_ev=ev
+def ev(v,r): s,w=_ev(v,r); return s+9*max(0,.72-perp(v)),w
 R={}
 for n in('GAUCHE','DROITE','HAUT'):
     best=None
@@ -20,7 +24,7 @@ for n in('GAUCHE','DROITE','HAUT'):
             u['pr']=max(0,min(52,u['pr'])); u['cr']=max(-2.2,min(2.2,u['cr'])); u['ce']=max(-2.2,min(2.2,u['ce'])); d,x=ev(u,r)
             if d<c: c,w,v=d,x,u
         if best is None or c<best[0]: best=(c,w,v)
-    c,w,v=best; print(n,'avant %.0f°'%ev(G[n],G[n])[1],'après %.0f° (%.2f)'%(w,c),{k:(round(G[n][k],2),round(v[k],2)) for k in('px','py','pz','th','psi','ro','pr','cr','ce')}); R[n]={k:round(v[k],3) for k in('px','py','pz','th','psi','ro','pr','cr','ce')}
+    c,w,v=best; print(n,'perp %.2f'%perp(v),'avant %.0f°'%ev(G[n],G[n])[1],'après %.0f° (%.2f)'%(w,c),{k:(round(G[n][k],2),round(v[k],2)) for k in('px','py','pz','th','psi','ro','pr','cr','ce')}); R[n]={k:round(v[k],3) for k in('px','py','pz','th','psi','ro','pr','cr','ce')}
 json.dump(R,open('gardes9.json','w'))
 P=[]; N=[]
 for n in R: P+=[fkea(pose(G[n])),fkea(pose({**G[n],**R[n]}))]; N+=[n+' avant',n+' après']

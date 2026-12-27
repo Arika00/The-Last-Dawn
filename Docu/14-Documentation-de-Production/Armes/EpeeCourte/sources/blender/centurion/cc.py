@@ -112,6 +112,12 @@ G={'DROITE':garde(bx=-.01,by=-.42,bz=.04,ba=-3,bc=-28,ca=-11,cb=0,cc=-26,na=-3,n
 PR=dict(lx=-.46,lz=-.40,ll=-4,rx=.46,rz=.36,rl=-36)
 G['REPOS']=garde(bx=0,by=-.17,bz=.02,ba=-1,bc=-18,ca=-5,cc=-12,na=-3,nc=-2,px=1.22,py=-.62,pz=-.16,th=-9,psi=-5,cr=-.5,gx=-.62,gy=.14,gz=-.70,**PR)
 G['PRETE']=garde(bx=0,by=-.20,bz=.02,ba=-1,bc=-18,ca=-6,cc=-14,na=-3,nc=-2,px=1.10,py=.10,pz=-.78,th=22,psi=-2,gx=-.46,gy=.92,gz=-.98,**PR)
+# gardes d'avant le 27/12 au soir : départ et fin de l'estoc, du E et des deux clics, gardés tels quels (le jeu y passe depuis la garde tenue)
+_V={'DROITE':garde(bx=-.01,by=-.37,bz=.02,ba=-2,bc=-24,ca=-9,cb=0,cc=-18,na=-3,nc=-2,px=1.38,py=.62,pz=-.82,th=62,psi=-34,ro=-33,cr=.5,gx=-.42,gy=1.16,gz=-1.12,**PIEDS),
+   'GAUCHE':garde(bx=-.01,by=-.37,bz=.02,ba=-2,bc=-20,ca=-9,cb=0,cc=4,na=-3,nc=2,px=-.28,py=.74,pz=-1.42,th=62,psi=44,ro=-56,gx=-.86,gy=.56,gz=-.62,cr=1.2,ce=-.2,**PIEDS),
+   'HAUT':garde(bx=-.01,by=-.35,bz=.02,ba=-2,bc=-22,ca=-7,cb=0,cc=-14,na=-3,nc=-1,px=.92,py=1.58,pz=-.86,th=74,psi=-6,gx=-.44,gy=1.10,gz=-1.12,cr=.35,**PIEDS)}
+_V['HAUT']=garde(**{**{k:x for k,x in _V['HAUT'].items() if k!='ro'},'ce':-.3,'cr':.5,'px':1.12})
+G['VD'],G['VH']=_V['DROITE'],_V['HAUT']
 import json as _j, os as _o
 if _o.path.exists('/home/claude/ea9/gardes9.json'):
     for _n,_v in _j.load(open('/home/claude/ea9/gardes9.json')).items(): G[_n].update(_v)
