@@ -10,7 +10,7 @@ Reprise de zéro le 28/12, une étape à la fois. Référence : le Centurion de 
 - `CombatData.ArmingSword` : `tenueDelai` 0,06 (0,2), `tenueEntree` 0,35 (0,3), `tenueTient = true`.
 - `CombatClient` : avec `tenueTient`, la posture reste dessous pendant un coup ou la garde. Avant, le perso se redressait pieds joints pendant 0,4 s avant d'y revenir.
 - Mesures en jeu (poses relevées à 60 images/s) : poignet 21° ; marche, arrêt, course et arrêt de course : aucun saut ; bouclier : aucun contact avec l'épée.
-- Restes : à l'entrée et à la sortie de la garde, les jambes sautent (jusqu'à 33° en une image) ; mesuré identique avant cette étape, à corriger avec la garde. La marche, la garde et les coups sont encore les anciens, à deux mains.
+- Restes : corrigés à l'étape 2.
 - Retour en arrière : retirer la ligne `EpeePosture` de `CombatAnims` et `tenueTient` de `CombatData`.
 
 ### Deuxième passe (28/12)
@@ -19,3 +19,17 @@ Reprise de zéro le 28/12, une étape à la fois. Référence : le Centurion de 
 - Vie : boucle de 9,6 s (`vie.py`), deux respirations, poids qui passe d'une jambe à l'autre, prise qui se resserre une fois. La pointe bouge de 0,39 stud au plus, la tête de 0,12.
 - Appuis : plus bas et plus longs (bassin -0,37 au lieu de -0,32), genou avant plus chargé.
 - Mesures : poignet 28° au plus, aucun contact, pieds immobiles dans la boucle. En jeu, 10 s à l'arrêt, marche, course, X : un seul petit écart (coude gauche, 14°, au dégainé).
+
+## Étape 2 : garde, marche, coups, dégainé, bouclier à une main (28/12) — EN JEU
+
+- Garde : trois gardes à une main (`planche_garde.jpg`), avec exactement les pieds de la posture. Jambes à l'entrée et à la sortie : 1° au plus par image (28 à 33° avant). `Locomotion.dejaPlantes15` : sur sol plat, la reprise des appuis ne touche plus aux pieds déjà posés.
+- Marche : une main, lame basse, bras gauche libre.
+- Coups droite, gauche, haut, estoc, deux clics : tous à une main (`planche_*.jpg`, poses relevées en jeu). Dégâts et durées inchangés.
+- Dégainé : coude gauche 5° au plus par image (22° avant).
+- Bouclier : porté devant la poitrine au repos et en marche (`bouclier.jpg`), bras gauche redessiné pour les gardes et les coups.
+- Suivent aussi : F, esquives, feinte, coup bloqué, coup paré, blocage et parade.
+- Portée mesurée (centre à centre, cible immobile) : droite 5,2 (5,2), gauche 5,2 (5,2), haut 5,5 (4,7 avant), estoc 6,1. Marge de touche réduite dans `EpeeCourteCle` (`rayonTouche`) pour compenser le bras plus long.
+- Non repris de l'ancien travail : course, saut en courant, technique E, sons, bond avant.
+- Studio : `ReplicatedStorage.Combat` (EpeeCourteCle, Courbes, Bouclier, Chocs, Relatifs), `CombatClient` (EpeeCourteRaccords, RaccordDoux), et des lignes dans CombatClient, CombatServer, Locomotion, GardesAxesR15, CombatAnims.
+- Retour en arrière : `ServerStorage.Sauvegardes.avant_garde_une_main_20261228` (posture seule).
+- Restes : la garde droite ressemble beaucoup à la posture de repos ; à l'arrêt de course, le genou droit saute une fois (25°), à voir avec la course ; un coup du haut décalé de 0,8 stud à gauche à 3 studs passe à côté.
