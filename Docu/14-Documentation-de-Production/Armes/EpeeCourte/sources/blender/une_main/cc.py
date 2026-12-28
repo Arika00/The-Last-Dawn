@@ -107,7 +107,7 @@ def poses(c): return [c.pose(min(i/60,c.dur)) for i in range(int(round(c.dur*60)
 PIEDS=dict(lx=-.54,lz=-.74,ll=-6,rx=.60,rz=.56,rl=-48)   # 28/12 : mêmes appuis que la posture de repos : en garde, aucun pied ne bouge
 # 28/12 : gardes à une main dessinées à partir de la posture validée (EpeePosture)
 _C=dict(bx=.02,by=-.40,bz=-.02,ba=-5,bc=-24,na=-4)
-G={'DROITE':garde(**_C,ca=-11,cb=2.5,cc=-30,nc=-2,px=1.16,py=-.32,pz=-.73,th=42,psi=0,cr=.12,ce=.34,gx=-1.0,gy=.93,gz=-1.12,cl=-1.0,ci=.3,**PIEDS),
+G={'DROITE':garde(**_C,ca=-9,cb=2.5,cc=-34,nc=-2,px=1.54,py=.42,pz=-.72,th=58,psi=-47,cr=.4,ce=0,gx=-1.0,gy=.72,gz=-1.10,cl=-.9,ci=.3,**PIEDS),   # 28/12 soir : main haute, lame ouverte à droite : se lit d'un coup d'oeil, distincte du repos
    'GAUCHE':garde(**_C,ca=-12,cb=-1,cc=-4,nc=1,px=-.15,py=-.02,pz=-1.31,th=42,psi=20,cr=.70,ce=.22,gx=-.98,gy=.36,gz=-.62,cl=-.2,ci=.2,**PIEDS),
    'HAUT':garde(**_C,ca=-9,cb=1,cc=-24,nc=-1,px=.80,py=.74,pz=-1.11,th=84,psi=-4,cr=.38,gx=-.94,gy=.88,gz=-1.12,cl=-1.0,ci=.3,**PIEDS)}
 # posture de repos : p6.py, variante 1

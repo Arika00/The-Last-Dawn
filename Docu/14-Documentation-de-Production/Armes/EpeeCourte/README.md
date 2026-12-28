@@ -32,4 +32,12 @@ Reprise de zéro le 28/12, une étape à la fois. Référence : le Centurion de 
 - Non repris de l'ancien travail : course, saut en courant, technique E, sons, bond avant.
 - Studio : `ReplicatedStorage.Combat` (EpeeCourteCle, Courbes, Bouclier, Chocs, Relatifs), `CombatClient` (EpeeCourteRaccords, RaccordDoux), et des lignes dans CombatClient, CombatServer, Locomotion, GardesAxesR15, CombatAnims.
 - Retour en arrière : `ServerStorage.Sauvegardes.avant_garde_une_main_20261228` (posture seule).
-- Restes : la garde droite ressemble beaucoup à la posture de repos ; à l'arrêt de course, le genou droit saute une fois (25°), à voir avec la course ; un coup du haut décalé de 0,8 stud à gauche à 3 studs passe à côté.
+
+### Retouches (28/12, soir)
+
+- Garde droite redessinée : main haute, lame ouverte vers la droite. Elle ne ressemble plus au repos. Coup droit, passages, bouclier et réactions aux chocs recalculés avec elle.
+- Coup du haut : la lame tombe dans l'axe du corps. De très près (moins de 3,3 studs), il touche une cible décalée de 1 stud à gauche ou à droite (`rayonPres`, lu par `CombatServer`).
+- Portée mesurée : droite, gauche et haut 5,2 ; estoc 6,1. Dégâts inchangés (12,4).
+- Arrêt de course (`planche_arret_course.jpg`) : `Locomotion.suitJambes`. Les jambes partent de leur pose et de leur vitesse affichées et rejoignent le freinage sur un ressort. 7 arrêts mesurés : plus aucun saut (20 à 29° par image avant). Vaut pour toutes les armes, vérifié aussi à la rapière.
+- Saut retiré : `CombatData.SAUT = false` (remettre `true` pour le récupérer). Espace enjambe toujours un muret et relève le personnage accroupi.
+- Restes : course et marche accroupie encore d'avant, garde en marche et défense à revoir (voir la roadmap).

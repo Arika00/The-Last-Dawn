@@ -371,6 +371,7 @@ function M.installer(A)
 	end
 	for _, dir in ipairs({ "DROITE", "GAUCHE", "HAUT" }) do
 		local L = geste(A["dir_ArmingSword_light_" .. dir], dir)
+		L.rayonPres = dir == "HAUT" and 1.5 or nil -- de très près, l'abattage touche aussi une cible décalée (CombatServer)
 		L.rayonTouche = ({ DROITE = .55, GAUCHE = .7, HAUT = .6 })[dir] -- 28/12 : le bras va plus loin à une main : marge réduite pour garder la portée d'avant (5,2 studs)
 		A["dir_ArmingSword_light_" .. dir] = L
 		local r0 = A["dir_ArmingSword_riposte_" .. dir]
