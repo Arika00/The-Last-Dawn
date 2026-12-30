@@ -201,20 +201,6 @@ function M.fixe(nom) -- garde ou tenue de repos, immobile : point de départ ou 
 	return { v = table.clone(G[nom]), d = d, src = nom == "REPOS" and nom or "GARDE_" .. nom }
 end
 function M.repos() return M.fixe("REPOS") end
-local ORDRE = { GAUCHE = 1, DROITE = 2, HAUT = 3 }
-local function entreAxes(a, b, u) -- garde qui passe d'un axe à l'autre (u : 0 à 1), dans l'ordre GAUCHE, DROITE, HAUT
-	local A, B, bo = G[a], table.clone(G[b]), D.bossesAxes[a .. "_" .. b] or {}
-	B.ro += 360 * math.round((A.ro - B.ro) / 360)
-	local s, w, v = doux(u), math.sin(math.pi * u) ^ 2, {}
-	for _, k in ipairs(PISTES) do v[k] = A[k] + (B[k] - A[k]) * s + (bo[k] or 0) * w end
-	for i, k in ipairs(PB) do v[k] += DB.bossesAxes[a .. "_" .. b][i] * w end
-	return v
-end
-function M.entre(a, b, t) -- la garde affichée pendant qu'elle change d'axe : point de départ d'un passage
-	local E = M.fixe(b)
-	E.v = ORDRE[a] < ORDRE[b] and entreAxes(a, b, t) or entreAxes(b, a, 1 - t)
-	return E
-end
 function M.gardeDe(nom) return (D.clips[nom] or DB.gestes[nom]).g0 end
 function M.passage(E, vers, tIN, T, bosse, kF) -- kF : vitesse du geste d'arrivée (coup ralenti ou riposte)
 	local F = tIN and M.etat(vers, tIN) or M.fixe(vers) -- sans instant : une garde ou la tenue de repos
@@ -227,6 +213,10 @@ function M.passage(E, vers, tIN, T, bosse, kF) -- kF : vitesse du geste d'arriv�
 		bo = {}
 		for q, x in pairs(tot) do bo[q] = x * k end
 		for q, x in pairs(tard) do bo[q] = (bo[q] or 0) + x * (1 - k) end
+		if E.poids then -- la garde changeait d'axe : détours mêlés selon ce qu'il reste à faire
+			bo = {}
+			for n, p in pairs(E.poids) do for q, x in pairs(D.bosses["TARD_" .. n:gsub("^RENDU_", "") .. "_" .. vers] or {}) do bo[q] = (bo[q] or 0) + p * x end end
+		end
 		if E.retour then -- E, deux clics ou estoc déjà presque revenus : le détour prévu pour la fin du geste retournait le coude, on passe à celui de la tenue
 			local w = doux(E.retour)
 			for q, x in pairs(bo) do bo[q] = x * (1 - w) end
@@ -238,7 +228,10 @@ function M.passage(E, vers, tIN, T, bosse, kF) -- kF : vitesse du geste d'arriv�
 		local axe = E.src:gsub("^GARDE_", "")
 		local k = E.src ~= axe and 0 or (axe == "DROITE" or axe == "GAUCHE" or axe == "HAUT") and tIN and math.clamp((.72 - (E.t or 1)) / .1, 0, 1) or 1
 		local a, b = DB.bosses[cle], tIN and DB.bosses["TARD_" .. axe .. "_" .. vers]
-		if a or b then
+		if E.poids then
+			bo = table.clone(bo)
+			for n, p in pairs(E.poids) do for i, x in ipairs(tIN and DB.bosses["TARD_" .. n:gsub("^RENDU_", "") .. "_" .. vers] or {}) do bo[PB[i]] = (bo[PB[i]] or 0) + p * x end end
+		elseif a or b then
 			bo = table.clone(bo)
 			for i, n in ipairs(PB) do bo[n] = (a and a[i] or 0) * k + (b and b[i] or 0) * (1 - k) end
 		end
@@ -311,40 +304,107 @@ function M.choc(v0, nom, tc, quoi, dur, vers) -- vers : garde (ou REPOS) où la 
 	end
 	return K, dur
 end
--- ===== GARDES AFFICHÉES (GardesAxesR15) : même découpage que l'ancien clip : 3 gardes, 3 marches de 16 images, 3 passages d'un axe à l'autre =====
-function M.clipAxes(vieux, bcl, prise) -- bcl : avec le bouclier (bras gauche, et place du bouclier dans la main)
-	local dirs = { "GAUCHE", "DROITE", "HAUT" }
-	local c = table.create(126)
-	local a, b = 0, 0
-	for i = 0, 15 do -- même calage que l'ancien cycle : GardesAxesR15 le cale sur les pas réels
-		local p = vieux[4 + i]
-		local d = p[10]:ToEulerAnglesYXZ() - p[13]:ToEulerAnglesYXZ()
-		a += d * math.cos(2 * math.pi * i / 16) b += d * math.sin(2 * math.pi * i / 16)
-	end
-	local phi = math.atan2(b, a)
-	local function image(i, v)
-		local o, t = pose(v), table.create(16)
-		for q, jn in ipairs(JN) do t[q] = o[jn] end
-		if bcl then t[7], t[8], t[9], t[17] = o.BS, o.BE, o.BW, prise end
-		t[16] = GRIP * CFrame.Angles(0, 0, rad(v.pr)) -- la prise des gestes, avec l'inclinaison de l'épée dans le poing : l'ancienne garde inclinait l'épée de 25° dans le poing, elle sautait au départ d'un coup
-		c[i] = t
-	end
-	for q, d in ipairs(dirs) do
-		image(q, G[d])
-		for i = 0, 15 do -- pas de garde : petits pas glissés, le pied gauche reste devant ; la lame et le poing suivent à peine
-			local w = 2 * math.pi * i / 16 - phi
-			local v, s, k = table.clone(G[d]), math.sin(w), math.cos(w)
-			v.rz -= .26 * k v.lz += .26 * k
-			v.ry += .20 * math.max(0, s) v.ly += .20 * math.max(0, -s)
-			v.by += -.02 + .025 * math.cos(2 * w) v.bc += 2.5 * k v.cc += 2 * k v.cb += 1.2 * s
-			v.py += .025 * math.cos(2 * w) v.pz -= .03 * k v.gy += .03 * math.cos(2 * w + .6) v.gz += .05 * k v.th += 1.5 * s
-			image(3 + (q - 1) * 16 + i + 1, v)
+-- ===== GARDE AFFICHÉE (GardesAxesR15) : elle suit l'axe demandé sans jamais s'arrêter ni repartir de zéro =====
+-- 30/12 : chaque piste part de sa position, de sa vitesse et de son accélération du moment et rejoint la garde visée (quintique). Le buste part le premier,
+-- le bras suit, la lame et le bras gauche finissent. Changer d'avis en route (troisième garde, retour) repart de là où est la lame.
+local NOMS = { "GAUCHE", "DROITE", "HAUT" }
+local TT, TA = .36, .11 -- s : passage entier ; délai minimal entre deux changements (plus court, le poignet plie)
+local DUREES = {}
+for _, k in ipairs(PISTES) do DUREES[k] = .31 end
+for _, k in ipairs({ "bx","by","bz","ba","bb","bc","ca","cb","cc","na","nb","nc" }) do DUREES[k] = .25 end
+for _, k in ipairs({ "th","psi","ro","pr" }) do DUREES[k] = .35 end
+for _, k in ipairs({ "gx","gy","gz","cl","ci" }) do DUREES[k] = TT end
+for _, k in ipairs(PB) do DUREES[k] = TT end
+local function bossesDe(a, b) local o = table.clone(D.bossesAxes[a .. "_" .. b]) for i, k in ipairs(PB) do o[k] = DB.bossesAxes[a .. "_" .. b][i] end return o end
+local function lireAxes(A, derivees) -- positions (et vitesses, accélérations) à l'instant A.t
+	local t, x, v, a = A.t, {}, derivees and {}, derivees and {}
+	local u = math.clamp(t / TT, 0, 1)
+	local w, w1 = u * (1 - u), 1 - 2 * u
+	local c0, c1, c2 = 64 * w ^ 3, 192 * w * w * w1 / TT, 384 * w * (w1 * w1 - w) / TT ^ 2
+	for k, c in pairs(A.c) do
+		local T, bo = DUREES[k], A.bo[k] or 0
+		if t >= T then
+			x[k] = c[7] + bo * c0
+			if v then v[k], a[k] = bo * c1, bo * c2 end
+		else
+			local s = t / T
+			x[k] = c[1] + s * (c[2] + s * (c[3] + s * (c[4] + s * (c[5] + s * c[6])))) + bo * c0
+			if v then
+				v[k] = (c[2] + s * (2 * c[3] + s * (3 * c[4] + s * (4 * c[5] + s * 5 * c[6])))) / T + bo * c1
+				a[k] = (2 * c[3] + s * (6 * c[4] + s * (12 * c[5] + s * 20 * c[6]))) / T ^ 2 + bo * c2
+			end
 		end
 	end
-	for _, x in ipairs({ { "GAUCHE", "DROITE", 52, 81 }, { "DROITE", "HAUT", 82, 112 }, { "GAUCHE", "HAUT", 113, 126 } }) do
-		for i = x[3], x[4] do image(i, entreAxes(x[1], x[2], (i - x[3]) / (x[4] - x[3]))) end
+	return x, v, a
+end
+local function poidsAxes(A) -- de quelle garde vient la lame : choisit le détour
+	local u = math.clamp(A.t / .31, 0, 1)
+	local p, W = u ^ 3 * (10 - 15 * u + 6 * u * u), {}
+	for n, x in pairs(A.W) do W[n] = x * (1 - p) end
+	W[A.nom] = (W[A.nom] or 0) + p
+	return W
+end
+local function viser(A, nom, E) -- E : la lame arrive d'un geste (M.rendre)
+	local x, v, a
+	if E then x, v = E.v, E.d elseif A.t < TT then x, v, a = lireAxes(A, true) A.W = poidsAxes(A) else x, A.W = G[A.nom], { [A.nom] = 1 } end
+	local c, bo = {}, {}
+	for _, k in ipairs(PISTES) do
+		local T, x0, x1 = DUREES[k], x[k], G[nom][k]
+		if k == "ro" then x1 += 360 * math.round((x0 - x1) / 360) end
+		local V1, A1, d = v and v[k] * T or 0, a and a[k] * T * T or 0, x1 - x0
+		c[k] = { x0, V1, A1 / 2, 10 * d - 6 * V1 - 1.5 * A1, -15 * d + 8 * V1 + 1.5 * A1, 6 * d - 3 * V1 - .5 * A1, x1 }
 	end
-	return c
+	for n, p in pairs(A.W) do if n ~= nom then for k, b in pairs(bossesDe(n, nom)) do bo[k] = (bo[k] or 0) + p * b end end end
+	A.nom, A.c, A.bo, A.t = nom, c, bo, 0
+end
+function M.rendre(b, E, nom) -- fin d'accompagnement : le coup confie la lame à la garde, qui la ramène d'un seul mouvement vers l'axe demandé
+	b.ax = { t = 0, W = { ["RENDU_" .. nom] = 1 } }
+	viser(b.ax, NOMS[b.dir], E)
+end
+function M.poseAxes(b)
+	return avecPrise(pose(b.ax.t < TT and lireAxes(b.ax) or G[b.ax.nom]))
+end
+function M.calageAxes(vieux) -- calage du cycle de marche sur les pas réels (GardesAxesR15.suitLesPas)
+	local a, b = 0, 0
+	for i = 0, 15 do
+		local d = vieux[4 + i][10]:ToEulerAnglesYXZ() - vieux[4 + i][13]:ToEulerAnglesYXZ()
+		a += d * math.cos(2 * math.pi * i / 16) b += d * math.sin(2 * math.pi * i / 16)
+	end
+	return math.atan2(b, a) / (2 * math.pi)
+end
+local fixesAxes = {}
+function M.tickAxes(b, dir, dt, bcl, prise) -- b.walk, b.phase : marche ; écrit b.pose (15 articulations, prise, place du bouclier)
+	local A = b.ax
+	if not A then A = { nom = NOMS[dir], t = 9, W = {} } b.ax = A end
+	A.t += dt * b.guardTempo / 1.1
+	if NOMS[dir] ~= A.nom and A.t >= TA then viser(A, NOMS[dir]) end
+	b.dir = dir
+	local v, cle = nil, A.nom .. (bcl and "B" or "")
+	if A.t < TT then v = lireAxes(A) elseif b.walk > 0 or not fixesAxes[cle] then v = table.clone(G[A.nom]) end
+	local t = v and table.create(17) or fixesAxes[cle]
+	if v then
+		if b.walk > 0 then -- petits pas glissés, le pied gauche reste devant ; la lame et le poing suivent à peine
+			local w, m = 2 * math.pi * (b.phase - b.phi11), b.walk
+			local s, k, k2 = m * math.sin(w), m * math.cos(w), m * math.cos(2 * w)
+			v.rz -= .26 * k v.lz += .26 * k
+			v.ry += .20 * math.max(0, s) v.ly += .20 * math.max(0, -s)
+			v.by += -.02 * m + .025 * k2 v.bc += 2.5 * k v.cc += 2 * k v.cb += 1.2 * s
+			v.py += .025 * k2 v.pz -= .03 * k v.gy += .03 * m * math.cos(2 * w + .6) v.gz += .05 * k v.th += 1.5 * s
+		end
+		local o = pose(v)
+		for q, jn in ipairs(JN) do t[q] = o[jn] end
+		if bcl then t[7], t[8], t[9], t[17] = o.BS, o.BE, o.BW, prise end
+		t[16] = GRIP * CFrame.Angles(0, 0, rad(v.pr)) -- la prise des gestes, avec l'inclinaison de l'épée dans le poing
+		if A.t >= TT and b.walk <= 0 then fixesAxes[cle] = t end
+	end
+	for q, c in ipairs(t) do b.pose[q] = c end
+end
+function M.etatAxes(b) -- la garde vraiment affichée, en route ou non : point de départ d'un coup
+	local A = b.ax
+	if not A then return nil end
+	if A.t >= TT then return M.fixe(A.nom), A.nom end
+	local x, v = lireAxes(A, true)
+	return { v = x, d = v, src = "GARDE_" .. A.nom, poids = poidsAxes(A), pr = true }
 end
 -- ===== BOUCLIER AU BRAS (CombatClient.bouclierPost) : bras gauche des tenues, de la garde et des réactions =====
 local bras3 = {}

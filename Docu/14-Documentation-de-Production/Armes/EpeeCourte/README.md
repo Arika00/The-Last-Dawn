@@ -41,3 +41,16 @@ Reprise de zéro le 28/12, une étape à la fois. Référence : le Centurion de 
 - Arrêt de course (`planche_arret_course.jpg`) : `Locomotion.suitJambes`. Les jambes partent de leur pose et de leur vitesse affichées et rejoignent le freinage sur un ressort. 7 arrêts mesurés : plus aucun saut (20 à 29° par image avant). Vaut pour toutes les armes, vérifié aussi à la rapière.
 - Saut retiré : `CombatData.SAUT = false` (remettre `true` pour le récupérer). Espace enjambe toujours un muret et relève le personnage accroupi.
 - Restes : course et marche accroupie encore d'avant, garde en marche et défense à revoir (voir la roadmap).
+
+## Passages entre les gardes (30/12)
+
+- Avant : le passage durait 0,21 s sur une courbe fixe, repartait à l'envers d'un coup si on changeait d'avis, et une troisième garde attendait la fin du passage en cours. Pointes à 25-30° par image au coude et au poignet.
+- Maintenant (`EpeeCourteCle.tickAxes`) : chaque partie du corps part de sa position, de sa vitesse et de son accélération du moment. Le buste finit en 0,25 s, le bras en 0,31 s, la lame et le bras gauche en 0,36 s. On peut changer d'axe en route, la lame repart de là où elle est (au plus tous les 0,11 s). L'axe d'attaque et de blocage change toujours tout de suite : seule l'image est plus longue.
+- Retour après un coup droite, gauche ou haut (`EpeeCourteRaccords.rendre`) : à 0,68 s du geste, la garde reprend la lame avec sa vitesse et la ramène d'un seul mouvement vers l'axe demandé. Avant, un fondu de 0,08 s la tirait de 60 à 75° en quatre images.
+- Coup donné en plein changement de garde : il part de la pose et de la vitesse affichées.
+- Bouclier : même mouvement, la face reste debout (elle se couchait en route).
+- Mesures en jeu (bras, degrés par image) : passage à l'arrêt 5 à 12 ; retour après un coup 10 à 13 (24 à 26 avant) ; changements enchaînés toutes les 0,09, 0,15 et 0,25 s : 9 à 13. Calcul : poignet 33° au plus, aucun contact de la lame avec le corps.
+- Planches : `planche_passages.jpg`, `planche_retour_garde.jpg`, `planche_passages_bouclier.jpg`.
+- Dégâts, portée et durée des coups non modifiés.
+- Restes : les pas en garde ont encore des à-coups aux genoux et aux chevilles (étape des déplacements).
+- Retour en arrière : `ServerStorage.Sauvegardes.avant_passages_gardes_20261230`.

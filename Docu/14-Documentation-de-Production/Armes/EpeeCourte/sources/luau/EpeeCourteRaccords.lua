@@ -37,6 +37,7 @@ local function etat(act, now)
 		if act.ecDest and r == act.ecR then e.t = tClip(act.anim, math.min((now - act.start) / duree(act), 1)) end -- la suite change en plein passage : détour choisi selon l'instant du coup
 		return e
 	end
+	if act.ecRendu and not act.ecDest and act.ecRendu.b.ax then return (EC.etatAxes(act.ecRendu.b)) end -- le coup a déjà rendu la lame à la garde
 	return ralentir(EC.etat(act.anim.epeeCourte, tClip(act.anim, math.min((now - act.start) / duree(act), 1))), EC.duree(act.anim.epeeCourte) / duree(act))
 end
 function M.queue(act, me, model, tool)
@@ -89,7 +90,8 @@ local NOMS = { "GAUCHE", "DROITE", "HAUT" }
 local function tenue(s, axe) -- la garde vraiment affichée : un coup donné en changeant d'axe part de là où est la lame
 	local b = s.axesV4
 	if not b or not NOMS[b.dir] then return EC.fixe(axe), axe end
-	if b.to then return EC.entre(NOMS[b.dir], NOMS[b.to], b.t) end
+	local E, vu = EC.etatAxes(b)
+	if E then return E, vu end
 	return EC.fixe(NOMS[b.dir]), NOMS[b.dir]
 end
 local function posture(s, char, now) -- à l'arrêt, la posture de repos est déjà là sous la fin du geste
@@ -98,6 +100,7 @@ local function posture(s, char, now) -- à l'arrêt, la posture de repos est dé
 end
 function M.horsGarde(s, act, p, adur, pose, w, bo, char, now)
 	local a = act.anim
+	act.ecS = s
 	if act.ecOk == nil then
 		act.ecOk = (a.epeeCourte or a.reactionEpee or a.brise) and true or false
 		act.ecHors = act.ecOk and s.guardW < .5 -- donné arme basse
@@ -174,8 +177,21 @@ function M.choc(act, quoi, now, axe, dur, memo)
 	if K then return { dur = d, keys = K, cfKeys = true, blendIn = .001, blendOut = .15, bond = true, reactionEpee = true, choc = true }, memo end
 end
 function M.fin(act)
+	if act.ecRendu and not act.ecDest and not act.ecRet then return math.max(1, (act.ecRendu.t0 + .36 - act.start) / duree(act)) end
 	if act.ecRet then return math.max(1, (act.ecRet.t0 + act.ecRet.p.T - act.start) / duree(act)) end
 	return act.ecDest and 1 + .18 / duree(act) or 1
+end
+-- 30/12 : retour en garde : dès la fin de l'accompagnement (0,68 s du geste), la garde reprend la lame avec sa vitesse et la ramène d'un seul mouvement
+-- vers l'axe demandé à cet instant, même s'il change en route. Avant, le geste revenait à sa propre garde pendant qu'un fondu de 0,08 s le tirait vers l'autre.
+local RENDU = .68
+local function rendre(act, t, now)
+	local s, nom = act.ecS, act.anim.epeeCourte
+	local b = s and s.axesV4
+	if not AXES[nom] or act.ecHors or act.ecFin or act.ecFini or t < RENDU or t > RENDU + .1 or s.guardW < .99 or not b or not b.ax then return end
+	local E = etat(act, now)
+	EC.rendre(b, E, nom)
+	act.ecRendu = { b = b, t0 = now }
+	return true
 end
 local function image(act, p, pose, w, now, envoyer)
 	local a = act.anim
@@ -206,6 +222,9 @@ local function image(act, p, pose, w, now, envoyer)
 	end
 	if dest then return act.ecR.p.pose(tP(act.ecR, act, now)), 1 end
 	if act.ecRet then return act.ecRet.p.pose(now - act.ecRet.t0), 1 end
+	if act.ecRendu or rendre(act, t, now) then
+		return EC.poseAxes(act.ecRendu.b), math.min(act.ecS.guardW, 1 - EC.doux((now - act.ecRendu.t0 - .24) / .12))
+	end
 	return pose, w
 end
 -- la fin d'un coup se fond déjà dans la tenue : quand la suite part, le poids remonte à 1 en 0,12 s au lieu de sauter
