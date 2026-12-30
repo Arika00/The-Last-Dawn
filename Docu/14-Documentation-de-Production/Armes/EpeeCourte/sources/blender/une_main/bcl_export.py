@@ -13,7 +13,7 @@ O.append('}, tenues = {'); O+=['%s=%s,'%(k,L(GB[k])) for k in('marche','prete')]
 O.append('}, course = {'+','.join(L(x) for x in CO['course'])+'}, sprint = {'+','.join(L(x) for x in CO['sprint'])+'}, clips = {')
 for k,(T,K) in A.items(): O.append('%s={%s},'%(k,','.join(L([t]+list(q)) for t,q in zip(T,K))))
 O.append('}, bosses = {'); O+=['%s=%s,'%(k,L(v)) for k,v in J('bcl_bosses.json').items()]
-O.append('}, bossesAxes = {'); O+=['%s=%s,'%(k,L(v)) for k,v in J('bcl_axes10.json').items()]
+O.append('}, bossesAxes = {'); O+=['%s=%s,'%(k,L(v)) for k,v in sorted({**J('bcl_axes10.json'),**J('bcl_rendu10.json')}.items())]
 O.append('}, reactions = {'); O+=['%s=%s,'%(k,L(v)) for k,v in J('bcl_react.json').items()]
 O.append('}, gestes = {')   # coup de bouclier : le corps
 from export_cc_fn import geste

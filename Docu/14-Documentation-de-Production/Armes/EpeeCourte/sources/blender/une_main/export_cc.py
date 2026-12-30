@@ -23,6 +23,7 @@ for (a,b),v in json.load(open('bosses.json')):
     if v: O.append('%s_%s=%s,'%(a,b,tab(v)))
 O.append('}, bossesAxes = {')
 for (a,b),v in json.load(open('axes10.json')): O.append('%s_%s=%s,'%(a,b,tab(v)))
+for (a,b),v in json.load(open('rendu10.json')): O.append('RENDU_%s_%s=%s,'%(a,b,tab({k:x for k,x in v.items() if abs(x)>=.002})))
 O.append('}, '+open('/home/claude/ep2/degaine.txt').read()+' }')
 D=sys.argv[1]; open(D+'/EpeeCourteCourbes.lua','w').write('\n'.join(O)+'\n')
 R=["-- Épée courte façon Centurion : gestes relatifs à la garde tenue (esquives, F, défense), écarts ajoutés à la garde. Exporté par export_cc.py (rel_cc.py).","return {"]
