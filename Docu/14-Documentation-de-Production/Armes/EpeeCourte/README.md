@@ -54,3 +54,14 @@ Reprise de zéro le 28/12, une étape à la fois. Référence : le Centurion de 
 - Dégâts, portée et durée des coups non modifiés.
 - Restes : les pas en garde ont encore des à-coups aux genoux et aux chevilles (étape des déplacements).
 - Retour en arrière : `ServerStorage.Sauvegardes.avant_passages_gardes_20261230`.
+
+## Pas en garde (30/12)
+
+- Causes des à-coups : le bassin remontait de 0,2 stud dès le premier pas (jambes trop courtes, genou tendu puis relâché d'un coup) ; il se remettait de face puis revenait de profil à l'arrêt ; le pied en l'air remontait d'un coup à chaque arrêt ou demi-tour ; un ressort de sécurité (`RaccordDoux`) décollait les pieds plantés.
+- Corrigé : bassin à la hauteur et de profil comme en garde, pas plus longs (2 à 3 par seconde), pieds orientés comme en garde, retour des pieds un par un à l'arrêt.
+- Réglages cherchés sur des marches simulées (6 directions, 60 parcours au hasard avec changements et arrêts), puis vérifiés en jeu.
+- Mesures en jeu, 8 directions : genoux 13° par image au plus (16 à 20 avant) ; changements de direction 18 au plus (30 avant) ; balancement vertical du bassin 0,08 à 0,17 (0,15 à 0,39 avant). Avec bouclier : pareil.
+- Autres armes : code non modifié pour elles.
+- Détail des lignes : `sources/luau/pas_en_garde.md`. Planche : `planche_pas_en_garde.jpg`.
+- Non vérifié : pentes, escaliers, garde + Maj (la touche simulée n'a pas accéléré le personnage).
+- Retour en arrière : `ServerStorage.Sauvegardes.avant_pas_garde_epee_20261230` (AppuisV8 et Locomotion).
