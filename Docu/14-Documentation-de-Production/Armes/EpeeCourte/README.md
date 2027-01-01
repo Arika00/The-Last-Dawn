@@ -66,3 +66,16 @@ Reprise de zéro le 28/12, une étape à la fois. Référence : le Centurion de 
 - Détail des lignes : `sources/luau/pas_en_garde.md`. Planche : `planche_pas_en_garde.jpg`.
 - Non vérifié : pentes, escaliers, garde + Maj (la touche simulée n'a pas accéléré le personnage).
 - Retour en arrière : `ServerStorage.Sauvegardes.avant_pas_garde_epee_20261230` (AppuisV8 et Locomotion).
+
+## Course (02/01/2027)
+
+- Avant : le haut du corps venait d'une vieille capture ; l'épée montait droite devant le visage à chaque foulée, comme une torche, et le buste ne suivait pas nos jambes.
+- Maintenant (`CourseEpee`) : les bras sont calculés sur nos propres pas. Main de l'épée à la hanche, balancement court, lame basse pointée vers l'avant et un peu dehors. Bras libre plié, il pompe à l'opposé. Jambes, bassin, buste et tête : ceux de la course commune, non modifiés.
+- Bouclier : le bras balance avec les pas ; il restait figé.
+- Attaque lancée en pleine course : les jambes partent de leur pose affichée ; le genou arrière sautait de 28° en une image.
+- Mesures en jeu, degrés par image. Bras de l'épée en course établie : coude 2 à 8 (14 avant), poignet 4 à 5 (12 avant). Arrêt : coude 9 à 13. Virages, demi-tour, garde levée en courant : 15 au plus aux bras et aux jambes. Calcul : poignet plié de 36° au plus.
+- Contacts : aucun, épée et bouclier contre le corps, sur 32 poses relevées (départ, course, arrêt).
+- Vitesse, endurance, dégâts et durées non modifiés.
+- Planches : `planche_course.jpg` (marche vers course, course, retour à la marche), `planche_course_bouclier.jpg`. Lignes changées : `sources/luau/course.md`.
+- Restes : l'atterrissage de l'attaque en course a encore des à-coups aux genoux (24 à 29°), à reprendre avec les coups. Choc contre un mur en pleine course : une hanche peut sauter une image (code commun). Pentes et escaliers non vérifiés.
+- Retour en arrière : attribut `CourseEpee = false` sur `Combat.Locomotion`, ou `ServerStorage.Sauvegardes.avant_course_epee_20270102`.
