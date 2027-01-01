@@ -23,5 +23,4 @@ Aucune lame dans le corps au départ, en course, au demi-tour et à l'arrêt.
 
 ## Limites
 
-- Haches : pics isolés à 14 ou 15 au départ, et 12 à 15 à l'arrêt. Goupillon : bras gauche à 18 sur un départ lancé juste après l'avoir sorti.
-- Un saut isolé de la main gauche des dagues (79° en une image) vu une fois en enchaînant garde et course ; pas revu sur les cinq courses suivantes.
+Les trois limites notées ici ont été reprises en V22 (`V22-sauts-armes.md`).
