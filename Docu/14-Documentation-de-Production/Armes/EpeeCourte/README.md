@@ -77,5 +77,12 @@ Reprise de zéro le 28/12, une étape à la fois. Référence : le Centurion de 
 - Contacts : aucun, épée et bouclier contre le corps, sur 32 poses relevées (départ, course, arrêt).
 - Vitesse, endurance, dégâts et durées non modifiés.
 - Planches : `planche_course.jpg` (marche vers course, course, retour à la marche), `planche_course_bouclier.jpg`. Lignes changées : `sources/luau/course.md`.
-- Restes : l'atterrissage de l'attaque en course a encore des à-coups aux genoux (24 à 29°), à reprendre avec les coups. Choc contre un mur en pleine course : une hanche peut sauter une image (code commun). Pentes et escaliers non vérifiés.
 - Retour en arrière : attribut `CourseEpee = false` sur `Combat.Locomotion`, ou `ServerStorage.Sauvegardes.avant_course_epee_20270102`.
+
+### Finitions de la course (02/01/2027)
+
+- Attaque en course, touche tenue : les jambes restaient à 90 % celles de la marche pendant tout le coup, et le perso se relevait pieds joints avant de repartir. Maintenant les jambes sont celles du saut du début à la fin : appel, fente pied gauche devant, retour à la posture, puis il repart. Genoux 18° par image au plus (29 avant) avec la touche tenue, 13 touche relâchée avec bouclier. Plus aucun pied dans le sol, sauf une image à 0,16 stud. Planches : `planche_attaque_course.jpg`, `planche_attaque_course_bouclier.jpg`.
+- Hanche qui sautait de 57° en une image : ce n'était pas un mur. En entraînement, à plus de 32 studs du centre, `TLDLobbyControl` ramène le joueur au point de départ d'un coup. Même essai refait : 18 au plus.
+- Cause du saut non amorti : `RaccordDoux` était coupé pour les jambes dès qu'un relief était proche. Il reprend la main au-delà de 26° de changement ou de 30° par image. Vaut aussi pour les autres armes.
+- Relief, essayé à pleine vitesse dans les deux sens (pente de 20°, pente de 30°, marches de 0,6 stud) : aucune erreur, genoux 27 au plus (44 avant, dans la descente à 30°). Un pied peut entrer de 0,2 à 0,35 stud dans une arête pendant une à trois images.
+- Non vérifié : attaque en course sur une pente, bouclier sur le relief, autres armes après le changement de `RaccordDoux`.
