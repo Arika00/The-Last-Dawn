@@ -1,10 +1,10 @@
 import ctypes as Ct, numpy as np, json, sys
 from coups9 import *
 Lb=Ct.CDLL('/home/claude/ep2/bras.so'); Dp=Ct.POINTER(Ct.c_double)
-class PP(Ct.Structure): _fields_=[('N',Ct.c_int),('nt',Ct.c_int),('nb',Ct.c_int),('dt',Ct.c_double),('T',Dp),('nk',Ct.c_int*5),('kt',Dp*5),('ky',Dp*5),('chest',Dp),('sh',Dp),('boxm',Dp),('boxh',Dp),('t0',Ct.c_double),('t1',Ct.c_double),('tc',Ct.c_double),('GI',Ct.c_double*9),('lim',Dp),('wbord',Ct.c_double),('cy',Ct.c_double),('cx',Ct.c_double)]
+class PP(Ct.Structure): _fields_=[('N',Ct.c_int),('nt',Ct.c_int),('nb',Ct.c_int),('dt',Ct.c_double),('T',Dp),('nk',Ct.c_int*5),('kt',Dp*5),('ky',Dp*5),('chest',Dp),('sh',Dp),('boxm',Dp),('boxh',Dp),('t0',Ct.c_double),('t1',Ct.c_double),('tc',Ct.c_double),('GI',Ct.c_double*9),('lim',Dp),('wbord',Ct.c_double),('cy',Ct.c_double),('cx',Ct.c_double),('e0',Ct.c_double),('e1',Ct.c_double),('ey',Ct.c_double)]
 Lb.cherche.restype=Ct.c_double; Lb.evalue.restype=Ct.c_double; Lb.cherche.argtypes=[Ct.POINTER(PP),Dp,Ct.c_int,Ct.c_ulonglong,Dp]; Lb.evalue.argtypes=[Ct.POINTER(PP),Dp,Dp]
 KB=['Head','UT','LT','RUL','LUL','RLL','LLL','LUA','LLA','LH']; a_=lambda x:np.ascontiguousarray(np.array(x,float)); ptr=lambda a:a.ctypes.data_as(Dp)
-LIM=a_([-2.5,2.5,-2.5,2.5,0,52,-400,400,-.25,.25,-.25,.25,-.25,.25,-22,22,-22,22])
+LIM=a_([-2.5,2.5,-2.5,2.5,0,52,-400,400,-.16,.16,-.16,.16,-.16,.16,-14,14,-14,14])
 class Prob:
     def __init__(s,c,T,t0,t1,tc,dt=1/60,wbord=28):
         s.c=c; s.T=a_(T); N=int(round(c.dur/dt))+1; g0,g1=c.g0,c.g1; p=PP(); p.N=N; p.nt=len(T); p.nb=len(KB); p.dt=dt; p.T=ptr(s.T); s.keep=[]
@@ -16,7 +16,8 @@ class Prob:
             for k in KB: m=F[k]; bm+=[m[a][b] for a in range(3) for b in range(3)]+list(m.translation)
         s.ch,s.sh,s.bm,s.bh=a_(ch),a_(sh),a_(bm),a_([[BOX[k][j]/2 for j in range(3)] for k in KB]); p.chest,p.sh,p.boxm,p.boxh=ptr(s.ch),ptr(s.sh),ptr(s.bm),ptr(s.bh); p.t0,p.t1,p.tc=t0,t1,tc; p.wbord=wbord
         for i in range(9): p.GI[i]=GI[i//3][i%3]
-        s.lim=LIM.copy(); p.cy,p.cx=dict(DROITE=(.32,.50),GAUCHE=(.12,.6),HAUT=(.05,.40)).get(c.nom,(.2,.6)); 
+        s.lim=LIM.copy(); p.cy,p.cx=dict(DROITE=(.55,.55),GAUCHE=(.12,.6),HAUT=(.05,.40)).get(c.nom,(.2,.6)); 
+        p.e0,p.e1,p.ey=(.25,.36,.0) if c.nom=='DROITE' else (9.,9.,0.)
         if c.nom=='HAUT': s.lim[14:16]=(-5,5)
         p.lim=ptr(s.lim); s.p=p; s.g0,s.g1=g0,g1
     def depart(s,ro=None,X=None):

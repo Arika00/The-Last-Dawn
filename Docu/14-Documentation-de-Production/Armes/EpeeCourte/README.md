@@ -126,3 +126,23 @@ Reprise de zéro le 28/12, une étape à la fois. Référence : le Centurion de 
 - **Portée** : la droite touche à 5,6 studs (5,3 avant), rate à 5,9. Dégâts inchangés.
 - Aucune erreur dans la console.
 - Restes : droite puis E, poignet à 63° pendant un quart de seconde. Image 3D coupée dans Studio pendant ces essais : rien n'a été vu à l'écran du jeu, seulement mesuré et redessiné.
+
+## Coup droit, deuxième dessin (02/01/2027, soir)
+
+Auto-critique du premier : 74/100. Il ressemblait au coup du haut, s'arrêtait en haut, partait mollement, le bras gauche passait devant la tête, et la portée avait augmenté.
+
+| | Premier dessin | Maintenant |
+|---|---|---|
+| Angle de coupe à l'impact (0 = vertical) | 24° | 51 à 62° |
+| Creux de vitesse de la pointe à l'armé | 7 studs/s | 14 |
+| Descente du bassin au départ | 0,2 stud | 0,37 |
+| Portée sur le bot | 5,6 | 5,2 à 5,4 |
+| Droite puis E, poignet en jeu | 63° | 29° |
+
+- La lame ne passe plus par-dessus la tête : elle monte, se couche derrière l'épaule droite et revient par la droite en une seule boucle. Coude haut devant à l'armé, resserré pendant la coupe.
+- Bras gauche bas et en arrière à la frappe. Fin : main devant la hanche gauche, lame dégagée.
+- Mesures en jeu : à-coup 9 (coup seul), 14 au plus en enchaînement, poignet 36, cou 71. 51 coups au hasard : 19 au plus (un pied), poignet 53 pendant 10 images. Dégâts inchangés (12,2 sur le bot).
+- Planches : `planche_droite.jpg` (dessin), `planche_droite_jeu.jpg` (poses jouées, vues dans l'arène).
+- Calcul : `bras.c` impose le coude haut entre 0,25 et 0,36 s puis le resserre ; `reach.py` donne portée, angle et creux de vitesse.
+- Restes : gauche puis droite avec le bouclier, il entre de 0,12 stud dans le buste pendant 12 images ; coup paré, un à-coup de 25° à la main à l'instant du choc.
+- Retour en arrière : `ServerStorage.Sauvegardes.avant_coup_droit_v2_20270102`.
