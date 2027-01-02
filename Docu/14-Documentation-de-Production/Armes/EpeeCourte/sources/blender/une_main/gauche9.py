@@ -42,7 +42,7 @@ def go(a):
     z=ev(X); return n,B,d0,cout(D,z,True),{k:[[round(float(t),3),round(float(PI(tt,z[i])(t)),3)] for t in tk[1:-1]] for i,k in enumerate(K)}
 if __name__=='__main__':
     from multiprocessing import Pool
-    with Pool(2) as P: R=P.map(go,[(n,s) for n in CLES for s in(1,2)],chunksize=1)
+    with Pool(2) as P: R=P.map(go,[(n,s) for n in (sys.argv[1:] or CLES) for s in(1,2)],chunksize=1)
     A=json.load(open(F7))
-    for n in CLES: r=min((r for r in R if r[0]==n),key=lambda r:r[1]); print(n,round(r[1],2),'avant',[round(float(x),2) for x in r[2]],'après',[round(float(x),2) for x in r[3]]); A[n].update(r[4])
+    for n in (sys.argv[1:] or CLES): r=min((r for r in R if r[0]==n),key=lambda r:r[1]); print(n,round(r[1],2),'avant',[round(float(x),2) for x in r[2]],'après',[round(float(x),2) for x in r[3]]); A[n].update(r[4])
     json.dump(A,open(F7,'w'))

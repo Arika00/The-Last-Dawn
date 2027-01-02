@@ -104,20 +104,24 @@ def bilan(nom,P,dt=1/60,contact=None):
     print(nom,'poignet',pg,'sol %.2f'%sol,'pied<sol %.2f'%fd,'pointe %.0f@%.2f'%vit,'à-coup',w,'vitesse',r,'roulis',rm,'contacts',cont,ex,flush=True)
 def poses(c): return [c.pose(min(i/60,c.dur)) for i in range(int(round(c.dur*60))+1)]
 # ---------------- GARDES ET TENUES ----------------
-PIEDS=dict(lx=-.54,lz=-.74,ll=-6,rx=.60,rz=.56,rl=-48)   # 28/12 : mêmes appuis que la posture de repos : en garde, aucun pied ne bouge
-# 28/12 : gardes à une main dessinées à partir de la posture validée (EpeePosture)
-# 02/01/2027 : gardes refaites d'après les images du Centurion (vidéo 89djK-UJUHU : 40,0 / 68,0 droite ; 120,5 / 121,0 gauche ; 57,0 / 80,7 haut) : coudes rentrés, poing gauche
-# haut devant l'épaule comme un boxeur, main de l'épée près du corps ; c'est l'épaule qui s'avance et la lame qui change d'angle. Bassin et pieds inchangés.
-_C=dict(bx=.02,by=-.40,bz=-.02,ba=-5,bc=-24)
-G={'DROITE':garde(**_C,ca=-14,cb=3,cc=-38,na=-6,nc=-2,px=1.393,py=0.064,pz=-0.735,th=46.811,psi=-17.06,cr=0.555,ce=0.406,gx=-1.16,gy=1.3,gz=-1.02,cl=-1.5,ci=0.5,**PIEDS),
-   'GAUCHE':garde(**_C,ca=-14,cb=-3,cc=20,na=-6,nc=3,px=-0.101,py=0.101,pz=-1.454,th=43.573,psi=32.814,cr=0.458,ce=0.324,gx=-0.92,gy=1.12,gz=-0.92,cl=-1.5,ci=0.5,**PIEDS),
-   'HAUT':garde(**_C,ca=-11,cb=2,cc=-30,na=-6,nc=-1,px=0.986,py=1.544,pz=-0.953,th=123.965,psi=-12.724,cr=0.373,ce=0.803,gx=-1.1,gy=1.24,gz=-1.08,cl=-1.5,ci=0.5,**PIEDS)}
-# posture de repos : p6.py, variante 1
-G['REPOS']=garde(bx=.02,by=-.37,bz=-.03,ba=-5,bc=-24,ca=-10,cb=2.5,cc=-30,na=-4,nc=-2,px=1.22,py=-.40,pz=-.50,th=40,psi=-4,cr=.1,gx=-1.019,gy=.955,gz=-1.118,cl=-1.1,ci=.3,**PIEDS)
+PIEDS=dict(lx=-.56,lz=-.66,ll=-8,rx=.60,rz=.56,rl=-44)
+# 27/12, 22 h 45 : gardes d'après la vidéo du Centurion : main près de la hanche, avant-bras vers l'avant, lame qui menace l'adversaire
+G={'DROITE':garde(bx=-.01,by=-.42,bz=.04,ba=-3,bc=-28,ca=-11,cb=0,cc=-26,na=-3,nc=-2,px=1.08,py=-.10,pz=-1.0,th=30,psi=4,ro=-33,cr=.1,gx=-.42,gy=1.02,gz=-1.10,**PIEDS),
+   'GAUCHE':garde(bx=-.01,by=-.42,bz=.04,ba=-3,bc=-20,ca=-11,cb=0,cc=8,na=-3,nc=2,px=-.22,py=.12,pz=-1.42,th=34,psi=26,ro=-56,gx=-.98,gy=.62,gz=-.40,cr=.6,ce=0,**PIEDS),
+   'HAUT':garde(bx=-.01,by=-.40,bz=.04,ba=-3,bc=-24,ca=-9,cb=0,cc=-18,na=-3,nc=-1,px=1.04,py=1.12,pz=-.98,th=58,psi=4,gx=-.44,gy=1.04,gz=-1.10,cr=.35,**PIEDS)}
 PR=dict(lx=-.46,lz=-.40,ll=-4,rx=.46,rz=.36,rl=-36)
-G['PRETE']=garde(bx=0,by=-.20,bz=.02,ba=-1,bc=-18,ca=-6,cc=-14,na=-3,nc=-2,px=1.14,py=-.30,pz=-.66,th=34,psi=-2,cr=.1,gx=-.62,gy=.50,gz=-1.0,cl=-.6,ci=.3,**PR)
-G['VD'],G['VH']=G['DROITE'],G['HAUT']
+G['REPOS']=garde(bx=0,by=-.17,bz=.02,ba=-1,bc=-18,ca=-5,cc=-12,na=-3,nc=-2,px=1.22,py=-.62,pz=-.16,th=-9,psi=-5,cr=-.5,gx=-.62,gy=.14,gz=-.70,**PR)
+G['PRETE']=garde(bx=0,by=-.20,bz=.02,ba=-1,bc=-18,ca=-6,cc=-14,na=-3,nc=-2,px=1.10,py=.10,pz=-.78,th=22,psi=-2,gx=-.46,gy=.92,gz=-.98,**PR)
+# gardes d'avant le 27/12 au soir : départ et fin de l'estoc, du E et des deux clics, gardés tels quels (le jeu y passe depuis la garde tenue)
+_V={'DROITE':garde(bx=-.01,by=-.37,bz=.02,ba=-2,bc=-24,ca=-9,cb=0,cc=-18,na=-3,nc=-2,px=1.38,py=.62,pz=-.82,th=62,psi=-34,ro=-33,cr=.5,gx=-.42,gy=1.16,gz=-1.12,**PIEDS),
+   'GAUCHE':garde(bx=-.01,by=-.37,bz=.02,ba=-2,bc=-20,ca=-9,cb=0,cc=4,na=-3,nc=2,px=-.28,py=.74,pz=-1.42,th=62,psi=44,ro=-56,gx=-.86,gy=.56,gz=-.62,cr=1.2,ce=-.2,**PIEDS),
+   'HAUT':garde(bx=-.01,by=-.35,bz=.02,ba=-2,bc=-22,ca=-7,cb=0,cc=-14,na=-3,nc=-1,px=.92,py=1.58,pz=-.86,th=74,psi=-6,gx=-.44,gy=1.10,gz=-1.12,cr=.35,**PIEDS)}
+_V['HAUT']=garde(**{**{k:x for k,x in _V['HAUT'].items() if k!='ro'},'ce':-.3,'cr':.5,'px':1.12})
+G['VD'],G['VH']=_V['DROITE'],_V['HAUT']
+import json as _j, os as _o
+if _o.path.exists('/home/claude/ea9/gardes9.json'):
+    for _n,_v in _j.load(open('/home/claude/ea9/gardes9.json')).items(): G[_n].update(_v)
 if __name__=='__main__':
     for n,v in G.items():
         o=pose(v); p=fkea(o); bilan(n,[o]); print('   ro %.0f avant-bras/lame %.0f'%(v['ro'],deg((-p['RLA'].col[1].xyz).angle(p['epee'].col[1].xyz))))
-    planche([fkea(pose(v)) for v in G.values()],'/home/claude/ep2/cc_gardes.png',list(G),px=250)
+    planche([fkea(pose(v)) for v in G.values()],'/home/claude/ea9/cc_gardes.png',list(G),px=250)

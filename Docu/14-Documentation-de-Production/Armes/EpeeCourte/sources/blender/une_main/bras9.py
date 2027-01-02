@@ -16,7 +16,7 @@ class Prob:
             for k in KB: m=F[k]; bm+=[m[a][b] for a in range(3) for b in range(3)]+list(m.translation)
         s.ch,s.sh,s.bm,s.bh=a_(ch),a_(sh),a_(bm),a_([[BOX[k][j]/2 for j in range(3)] for k in KB]); p.chest,p.sh,p.boxm,p.boxh=ptr(s.ch),ptr(s.sh),ptr(s.bm),ptr(s.bh); p.t0,p.t1,p.tc=t0,t1,tc; p.wbord=wbord
         for i in range(9): p.GI[i]=GI[i//3][i%3]
-        s.lim=LIM.copy(); p.cy,p.cx=dict(DROITE=(.06,.45),GAUCHE=(.12,.6),HAUT=(.05,.40)).get(c.nom,(.2,.6)); 
+        s.lim=LIM.copy(); p.cy,p.cx=dict(DROITE=(.32,.50),GAUCHE=(.12,.6),HAUT=(.05,.40)).get(c.nom,(.2,.6)); 
         if c.nom=='HAUT': s.lim[14:16]=(-5,5)
         p.lim=ptr(s.lim); s.p=p; s.g0,s.g1=g0,g1
     def depart(s,ro=None,X=None):

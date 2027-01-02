@@ -4,6 +4,7 @@
 from pass_cc import *
 import json
 Z={k:0. for k in PISTES}
+REC={('BLOQUE','DROITE'):.032,('PARE','DROITE'):.022}   # coup droit de janvier, plus vif : moins de retour en arrière sur le geste, le bras gauche revient avec le buste
 # écarts ajoutés à la pose du choc ; (instant s, {piste: écart}) ; « rec » : part de retour en arrière sur le geste (s)
 BLOQUE=dict(dur=.46,rec=.055,t=(.035,.11,.20),
   DROITE=[dict(cc=4,bc=3,bz=-.04,ca=-2),dict(px=.22,py=.10,pz=.42,th=8,psi=-10,cc=-12,bc=-5,ca=5,bz=.14,by=-.07,na=-3,gy=.12,gz=-.18),dict(px=.24,py=.06,pz=.36,th=8,psi=-10,cc=-12,bc=-5,ca=4,bz=.16,by=-.11,gy=.12,gz=-.2)],
@@ -18,11 +19,11 @@ def w1(t,d): return math.sin(math.pi*t/(.6*d))**2 if t<.6*d else 0.
 def w2(t,d): return math.sin(math.pi*(t-.3*d)/(.7*d))**2 if t>.3*d else 0.
 BRAS=('cr','ce','pr','ro')
 def cles(c,tc,quoi,dur=None):
-    S=BLOQUE if quoi=='BLOQUE' else PARE; n=c.nom; dur=dur or S['dur']; k=dur/S['dur']; v0=c.v(tc); vr=c.v(max(tc-S['rec'],0)); g=dict(c.g0); g['ro']+=360*round((v0['ro']-g['ro'])/360); T=[0]+[t*k for t in S['t']]+[dur]; K=[v0]; m=len(S[n])
+    S=BLOQUE if quoi=='BLOQUE' else PARE; n=c.nom; dur=dur or S['dur']; k=dur/S['dur']; v0=c.v(tc); vr=c.v(max(tc-REC.get((quoi,n),S['rec']),0)); g=dict(c.g0); g['ro']+=360*round((v0['ro']-g['ro'])/360); T=[0]+[t*k for t in S['t']]+[dur]; K=[v0]; m=len(S[n])
     for i,d in enumerate(S[n]):
         v=dict(v0)
         if i>0:
-            for q in('px','py','pz','th','psi','ro','cc','bc','ca'): v[q]=vr[q]
+            for q in('px','py','pz','th','psi','ro','cc','bc','ca',*(('gx','gy','gz','cl','ci') if (quoi,n) in REC else ())): v[q]=vr[q]
         for q in BRAS: u=(i/m)**1.; v[q]=v0[q]+(g[q]-v0[q])*u*u*(3-2*u)
         for q,x in d.items(): v[q]+=x
         if quoi=='PARE' and i==m-1:
