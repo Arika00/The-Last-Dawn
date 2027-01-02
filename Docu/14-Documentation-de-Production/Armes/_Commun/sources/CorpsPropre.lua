@@ -113,13 +113,15 @@ local function genouDevant(o) -- élan d'un raccord : un genou qui plierait à l
 	if k > 0 then plier(o, o.p + o.v1 + o.v2, o.r1.LookVector * (k * 1.6), o.r1.LookVector) end
 end
 local PLI = rad(56)
-local function cheville(o, dp, solY) -- le pied ne se plie pas à fond sur le tibia : le talon se lève, la pointe reste au sol
+local FENTE = { DROITE = true, GAUCHE = true, HAUT = true }
+local function cheville(o, dp, solY, lim) -- le pied ne se plie pas à fond sur le tibia : le talon se lève, la pointe reste au sol
 	local bas, f = o.v2.Unit, -o.r3.UpVector
 	local a = math.acos(clamp(bas:Dot(f), -1, 1))
-	if a <= PLI then return end
+	lim = lim or PLI
+	if a <= lim then return end
 	local axe = f:Cross(bas)
 	if axe.Magnitude < 1e-3 then return end
-	local neuf = CFrame.fromAxisAngle(axe.Unit, (a - PLI) * 0.8) * o.r3
+	local neuf = CFrame.fromAxisAngle(axe.Unit, (a - lim) * 0.8) * o.r3
 	local ch = o.p + o.v1 + o.v2
 	local z = neuf.LookVector.Y < o.r3.LookVector.Y and -dp.Z or dp.Z
 	local p = o.bout + Vector3.new(0, -dp.Y, z)
@@ -232,12 +234,12 @@ function M.apply(char, s, j, now, dt, opt)
 	end
 	local dR, dL = enfonce(R), enfonce(L)
 	genouDevant(R) genouDevant(L)
-	-- 2 bis) 02/01 : épée d'armes, coup droit : le corps avance d'un stud pendant la frappe. Le pied arrière glissait avec lui : il reste planté dans le monde,
+	-- 2 bis) 02/01 : épée d'armes, coups droite, gauche et haut : le corps avance d'un stud pendant la frappe. Le pied arrière glissait avec lui : il reste planté dans le monde,
 	-- la pointe ne traîne que si la jambe est tendue, puis il rejoint sa place d'un vrai pas.
 	do
 		local pp, act = cp.pasD, s.action
 		local place = (root.Position + root.AssemblyLinearVelocity * dt) * PLAT -- là où la physique mettra le corps pour cette image
-		local appui = typ == "ArmingSword" and an ~= nil and an.epeeCourte == "DROITE" and opt.sol and now - act.start > 0.2 and now - act.start < 0.6
+		local appui = typ == "ArmingSword" and an ~= nil and FENTE[an.epeeCourte] and opt.sol and now - act.start > 0.2 and now - act.start < 0.6
 		if appui and not (pp and pp.act == act) then pp = { o = pp and pp.o or V0, place = place, act = act } cp.pasD = pp end
 		if pp then
 			local d = place - pp.place
@@ -260,6 +262,7 @@ function M.apply(char, s, j, now, dt, opt)
 			end
 		end
 	end
+	cp.chev = (cp.chev or 0) + ((cp.pasD and 1 or 0) - (cp.chev or 0)) * (1 - exp(-dt * 12)) -- pied planté puis pas : le talon se lève plus tôt
 	if not s.action and opt.sol then -- demi-tour, départ brusque : un pied resté planté ne se retourne pas et ne passe pas devant l'autre
 		for _, o in ipairs({ R, L }) do
 			local rel = LT.Rotation:Inverse() * o.r3
@@ -295,6 +298,7 @@ function M.apply(char, s, j, now, dt, opt)
 			o.p += monte
 			plier(o, but, nil, o.r1.LookVector)
 		end
+		if typ == "ArmingSword" and cp.chev > 0.01 then cheville(o, dp, solY, PLI - rad(16) * cp.chev) end
 		charniere(o)
 		ecrire(o)
 	end
@@ -460,6 +464,11 @@ function M.apply(char, s, j, now, dt, opt)
 					cp.rc[cote], cp.rm[cote] = borne(cp.rc[cote] * f + C * g, 0.3), borne(cp.rm[cote] * f + H * g, 0.3)
 				end
 				if o == bD and not deuxMains and cp.pAxe and (cp.pointe or 0) > 0.003 then o.r3 = (CFrame.fromAxisAngle(cp.pAxe, cp.pointe * k) * o.r3).Rotation touche = true end
+				if o == bD and typ == "ArmingSword" then -- coup enchaîné paré très tôt : le poignet ne casse pas, la lame cède un peu
+					local u, f = o.v2.Unit, -o.r3.UpVector
+					local pli, axe = math.acos(clamp(u:Dot(f), -1, 1)), f:Cross(u)
+					if pli > rad(46) and axe.Magnitude > 1e-3 then o.r3 = (CFrame.fromAxisAngle(axe.Unit, (pli - rad(46)) * 0.8 * k) * o.r3).Rotation touche = true end
+				end
 				if touche then ecrire(o) end
 			end
 		end

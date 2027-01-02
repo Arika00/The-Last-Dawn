@@ -9,6 +9,10 @@ def appui(t0=.22,t1=.39,t2=.62,t3=.86,zl=-1.34,pivot=-10,talon=-40,rx=.60,rz=.56
     """pied gauche : petit pas franc posé avant l'impact, puis rendu ; pied droit : il pivote sur la pointe, le talon se lève quand le bassin passe"""
     return dict(lz=g((t0,None),(t1,zl),(t2,zl),(t3,None)),ly=g((t0,0),((t0+t1)/2,haut),(t1,0),(t2+.03,0),((t2+t3)/2+.02,haut*.7),(t3,0)),lp=g((t0,0),((t0+t1)/2,9),(t1,0),(t3,0)),
         rl=g((t0-.02,None),(t1+.08,pivot),(t2,pivot),(t3,None)),rp=g((t0+.03,0),(t1+.07,talon),(t2,talon+6),(t3-.04,0)),ry=g((t0+.03,0),(t1+.07,.14),(t2,.12),(t3-.04,0)),rz=g((t0+.02,None),(t1+.10,rz),(t2,rz),(t3,None)))
+def fente(pivot,talon,rz):
+    """02/01/2027 : comme le coup droit : le corps avance de 0,94 stud entre .28 et .45 ; le pied gauche se pose quand le corps s'arrête, là où il reste ; le pied droit est tenu dans le monde par CorpsPropre « 2 bis »"""
+    return dict(lz=g((.19,None),(.43,-.78),(.62,-.76),(.84,None)),ly=g((.17,0),(.32,.17),(.43,0),(.84,0)),lp=g((.18,0),(.30,11),(.43,0),(.84,0)),
+        rl=g((.14,None),(.46,pivot),(.64,pivot),(.86,None)),rp=g((.19,0),(.45,talon),(.62,talon+4),(.82,0)),ry=g((.19,0),(.45,.14),(.62,.12),(.82,0)),rz=g((.18,None),(.47,rz),(.64,rz),(.86,None)))
 def penche(yaw,av,co=0):   # buste penché de « av » degrés vers l'adversaire et « co » vers la droite, quel que soit le lacet du buste
     a,c,z=rad(av),rad(co),rad(yaw); w=Vector((math.sin(c),0,-math.sin(a))); w.y=math.sqrt(max(.05,1-w.x**2-w.z**2)); l=Ry(-z).to_3x3()@w; x=math.asin(l.z); return deg(x),deg(math.asin(max(-1,min(1,l.x/math.cos(x)))))
 def buste(*k):   # (t, lacet, penché avant, penché droite) -> pistes ca, cb, cc ; points intermédiaires pour que la direction du penché reste juste pendant la rotation
@@ -43,7 +47,7 @@ def _gauche(**k): return dict(
     nc=g((.22,6),(.50,-3),(.64,-5)),na=g((.22,-3),(.46,-6),(.64,-6),(.84,-4)),
     bz=g((.10,.04),(.22,.13),(.32,.04),(.43,-.17),(.54,-.26),(.67,-.25)),by=g((.10,-.39),(.21,-.35),(.31,-.46),(.42,-.60),(.51,-.65),(.60,-.65),(.68,-.61),(.84,-.44)),bx=g((.10,0),(.23,-.06),(.34,-.01),(.46,.07),(.60,.12),(.68,.10)),
     gx=g((.10,-.96),(.24,-1.02),(.36,-1.06),(.46,-1.12),(.56,-1.14),(.68,-1.10)),gy=g((.10,1.02),(.24,.72),(.36,.50),(.46,.44),(.56,.48),(.68,.52)),gz=g((.10,-.84),(.24,-.62),(.36,-.38),(.46,-.14),(.56,.02),(.68,-.06)),
-    ci=g((.30,None),(.48,.5),(.66,.5),(.86,None)),cl=g((.30,None),(.48,-.4),(.66,-.4),(.86,None)),cr=g((.18,.6),(.34,.6),(.50,.2),(.64,.1),(.84,None)),ce=g((.20,.1),(.34,.1),(.50,0),(.64,0),(.84,None)),**appui(t0=.22,t1=.40,t2=.64,zl=-1.16,pivot=-36,talon=-30,rz=.50,haut=.10))
+    ci=g((.30,None),(.48,.5),(.66,.5),(.86,None)),cl=g((.30,None),(.48,-.4),(.66,-.4),(.86,None)),cr=g((.18,.6),(.34,.6),(.50,.2),(.64,.1),(.84,None)),ce=g((.20,.1),(.34,.1),(.50,0),(.64,0),(.84,None)),**fente(-36,-36,.46))
 def _haut(**k): return dict(   # 28/12 soir : la lame tombe dans l'axe du corps, plus à droite
     bc=g((.10,-28),(.22,-36),(.32,-28),(.41,-10),(.50,4),(.59,9),(.68,7),(.84,-20)),
     **buste((.10,-28,5,2),(.22,-44,-4,4),(.32,-38,-1,3),(.42,-8,15,0),(.50,13,27,-3),(.58,21,31,-4),(.67,19,28,-3),(.83,-14,13,1)),
@@ -55,7 +59,7 @@ def _haut(**k): return dict(   # 28/12 soir : la lame tombe dans l'axe du corps,
     nc=g((.22,-4),(.50,1),(.64,2)),na=g((.22,1),(.46,-7),(.64,-9),(.84,-4)),
     bz=g((.10,.04),(.22,.14),(.32,.05),(.43,-.16),(.54,-.27),(.67,-.26)),by=g((.10,-.36),(.21,-.28),(.31,-.37),(.42,-.56),(.51,-.70),(.60,-.74),(.68,-.70),(.84,-.46)),bx=g((.10,.04),(.23,.08),(.34,.03),(.46,-.02),(.60,-.04)),
     gx=g((.10,-1.06),(.24,-.98),(.36,-1.00),(.46,-1.08),(.56,-1.08),(.68,-1.06)),gy=g((.10,1.18),(.24,1.06),(.36,.74),(.46,.34),(.56,.20),(.68,.26)),gz=g((.10,-1.10),(.24,-1.18),(.36,-.98),(.46,-.44),(.56,-.14),(.68,-.22)),
-    cl=g((.30,None),(.46,-.5),(.66,-.5),(.86,None)),ci=g((.30,None),(.46,.5),(.66,.5),(.86,None)),cr=g((.16,.5),(.36,.5),(.50,.2),(.64,.2),(.84,None)),ce=g((.16,.1),(.36,.1),(.50,0),(.66,0)),**appui(t0=.22,t1=.40,t2=.64,zl=-1.22,pivot=-24,talon=-36,rz=.50,haut=.10))
+    cl=g((.30,None),(.46,-.5),(.66,-.5),(.86,None)),ci=g((.30,None),(.46,.5),(.66,.5),(.86,None)),cr=g((.16,.5),(.36,.5),(.50,.2),(.64,.2),(.84,None)),ce=g((.16,.1),(.36,.1),(.50,0),(.66,0)),**fente(-24,-42,.46))
 COUPE=dict(DROITE=(.37,.60),GAUCHE=(.37,.60),HAUT=(.37,.60,-85)); LAM=dict(DROITE=2.0e-6,GAUCHE=1.4e-6,HAUT=2.0e-6)
 CLES=dict(DROITE=_droite,GAUCHE=_gauche,HAUT=_haut); CONTACT=dict(DROITE=.45,GAUCHE=.45,HAUT=.46)
 F7='/home/claude/ep2/prises10.json'

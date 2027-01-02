@@ -155,4 +155,12 @@ Auto-critique du premier : 74/100. Il ressemblait au coup du haut, s'arrêtait e
 - Coup paré ou bloqué (`ELAN` dans `EpeeCourteCle.choc`) : la vitesse du geste s'éteint sur 0,13 s (0,085 s bloqué) au lieu de tomber à zéro d'un coup. Réaction courte : le rebond garde son temps, c'est le retour qui raccourcit.
 - Mesures en jeu, changement de vitesse par image : coup seul 11° ; main au moment du parer 10 à 19° (29° avant le dernier réglage), à l'image du choc seulement ; jambes 5 à 9°. Poignet 45° au plus, atteint au parer.
 - Portée : touche à tout coup jusqu'à 5,2 studs, une fois sur deux à 5,3, rate à 5,5. Dégâts (12,2) et durée inchangés.
-- Reste : cheville droite à 58-62° quelques images après un parer ou au troisième coup droit d'affilée ; coups GAUCHE et HAUT pas encore repris, leur pied arrière glisse toujours.
+
+## Pied arrière et chevilles des trois coups (02/01/2027, `planche_pied_arriere.jpg`)
+
+- Coups gauche et haut : même appui que le coup droit (`fente` dans `coups9.py`, `FENTE` dans `CorpsPropre`). Le pied droit glissait d'un stud avec le corps ; il reste planté (moins de 0,1 stud), puis rejoint la garde d'un vrai pas. Le pied gauche partait trop loin et revenait de 0,45 stud ; il se pose là où il reste (0,05).
+- Cheville droite : pendant la fente et le pas, le talon se lève plus tôt (`cp.chev`). Pliure 44 à 45° au plus (51), rotation complète 53° au plus après un parer (61).
+- Poignet : un coup enchaîné paré très tôt pouvait le plier à 91°. Limité en douceur au-delà de 46° : 54° au pire sur 3 minutes de coups au hasard.
+- Bras, lame, dégâts et durée inchangés. Portée mesurée : droite et haut 5,2 ; gauche 5,1.
+- Marche et course avec l'épée : comme avant.
+- Reste, pour la reprise des coups gauche et haut : avant-bras gauche qui saute quand le coup gauche est paré (16 à 32° par image, jusqu'à 46° en enchaînement) ; main droite qui saute quand le coup haut est paré à 0,42-0,43 s.
