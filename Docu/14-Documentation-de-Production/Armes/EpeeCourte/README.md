@@ -86,3 +86,16 @@ Reprise de zéro le 28/12, une étape à la fois. Référence : le Centurion de 
 - Cause du saut non amorti : `RaccordDoux` était coupé pour les jambes dès qu'un relief était proche. Il reprend la main au-delà de 26° de changement ou de 30° par image. Vaut aussi pour les autres armes.
 - Relief, essayé à pleine vitesse dans les deux sens (pente de 20°, pente de 30°, marches de 0,6 stud) : aucune erreur, genoux 27 au plus (44 avant, dans la descente à 30°). Un pied peut entrer de 0,2 à 0,35 stud dans une arête pendant une à trois images.
 - Non vérifié : attaque en course sur une pente, bouclier sur le relief, autres armes après le changement de `RaccordDoux`.
+
+## Gardes refaites et E remis (02/01/2027)
+
+- Les gardes du 28/12 ont été refusées : main écartée, lame verticale comme une bougie, bras gauche en barre devant le ventre.
+- Référence relue image par image (vidéo `89djK-UJUHU`) : droite à 40,0 et 68,0 s, gauche à 120,5 et 121,0 s, haut à 57,0 et 80,7 s. Le Centurion garde les coudes rentrés et le poing gauche haut ; c'est l'épaule qui s'avance et la lame qui change d'angle.
+- Droite : main contre le flanc, lame vers l'adversaire, épaule gauche devant. Gauche : buste tourné, épaule droite devant, lame en travers vers la gauche. Haut : main au-dessus du front, lame couchée vers l'arrière, prête à tomber (`planche_garde.jpg`). Bassin et pieds inchangés.
+- Recalculés sur ces gardes : droite, gauche, haut, deux clics, les passages entre gardes, les retours de coup, tous les enchaînements, le bras du bouclier, les coups bloqués et parés (`suite31.sh`).
+- E : version du 26/12 (direct du gauche qui ouvre la garde, puis taille montante de la hanche droite à l'épaule gauche), `planche_e.jpg`. Mêmes réglages qu'avant : 3 puis 18 de dégâts, recharge 4 s. Coupé avec le bouclier, comme avant. Essai sur le bot à 3,8 studs : les deux touchent ; à 5,5 studs, seulement la taille.
+- Mesures en jeu, degrés par image au plus : changement d'axe 12 (bras), entrée et sortie de garde 21, pas en garde 9, trois coups 29. 66 coups au hasard en 45 s : un seul à-coup (20°). Avec le bouclier : axes 10, 15 s de coups au hasard : un à-coup (36°).
+- Portée des coups légers : droite et haut touchent à 5,3 studs, gauche à 5,0. Dégâts et durées non modifiés.
+- Calcul : poignet 27° au plus en garde ; coup encaissé en garde haute et esquive à droite, jusqu'à 59° un court instant.
+- Restes : ces deux poignets ; E avec le bouclier.
+- Retour en arrière : `ServerStorage.Sauvegardes.avant_E_et_gardes_20270102`.
