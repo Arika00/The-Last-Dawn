@@ -120,5 +120,9 @@ Reprise de zéro le 28/12, une étape à la fois. Référence : le Centurion de 
 - Calcul : poignet 27° au plus, tranchant à moins de 10° de la trajectoire de 0,38 à 0,50 s, à-coup 7° par image, aucun contact lame ou main contre le corps.
 - Recalculés : enchaînements, retours, bras du bouclier, coup bloqué et paré qui concernent la droite (`suite_droit.py`, `bgd.py`). Gauche, haut, estoc et E inchangés.
 - Durée, dégâts et fenêtre de frappe non modifiés.
-- Reste connu : gauche puis droite avec le bouclier, le bord du bouclier entre de 0,17 stud dans la cuisse gauche pendant deux ou trois images.
-- **Mise en jeu et essais dans Studio : à faire** (ordinateur non joignable au moment de l'envoi).
+- Mis en jeu le 02/01/2027 (sauvegarde `ServerStorage.Sauvegardes.avant_coup_droit_20270102`). Poses relevées en jeu, bouclier au bras : `planche_droite_jeu.jpg`.
+- Mesures en jeu, degrés par image. Coup seul : à-coup 7, poignet 28. Enchaînements droite, gauche, haut : à-coup 10 au plus, poignet 37. 51 coups au hasard en 40 s : 19 au plus, poignet 44. Avec le bouclier : mêmes valeurs, aucun contact avec les jambes. Bloqué et paré : 21 au plus, à l'instant du choc.
+- Cou : il tournait jusqu'à 88° quand la droite s'enchaînait. `CorpsPropre` le limite à 74° pour cette arme.
+- **Portée** : la droite touche à 5,6 studs (5,3 avant), rate à 5,9. Dégâts inchangés.
+- Aucune erreur dans la console.
+- Restes : droite puis E, poignet à 63° pendant un quart de seconde. Image 3D coupée dans Studio pendant ces essais : rien n'a été vu à l'écran du jeu, seulement mesuré et redessiné.

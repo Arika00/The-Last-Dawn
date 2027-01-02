@@ -548,5 +548,10 @@ function M.installer(A)
 	A.dir_ArmingSword_epaule = A.dir_ArmingSword_epaule_HAUT
 	A.dir_ArmingSword_signature_HAUT = geste(A.dir_ArmingSword_signature_HAUT, "IMPARABLE", { blendIn = .2 })
 	A.dir_ArmingSword_thrust_ESTOC = geste(A.dir_ArmingSword_thrust_ESTOC, "ESTOC")
+	-- 02/01 : E remis : direct du gauche qui ouvre la garde, puis taille montante de la hanche droite à l'épaule gauche
+	if D.clips.E then
+		local T = CR.timing("ArmingSword", "technique")
+		A.dir_ArmingSword_technique_DROITE = geste(A.dir_ArmingSword_light_DROITE, "E", { dur = T.total, fw = T.fw, fa = T.fa, akind = "technique" })
+	end
 end
 return M

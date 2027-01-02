@@ -299,6 +299,12 @@ function M.apply(char, s, j, now, dt, opt)
 		end
 	end
 
+	-- 4 bis) 02/01 : épée d'armes : buste très tourné, la tête ne se dévisse pas pour garder l'adversaire : au-delà de 58°, elle suit le buste (74° au plus)
+	if typ == "ArmingSword" then
+		local T = j.Neck.Transform
+		local axe, a = T:ToAxisAngle()
+		if a > 1.012 then j.Neck.Transform = CFrame.fromAxisAngle(axe, 1.012 + 0.28 * (1 - exp((1.012 - a) / 0.28))) + T.Position end
+	end
 	-- 5) bras et arme
 	cp.kBras += ((opt.bras and 1 or 0) - cp.kBras) * (1 - exp(-dt * 10))
 	if cp.kBras > 0.02 then
