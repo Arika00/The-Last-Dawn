@@ -7,7 +7,7 @@
 -- Rien n'est touché quand la pose est déjà bonne. Repère de travail : HumanoidRootPart.
 local M = {}
 local rad, abs, exp, clamp = math.rad, math.abs, math.exp, math.clamp
-local V0, UN = Vector3.zero, CFrame.identity
+local V0, UN, PLAT = Vector3.zero, CFrame.identity, Vector3.new(1, 0, 1)
 local function lisse(x, a, b) x = clamp((x - a) / (b - a), 0, 1) return x * x * (3 - 2 * x) end
 local function rv(c) local axe, a = c:ToAxisAngle() return axe * a end
 local function deRv(v) local m = v.Magnitude return m < 1e-6 and UN or CFrame.fromAxisAngle(v / m, m) end
@@ -232,6 +232,34 @@ function M.apply(char, s, j, now, dt, opt)
 	end
 	local dR, dL = enfonce(R), enfonce(L)
 	genouDevant(R) genouDevant(L)
+	-- 2 bis) 02/01 : épée d'armes, coup droit : le corps avance d'un stud pendant la frappe. Le pied arrière glissait avec lui : il reste planté dans le monde,
+	-- la pointe ne traîne que si la jambe est tendue, puis il rejoint sa place d'un vrai pas.
+	do
+		local pp, act = cp.pasD, s.action
+		local place = (root.Position + root.AssemblyLinearVelocity * dt) * PLAT -- là où la physique mettra le corps pour cette image
+		local appui = typ == "ArmingSword" and an ~= nil and an.epeeCourte == "DROITE" and opt.sol and now - act.start > 0.2 and now - act.start < 0.6
+		if appui and not (pp and pp.act == act) then pp = { o = pp and pp.o or V0, place = place, act = act } cp.pasD = pp end
+		if pp then
+			local d = place - pp.place
+			pp.place = place
+			if d.Magnitude > 1.5 or not opt.sol then cp.pasD = nil else
+				local leve = 0
+				if appui and pp.act == act then pp.o -= d else
+					pp.u = math.min((pp.u or 0) + dt / 0.24, 1)
+					pp.de = pp.de or pp.o
+					pp.o = pp.de * (1 - lisse(pp.u, 0, 1))
+					leve = math.sin(math.pi * pp.u) * math.min(0.15, 0.3 * pp.de.Magnitude)
+				end
+				local bout = R.p + R.v1 + R.v2
+				local o = root.CFrame:VectorToObjectSpace(pp.o)
+				local long = (R.v1.Magnitude + R.v2.Magnitude) * 0.985
+				for _ = 1, 14 do if (bout + o - R.p).Magnitude <= long then break end o *= 0.93 end
+				if not pp.u then pp.o = root.CFrame:VectorToWorldSpace(o) end
+				if o.Magnitude > 0.005 or leve > 0.005 then plier(R, bout + o + Vector3.new(0, leve, 0), nil, R.r1.LookVector) end
+				if pp.u and pp.u >= 1 then cp.pasD = nil end
+			end
+		end
+	end
 	if not s.action and opt.sol then -- demi-tour, départ brusque : un pied resté planté ne se retourne pas et ne passe pas devant l'autre
 		for _, o in ipairs({ R, L }) do
 			local rel = LT.Rotation:Inverse() * o.r3

@@ -267,12 +267,15 @@ local ARME = { cr = true, ce = true, pr = true, ro = true, ux = true, uy = true,
 local SUIVI = { "px", "py", "pz", "th", "psi", "ro", "cc", "bc", "ca" } -- pris un peu en arrière sur le geste : la lame repart d'où elle vient
 local RECUL = { BLOQUE_DROITE = .032, PARE_DROITE = .022 } -- 02/01 : le coup droit est plus vif, il revient moins loin en arrière et le bras gauche suit le buste
 local BRAS_G = { "gx", "gy", "gz", "cl", "ci" }
+local ELAN = { BLOQUE_DROITE = .085, PARE_DROITE = .13 } -- 02/01 : s : la vitesse du geste au moment du choc s'éteint sur ce temps au lieu de tomber à zéro d'un coup (la main tressautait)
 function M.choc(v0, nom, tc, quoi, dur, vers) -- vers : garde (ou REPOS) où la lame revient
 	local S = DC[quoi]
 	local E = S and S[nom]
 	if not E or nom ~= "GAUCHE" and tc < .42 then return end -- haut ou droite tout juste partis : l'avant-bras est encore à la verticale, rebond commun
 	dur = dur or S.dur
 	local rec = RECUL[quoi .. "_" .. nom]
+	local tau = ELAN[quoi .. "_" .. nom]
+	local e0, e1 = tau and clip(nom).v(tc - .003), tau and clip(nom).v(tc + .003)
 	local k, vr, g, m = dur / S.dur, clip(nom).v(math.max(tc - (rec or S.rec), 0)), table.clone(G[vers]), #E
 	vr.ro += 360 * math.round((v0.ro - vr.ro) / 360)
 	g.ro += 360 * math.round((v0.ro - g.ro) / 360)
@@ -284,7 +287,7 @@ function M.choc(v0, nom, tc, quoi, dur, vers) -- vers : garde (ou REPOS) où la 
 		for q in pairs(ARME) do v[q] = v0[q] + (g[q] - v0[q]) * u end
 		for q, x in pairs(d) do v[q] += x end
 		if quoi == "PARE" and i == m then for _, q in ipairs(PISTES) do if not ARME[q] then v[q] = .5 * v[q] + .5 * g[q] end end end
-		T[i + 1], C[i + 1] = S.t[i] * k, v
+		T[i + 1], C[i + 1] = S.t[i] * (tau and k + (1 - k) * (1 - S.t[i] / S.dur) or k), v -- réaction courte : le rebond garde son temps, c'est le retour qui raccourcit
 	end
 	T[m + 2], C[m + 2] = dur, g
 	local F = {}
@@ -298,7 +301,8 @@ function M.choc(v0, nom, tc, quoi, dur, vers) -- vers : garde (ou REPOS) où la 
 	local n, K = math.round(dur * 60) + 1, {}
 	for i = 0, n - 1 do
 		local t, v = i / (n - 1) * dur, {}
-		for q, f in pairs(F) do v[q] = f(t) end
+		local el = tau and t < tau and t * (1 - t / tau) ^ 2 / .006 or 0
+		for q, f in pairs(F) do v[q] = f(t) + (el > 0 and (e1[q] - e0[q]) * el or 0) end
 		local w1 = t < .6 * dur and math.sin(math.pi * t / (.6 * dur)) ^ 2 or 0
 		local w2 = t > .3 * dur and math.sin(math.pi * (t - .3 * dur) / (.7 * dur)) ^ 2 or 0
 		for q, x in pairs(b1) do v[q] += x * w1 end

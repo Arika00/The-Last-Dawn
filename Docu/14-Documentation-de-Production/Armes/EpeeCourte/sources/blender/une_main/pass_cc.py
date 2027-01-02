@@ -1,7 +1,7 @@
 # Passages directs d'un geste à l'autre dans l'espace des courbes (Hermite), position et vitesse continues.
 from gestes_cc import *
 FIN,CH=.56,.92   # 28/12 : chainAt 1, le coup suivant part à la fin du coup
-IN=dict(DROITE=.28,GAUCHE=.28,HAUT=.28,E=.30,IMPARABLE=.30,ESTOC=.28)
+IN=dict(DROITE=.20,GAUCHE=.28,HAUT=.28,E=.30,IMPARABLE=.30,ESTOC=.28)
 RET=dict(DROITE=.3,GAUCHE=.3,HAUT=.3,IMPARABLE=.36,E=.3,ESTOC=.34)
 BOSSE={}
 def etat(c,t,h=2e-3):

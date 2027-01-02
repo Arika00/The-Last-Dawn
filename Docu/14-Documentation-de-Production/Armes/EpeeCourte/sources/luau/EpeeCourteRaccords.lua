@@ -6,6 +6,7 @@ local CR = require(RS.Combat.CombatRules)
 local M = {}
 local AXES = { DROITE = true, GAUCHE = true, HAUT = true }
 local ARME = .28 -- s : instant du coup suivant où le passage lui rend la main (lame armée)
+local ARMES = { DROITE = .2 } -- 02/01 : le coup droit : la lame passe ensuite derrière l'épaule en une seule boucle, on entre juste avant
 local SPECIAUX = { E = .3, IMPARABLE = .3, ESTOC = .28 } -- un coup léger file aussi vers le E (direct du gauche puis taille), les deux clics et l'estoc
 local SORTE = { technique = "E", signature = "IMPARABLE", thrust = "ESTOC" }
 local GENRE = { E = "technique", IMPARABLE = "signature", ESTOC = "thrust" }
@@ -57,7 +58,7 @@ local function suite(prev, vers, now, T)
 	if not r or r.p.vers ~= vers then return end
 	local t0 = tP(r, prev, now)
 	local k = (r.p.T - t0) / T
-	if k < .4 or k > 1.8 then return EC.passage(etat(prev, now), vers, SPECIAUX[vers] or ARME, T, {}, (SPECIAUX[vers] or ARME) / T) end -- coup parti en retard : tout droit, sans refaire de détour
+	if k < .4 or k > 1.8 then return EC.passage(etat(prev, now), vers, SPECIAUX[vers] or ARMES[vers] or ARME, T, {}, (SPECIAUX[vers] or ARMES[vers] or ARME) / T) end -- coup parti en retard : tout droit, sans refaire de détour
 	return { T = T, vers = vers, pose = function(t) return r.p.pose(t0 + t * k) end, etat = function(t) return ralentir(r.p.etat(math.min(t0 + t * k, r.p.T)), k) end }
 end
 function M.link(prev, act, now)
@@ -65,7 +66,7 @@ function M.link(prev, act, now)
 	if not prev or not ok(prev.anim) or not ok(act.anim) then return end
 	local vers = act.anim.epeeCourte
 	if not (AXES[vers] or SPECIAUX[vers] and AXES[prev.anim.epeeCourte]) then return end
-	local arme = SPECIAUX[vers] or ARME
+	local arme = SPECIAUX[vers] or ARMES[vers] or ARME
 	local t = tClip(prev.anim, math.min((now - prev.start) / duree(prev), 1))
 	if t < (DEBUT[prev.anim.epeeCourte] or .5) or now - prev.start > duree(prev) + .2 then return end
 	local a = act.anim
@@ -139,8 +140,8 @@ function M.horsGarde(s, act, p, adur, pose, w, bo, char, now)
 			if not act.ecR and not a.enRiposte and p < .1 then
 				local E, vu = tenue(s, nom)
 				if vu ~= nom then
-					local T = part(a, ARME) * duree(act)
-					act.ecR, act.ecLie = { s = act.slow or 1, t0 = act.start, p = EC.passage(E, nom, ARME, T, nil, ARME / T) }, true
+					local T = part(a, ARMES[nom] or ARME) * duree(act)
+					act.ecR, act.ecLie = { s = act.slow or 1, t0 = act.start, p = EC.passage(E, nom, ARMES[nom] or ARME, T, nil, (ARMES[nom] or ARME) / T) }, true
 				end
 			end
 		end
@@ -151,7 +152,7 @@ function M.horsGarde(s, act, p, adur, pose, w, bo, char, now)
 	pose = table.clone(pose)
 	if RETOUR[nom] and bas > 0 then
 		if act.ecHors and not act.ecR and not act.ecParti then -- départ : de la tenue à l'armement
-			local arme = SPECIAUX[nom] or ARME
+			local arme = SPECIAUX[nom] or ARMES[nom] or ARME
 			act.ecR = { s = act.slow or 1, t0 = act.start, p = EC.passage(EC.repos(), nom, arme, part(a, arme) * duree(act), nil, arme / (part(a, arme) * duree(act))) }
 		end
 		act.ecParti = true
@@ -206,7 +207,7 @@ local function image(act, p, pose, w, now, envoyer)
 	if act.ecFini then dest = nil end
 	if dest ~= act.ecDest then
 		if dest then
-			local arme = SPECIAUX[dest] or ARME
+			local arme = SPECIAUX[dest] or ARMES[dest] or ARME
 			local suiv = CR.timing("ArmingSword", GENRE[dest] or "light").total
 			local T = math.max(finChaine(a) - p, 0) * duree(act) + arme / EC.duree(dest) * suiv
 			local E = etat(act, now)

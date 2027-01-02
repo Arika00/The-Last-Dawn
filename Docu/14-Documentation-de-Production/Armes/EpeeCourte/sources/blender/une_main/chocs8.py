@@ -4,6 +4,7 @@
 from pass_cc import *
 import json
 Z={k:0. for k in PISTES}
+ELAN={('BLOQUE','DROITE'):.085,('PARE','DROITE'):.13}   # s : la vitesse du geste au moment du choc s'éteint sur ce temps au lieu de tomber à zéro d'un coup
 REC={('BLOQUE','DROITE'):.032,('PARE','DROITE'):.022}   # coup droit de janvier, plus vif : moins de retour en arrière sur le geste, le bras gauche revient avec le buste
 # écarts ajoutés à la pose du choc ; (instant s, {piste: écart}) ; « rec » : part de retour en arrière sur le geste (s)
 BLOQUE=dict(dur=.46,rec=.055,t=(.035,.11,.20),
@@ -19,12 +20,13 @@ def w1(t,d): return math.sin(math.pi*t/(.6*d))**2 if t<.6*d else 0.
 def w2(t,d): return math.sin(math.pi*(t-.3*d)/(.7*d))**2 if t>.3*d else 0.
 BRAS=('cr','ce','pr','ro')
 def cles(c,tc,quoi,dur=None):
-    S=BLOQUE if quoi=='BLOQUE' else PARE; n=c.nom; dur=dur or S['dur']; k=dur/S['dur']; v0=c.v(tc); vr=c.v(max(tc-REC.get((quoi,n),S['rec']),0)); g=dict(c.g0); g['ro']+=360*round((v0['ro']-g['ro'])/360); T=[0]+[t*k for t in S['t']]+[dur]; K=[v0]; m=len(S[n])
+    S=BLOQUE if quoi=='BLOQUE' else PARE; n=c.nom; dur=dur or S['dur']; k=dur/S['dur']; v0=c.v(tc); vr=c.v(max(tc-REC.get((quoi,n),S['rec']),0)); g=dict(c.g0); g['ro']+=360*round((v0['ro']-g['ro'])/360); T=[0]+[t*(k+(1-k)*(1-t/S['dur'])) if (quoi,n) in ELAN else t*k for t in S['t']]+[dur]; K=[v0]; m=len(S[n])
     for i,d in enumerate(S[n]):
         v=dict(v0)
         if i>0:
             for q in('px','py','pz','th','psi','ro','cc','bc','ca',*(('gx','gy','gz','cl','ci') if (quoi,n) in REC else ())): v[q]=vr[q]
-        for q in BRAS: u=(i/m)**1.; v[q]=v0[q]+(g[q]-v0[q])*u*u*(3-2*u)
+        for q in BRAS:
+            u=(i/m)**1.; v[q]=v0[q]+(g[q]-v0[q])*u*u*(3-2*u)
         for q,x in d.items(): v[q]+=x
         if quoi=='PARE' and i==m-1:
             for q in PISTES:
@@ -33,21 +35,23 @@ def cles(c,tc,quoi,dur=None):
     return dur,T,K+[g]
 def choc(c,tc,quoi,dur=None,bo=None):
     dur,T,K=cles(c,tc,quoi,dur); F={q:piste([(t,v[q]) for t,v in zip(T,K)]) for q in PISTES}; b=BO.get('%s_%s'%(quoi,c.nom),[{},{}]) if bo is None else bo
-    return dur,lambda t:{q:float(f(min(max(t,0),dur)))+b[0].get(q,0)*w1(t,dur)+b[1].get(q,0)*w2(t,dur) for q,f in F.items()}
-ITS=20000
+    tau=ELAN.get((quoi,c.nom)); e0,e1=(c.v(tc-.003),c.v(tc+.003)) if tau else (None,None); vit={q:(e1[q]-e0[q])/.006 if tau else 0. for q in PISTES}
+    el=lambda t: t*(1-t/tau)**2 if tau and 0<t<tau else 0.
+    return dur,lambda t:{q:float(f(min(max(t,0),dur)))+vit[q]*el(t)+b[0].get(q,0)*w1(t,dur)+b[1].get(q,0)*w2(t,dur) for q,f in F.items()}
+ITS=50000
 TC=(.37,.40,.43,.455,.48,.505,.53,.56)
 def go(a):
     import trans8 as TR; from bras7 import Lb,a_,ptr,KB; import ctypes as Ct
     quoi,n=a; c=TR.L[n]; P=object.__new__(TR.Prob); ln=[];ba=[];w=[];ch=[];sh=[];bm=[]
     for tc in TC:
         for dur in((None,) if quoi=='BLOQUE' else (None,.55)):
-            d,f=choc(c,tc,quoi,dur,[{},{}]); N=int(round(d*60)); ln.append(N+1)
-            for j in range(N+1):
-                t=j*d/N; v=f(t); ba+=[v[q] for q in TR.V9]; w+=[w1(t,d),w2(t,d)]; M_=rot(v['ca'],v['cb'],v['cc']); r=Matrix.Translation((v['bx'],v['by'],v['bz']))@M_; ch+=[M_[i][k] for i in range(3) for k in range(3)]; sh+=list((r@Matrix.Translation((.8125,1.3125,0))).translation); F=fkea(pose(v))
+            d,f=choc(c,tc,quoi,dur,[{},{}]); N=int(round(d*60)); ln.append(N+4)
+            for j in range(-3,N+1):   # trois images du coup avant le choc : la réaction doit partir de sa vitesse
+                t=j*d/N; v=f(t) if j>=0 else c.v(tc+j/60); ba+=[v[q] for q in TR.V9]; w+=[w1(t,d),w2(t,d)] if j>=0 else [0.,0.]; M_=rot(v['ca'],v['cb'],v['cc']); r=Matrix.Translation((v['bx'],v['by'],v['bz']))@M_; ch+=[M_[i][k] for i in range(3) for k in range(3)]; sh+=list((r@Matrix.Translation((.8125,1.3125,0))).translation); F=fkea(pose(v))
                 for k in KB: m=F[k]; bm+=[m[i][k2] for i in range(3) for k2 in range(3)]+list(m.translation)
     P.arr=[a_(x) for x in(ba,w,ch,sh,bm,[[BOX[k][j]/2 for j in range(3)] for k in KB])]; P.ln=np.array(ln,np.int32); p=TR.RR(); p.nc=len(ln); p.nb=len(KB); p.nx=18; p.len=P.ln.ctypes.data_as(Ct.POINTER(Ct.c_int)); p.base,p.w,p.chest,p.sh,p.boxm,p.boxh=[ptr(x) for x in P.arr]
     for i in range(9): p.GI[i]=GI[i//3][i%3]
-    p.ech=ptr(TR.ECH); p.limp=28; p.cy=.12; P.p=p; z=np.zeros(18); c0=P.ev(z); R=[P.ch(z,ITS,sd) for sd in range(1,6)]; b=min(R,key=lambda r:r[0]); return quoi,n,round(c0[0],1),c0[1].round(1).tolist(),round(b[0],2),b[2].round(2).tolist(),[{q:round(float(x),3) for q,x in zip(TR.V9,b[1][o:o+9])} for o in(0,9)]
+    p.ech=ptr(TR.ECH); p.limp=28; p.cy=.12; P.p=p; z=np.zeros(18); c0=P.ev(z); R=[P.ch(z,ITS,sd) for sd in range(1,9)]; b=min(R,key=lambda r:r[0]); return quoi,n,round(c0[0],1),c0[1].round(1).tolist(),round(b[0],2),b[2].round(2).tolist(),[{q:round(float(x),3) for q,x in zip(TR.V9,b[1][o:o+9])} for o in(0,9)]
 if __name__=='__main__':
     import sys; from multiprocessing import Pool
     if 'opt' in sys.argv:

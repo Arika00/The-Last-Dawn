@@ -146,3 +146,13 @@ Auto-critique du premier : 74/100. Il ressemblait au coup du haut, s'arrêtait e
 - Calcul : `bras.c` impose le coude haut entre 0,25 et 0,36 s puis le resserre ; `reach.py` donne portée, angle et creux de vitesse.
 - Restes : gauche puis droite avec le bouclier, il entre de 0,12 stud dans le buste pendant 12 images ; coup paré, un à-coup de 25° à la main à l'instant du choc.
 - Retour en arrière : `ServerStorage.Sauvegardes.avant_coup_droit_v2_20270102`.
+
+## Coup droit, troisième passe (02/01/2027, nuit)
+
+- Armé : la lame ne s'arrête plus avant de frapper. Creux de vitesse de la pointe : 22 studs/s (7 au premier dessin, 14 au deuxième).
+- Pieds (`CorpsPropre`, bloc « 2 bis ») : pendant la fente, le pied droit reste planté dans le sol, puis il fait un vrai pas de 0,24 s pour rejoindre la garde. Le pied gauche se pose où il doit finir : 0,05 stud d'écart entre la pose et la fin.
+- Enchaînements vers la droite : le raccord entre dans le geste à 0,20 s au lieu de 0,28 s (`ARMES` dans `EpeeCourteRaccords`, `IN` dans `pass_cc.py`). L'avant-bras ne se retourne plus.
+- Coup paré ou bloqué (`ELAN` dans `EpeeCourteCle.choc`) : la vitesse du geste s'éteint sur 0,13 s (0,085 s bloqué) au lieu de tomber à zéro d'un coup. Réaction courte : le rebond garde son temps, c'est le retour qui raccourcit.
+- Mesures en jeu, changement de vitesse par image : coup seul 11° ; main au moment du parer 10 à 19° (29° avant le dernier réglage), à l'image du choc seulement ; jambes 5 à 9°. Poignet 45° au plus, atteint au parer.
+- Portée : touche à tout coup jusqu'à 5,2 studs, une fois sur deux à 5,3, rate à 5,5. Dégâts (12,2) et durée inchangés.
+- Reste : cheville droite à 58-62° quelques images après un parer ou au troisième coup droit d'affilée ; coups GAUCHE et HAUT pas encore repris, leur pied arrière glisse toujours.

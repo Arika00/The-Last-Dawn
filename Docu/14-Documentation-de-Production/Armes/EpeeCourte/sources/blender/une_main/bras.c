@@ -23,7 +23,7 @@ static D ev1(int n,const D*t,const D*y,D x){D o[1];/* valeur à x */ D h[MK],d[M
  for(i=0;i<n-2&&x>t[i+1];i++);D u=(x-t[i])/h[i],u2=u*u,u3=u2*u;o[0]=(2*u3-3*u2+1)*y[i]+(u3-2*u2+u)*h[i]*s[i]+(3*u2-2*u3)*y[i+1]+(u3-u2)*h[i]*s[i+1];return o[0];}
 // variables : 4 pistes absolues (cr ce pr ro) avec bouts fixés + 5 écarts (px py pz psi th) nuls aux bouts, toutes aux temps T[0..nt-1] (0 et dur compris)
 #define NV 9
-typedef struct{int N,nt,nb;D dt;const D*T;int nk[5];const D*kt[5];const D*ky[5];const D*chest;const D*sh;const D*boxm;const D*boxh;D t0,t1,tc;D GI[9];const D*lim;D wbord;D cy,cx;D e0,e1,ey;}P;
+typedef struct{int N,nt,nb;D dt;const D*T;int nk[5];const D*kt[5];const D*ky[5];const D*chest;const D*sh;const D*boxm;const D*boxh;D t0,t1,tc;D GI[9];const D*lim;D wbord;D cy,cx;D e0,e1,ey;D vm;}P;
 static D cout(const P*p,const D*x,D*det){int N=p->N;static __thread D tr[NV][400];static __thread M RS[400],RE[400],RW[400],EP[400];static __thread V tipv[400],Q[400];D s=0,pmax=0,emax=0,cmax=0;
  for(int k=0;k<4;k++)pchip(p->nt,p->T,x+k*p->nt,N,p->dt,tr[k]);
  for(int k=0;k<5;k++){D y[MK];int n=p->nk[k];for(int i=0;i<n;i++){y[i]=p->ky[k][i]+ev1(p->nt,p->T,x+(4+k)*p->nt,p->kt[k][i]);}pchip(n,p->kt[k],y,N,p->dt,tr[4+k]);}
@@ -41,6 +41,7 @@ static D cout(const P*p,const D*x,D*det){int N=p->N;static __thread D tr[NV][400
  D g[3]={0,0,0};D lv[3]={26,26,18};for(int i=1;i<N;i++){D e[3]={angr(&RS[i-1],&RS[i]),angr(&RE[i-1],&RE[i]),angr(&RW[i-1],&RW[i])};for(int j=0;j<3;j++){if(e[j]>lv[j])s+=.03*(e[j]-lv[j]);if(i>1){D k=fabs(e[j]-g[j]);if(k>6)s+=.05*(k-6);}g[j]=e[j];}}
  for(int i=1;i<N-1;i++){D t=i*p->dt;if(t<p->t0||t>p->t1)continue;V w=sub(tipv[i+1],tipv[i-1]);V dl=v3(EP[i].m[1],EP[i].m[4],EP[i].m[7]);w=sub(w,mul(dl,dot(w,dl)));V xx=v3(EP[i].m[0],EP[i].m[3],EP[i].m[6]);D c=fabs(dot(nor(w),xx));if(c>1)c=1;D a=acos(c)*57.29577951;if(a>10)s+=.05*(a-10);if(a>emax)emax=a;}
  for(int i=2;i<N;i++){D k=fabs(tr[3][i]-2*tr[3][i-1]+tr[3][i-2]);if(k>4)s+=.03*(k-4);}
+ if(p->vm>0)for(int i=4;i<N-1;i++){D t=i*p->dt;if(t>.40)break;V w=sub(tipv[i+1],tipv[i-1]);D v=len(w)/(2*p->dt),m=t<.10?p->vm*.6:p->vm;if(v<m)s+=.09*(m-v);}
  for(int k=4;k<NV;k++)for(int i=0;i<p->nt;i++)s+=fabs(x[k*p->nt+i])*(k<7?.7:.012);
  if(det){det[0]=pmax;det[1]=emax;det[2]=cmax;}return s;}
 static unsigned long long sd;static D rnd(void){sd^=sd<<13;sd^=sd>>7;sd^=sd<<17;return (sd>>11)*(1.0/9007199254740992.0);}static D gs(void){return sqrt(-2*log(rnd()+1e-300))*cos(6.283185307*rnd());}
@@ -64,7 +65,7 @@ static D coutr(const R*p,const D*x,D*det){D s=0,pm=0,jm=0,cm=0;M gi;memcpy(gi.m,
    D ly=.5*(sh.y+wr.y)+p->cy;if(el.y>ly)s+=1.2*(el.y-ly);D bas=g0.y+2.5*dl.y+3;if(bas<.35)s+=6*(.35-bas);
    V pts[10];int np=0;D ys[6]={.45,.8,1.2,1.6,2.0,2.5};for(int j=0;j<6;j++)pts[np++]=add(g0,mul(dl,ys[j]));pts[np++]=add(wr,mul(fu,-.05));pts[np++]=add(wr,mul(fu,-.5));pts[np++]=add(wr,mul(fu,-.95));pts[np++]=hc;
    for(int k=0;k<p->nb;k++){const D*m=p->boxm+12*(p->nb*f+k),*hh=p->boxh+3*k;D best=-9;for(int j=0;j<np;j++){if(j>=6&&k>2)break;V r_=v3(pts[j].x-m[9],pts[j].y-m[10],pts[j].z-m[11]);M mr;memcpy(mr.m,m,sizeof mr.m);V l=apt(&mr,r_);D mg=j>=6?.15:.04;D g=fmin(fmin(hh[0]+mg-fabs(l.x),hh[1]+mg-fabs(l.y)),hh[2]+mg-fabs(l.z));if(j==8&&k==1)g-=.03;if(g>best)best=g;}if(best>0){s+=12*best;if(best-.04>cm)cm=best-.04;}}}
-  D g[3]={0,0,0};for(int i=1;i<N;i++){D e[3]={angr(&RS[i-1],&RS[i]),angr(&RE[i-1],&RE[i]),angr(&RW[i-1],&RW[i])};D lv[3]={22,22,18};for(int j=0;j<3;j++){if(e[j]>lv[j])s+=.04*(e[j]-lv[j]);if(i>1){D k=fabs(e[j]-g[j]);if(k>5)s+=.06*(k-5);if(k>jm)jm=k;}g[j]=e[j];}}
+  D g[3]={0,0,0};for(int i=1;i<N;i++){D e[3]={angr(&RS[i-1],&RS[i]),angr(&RE[i-1],&RE[i]),angr(&RW[i-1],&RW[i])};D lv[3]={22,22,18};for(int j=0;j<3;j++){if(e[j]>lv[j])s+=.04*(e[j]-lv[j]);if(i>1){D k=fabs(e[j]-g[j]);if(k>5)s+=.06*(k-5);if(k>14)s+=.30*(k-14);if(k>jm)jm=k;}if(e[j]>32)s+=.2*(e[j]-32);g[j]=e[j];}}
  }
  for(int k=0;k<p->nx;k++)s+=.02*fabs(x[k]/p->ech[k%9])*p->nc*.3;if(det){det[0]=pm;det[1]=jm;det[2]=cm;}return s;}
 D evr(R*p,D*x,D*det){return coutr(p,x,det);}
