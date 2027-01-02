@@ -110,3 +110,15 @@ Reprise de zéro le 28/12, une étape à la fois. Référence : le Centurion de 
 - Accroupi : descendre, avancer, côté, reculer, se relever. Au demi-tour accroupi, un pied passait devant l'autre (écart 0,18) ; 0,49 maintenant.
 - Outil commun à toutes les armes : `../_Commun/README.md`.
 - Restes : coup de pied, genou plié à 150° et cheville à 90° ; deux clics, cou à 79°.
+
+## Coup droit refait (02/01/2027)
+
+- Avant : le bras montait tout droit, lame haute et loin du corps, buste presque vertical à l'impact.
+- Référence relue image par image (vidéo `89djK-UJUHU`, 104,0 à 105,3 s) : le Centurion descend d'abord la main à la hanche et se tasse, la lame remonte contre l'épaule, le coude part devant, puis tout le buste se jette dans la taille.
+- Maintenant (`planche_droite.jpg`) : main à la hanche et buste fermé (0,06 à 0,16 s), lame couchée derrière l'épaule (0,36 s), contact à 0,45 s buste penché de 30 à 35°, lame à plat vers la gauche, bras gauche jeté en arrière pour l'équilibre, courte tenue, retour en garde.
+- Ordre des départs : bassin 0,37 s, buste 0,39, main 0,42, pointe 0,43. La pointe est la plus rapide au contact (105 studs/s ; 81 avant).
+- Calcul : poignet 27° au plus, tranchant à moins de 10° de la trajectoire de 0,38 à 0,50 s, à-coup 7° par image, aucun contact lame ou main contre le corps.
+- Recalculés : enchaînements, retours, bras du bouclier, coup bloqué et paré qui concernent la droite (`suite_droit.py`, `bgd.py`). Gauche, haut, estoc et E inchangés.
+- Durée, dégâts et fenêtre de frappe non modifiés.
+- Reste connu : gauche puis droite avec le bouclier, le bord du bouclier entre de 0,17 stud dans la cuisse gauche pendant deux ou trois images.
+- **Mise en jeu et essais dans Studio : à faire** (ordinateur non joignable au moment de l'envoi).

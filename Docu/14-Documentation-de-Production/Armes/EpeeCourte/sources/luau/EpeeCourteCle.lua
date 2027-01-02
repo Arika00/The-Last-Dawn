@@ -265,18 +265,21 @@ end
 -- ===== COUP ARRÊTÉ : la réaction part de la pose vraiment affichée. BLOQUE : la lame bute, rebondit, revient. PARE : la lame est chassée, le corps est emporté, le pied droit rattrape =====
 local ARME = { cr = true, ce = true, pr = true, ro = true, ux = true, uy = true, uz = true, us = true, ut = true, uw = true }
 local SUIVI = { "px", "py", "pz", "th", "psi", "ro", "cc", "bc", "ca" } -- pris un peu en arrière sur le geste : la lame repart d'où elle vient
+local RECUL = { BLOQUE_DROITE = .032, PARE_DROITE = .022 } -- 02/01 : le coup droit est plus vif, il revient moins loin en arrière et le bras gauche suit le buste
+local BRAS_G = { "gx", "gy", "gz", "cl", "ci" }
 function M.choc(v0, nom, tc, quoi, dur, vers) -- vers : garde (ou REPOS) où la lame revient
 	local S = DC[quoi]
 	local E = S and S[nom]
-	if not E or nom == "HAUT" and tc < .42 then return end -- haut tout juste parti : l'avant-bras est encore à la verticale, rebond commun
+	if not E or nom ~= "GAUCHE" and tc < .42 then return end -- haut ou droite tout juste partis : l'avant-bras est encore à la verticale, rebond commun
 	dur = dur or S.dur
-	local k, vr, g, m = dur / S.dur, clip(nom).v(math.max(tc - S.rec, 0)), table.clone(G[vers]), #E
+	local rec = RECUL[quoi .. "_" .. nom]
+	local k, vr, g, m = dur / S.dur, clip(nom).v(math.max(tc - (rec or S.rec), 0)), table.clone(G[vers]), #E
 	vr.ro += 360 * math.round((v0.ro - vr.ro) / 360)
 	g.ro += 360 * math.round((v0.ro - g.ro) / 360)
 	local T, C = { 0 }, { v0 }
 	for i, d in ipairs(E) do
 		local v = table.clone(v0)
-		if i > 1 then for _, q in ipairs(SUIVI) do v[q] = vr[q] end end
+		if i > 1 then for _, q in ipairs(SUIVI) do v[q] = vr[q] end if rec then for _, q in ipairs(BRAS_G) do v[q] = vr[q] end end end
 		local u = doux((i - 1) / m)
 		for q in pairs(ARME) do v[q] = v0[q] + (g[q] - v0[q]) * u end
 		for q, x in pairs(d) do v[q] += x end
