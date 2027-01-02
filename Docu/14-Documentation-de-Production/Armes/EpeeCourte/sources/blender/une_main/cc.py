@@ -106,10 +106,12 @@ def poses(c): return [c.pose(min(i/60,c.dur)) for i in range(int(round(c.dur*60)
 # ---------------- GARDES ET TENUES ----------------
 PIEDS=dict(lx=-.54,lz=-.74,ll=-6,rx=.60,rz=.56,rl=-48)   # 28/12 : mêmes appuis que la posture de repos : en garde, aucun pied ne bouge
 # 28/12 : gardes à une main dessinées à partir de la posture validée (EpeePosture)
-_C=dict(bx=.02,by=-.40,bz=-.02,ba=-5,bc=-24,na=-4)
-G={'DROITE':garde(**_C,ca=-9,cb=2.5,cc=-34,nc=-2,px=1.54,py=.42,pz=-.72,th=58,psi=-47,cr=.4,ce=0,gx=-1.0,gy=.72,gz=-1.10,cl=-.9,ci=.3,**PIEDS),   # 28/12 soir : main haute, lame ouverte à droite : se lit d'un coup d'oeil, distincte du repos
-   'GAUCHE':garde(**_C,ca=-12,cb=-1,cc=-4,nc=1,px=-.15,py=-.02,pz=-1.31,th=42,psi=20,cr=.70,ce=.22,gx=-.98,gy=.36,gz=-.62,cl=-.2,ci=.2,**PIEDS),
-   'HAUT':garde(**_C,ca=-9,cb=1,cc=-24,nc=-1,px=.80,py=.74,pz=-1.11,th=84,psi=-4,cr=.38,gx=-.94,gy=.88,gz=-1.12,cl=-1.0,ci=.3,**PIEDS)}
+# 02/01/2027 : gardes refaites d'après les images du Centurion (vidéo 89djK-UJUHU : 40,0 / 68,0 droite ; 120,5 / 121,0 gauche ; 57,0 / 80,7 haut) : coudes rentrés, poing gauche
+# haut devant l'épaule comme un boxeur, main de l'épée près du corps ; c'est l'épaule qui s'avance et la lame qui change d'angle. Bassin et pieds inchangés.
+_C=dict(bx=.02,by=-.40,bz=-.02,ba=-5,bc=-24)
+G={'DROITE':garde(**_C,ca=-14,cb=3,cc=-38,na=-6,nc=-2,px=1.393,py=0.064,pz=-0.735,th=46.811,psi=-17.06,cr=0.555,ce=0.406,gx=-1.16,gy=1.3,gz=-1.02,cl=-1.5,ci=0.5,**PIEDS),
+   'GAUCHE':garde(**_C,ca=-14,cb=-3,cc=20,na=-6,nc=3,px=-0.101,py=0.101,pz=-1.454,th=43.573,psi=32.814,cr=0.458,ce=0.324,gx=-0.92,gy=1.12,gz=-0.92,cl=-1.5,ci=0.5,**PIEDS),
+   'HAUT':garde(**_C,ca=-11,cb=2,cc=-30,na=-6,nc=-1,px=0.986,py=1.544,pz=-0.953,th=123.965,psi=-12.724,cr=0.373,ce=0.803,gx=-1.1,gy=1.24,gz=-1.08,cl=-1.5,ci=0.5,**PIEDS)}
 # posture de repos : p6.py, variante 1
 G['REPOS']=garde(bx=.02,by=-.37,bz=-.03,ba=-5,bc=-24,ca=-10,cb=2.5,cc=-30,na=-4,nc=-2,px=1.22,py=-.40,pz=-.50,th=40,psi=-4,cr=.1,gx=-1.019,gy=.955,gz=-1.118,cl=-1.1,ci=.3,**PIEDS)
 PR=dict(lx=-.46,lz=-.40,ll=-4,rx=.46,rz=.36,rl=-36)

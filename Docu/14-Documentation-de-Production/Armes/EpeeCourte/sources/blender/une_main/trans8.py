@@ -3,8 +3,8 @@ import sys, json, ctypes as Ct
 from pass_cc import *
 from bras7 import Lb, Dp, a_, ptr, KB
 for k,v in json.load(open('bosses.json')): BOSSE[tuple(k)]=v
-D3=('DROITE','GAUCHE','HAUT'); L={c.nom:c for c in(droite(),gauche(),haut(),milieu(),imparable(),saut(),dos())}; RET.update(SAUT=.3,DOS=.3); Z={k:0. for k in PISTES}
-FINC=dict(ESTOC=.965,IMPARABLE=1.49,SAUT=.86,DOS=.98); PSP=dict(ESTOC=(.56,.59,.62,.70,.80,.90,.94),IMPARABLE=(1.06,1.16,1.28,1.38),SAUT=(.74,.80,.84),DOS=(.76,.86,.95)); PGA=dict(DROITE=(.56,.62,.70,.78),GAUCHE=(.56,.62,.70,.78),HAUT=(.56,.62,.70,.78),ESTOC=(.60,.68),IMPARABLE=(1.13,))
+D3=('DROITE','GAUCHE','HAUT'); L={c.nom:c for c in(droite(),gauche(),haut(),milieu(),imparable(),saut(),dos(),technique())}; RET.update(SAUT=.3,DOS=.3); Z={k:0. for k in PISTES}
+FINC=dict(ESTOC=.965,E=1.24,IMPARABLE=1.49,SAUT=.86,DOS=.98); PSP=dict(ESTOC=(.56,.59,.62,.70,.80,.90,.94),E=(.92,.98,1.04,1.10),IMPARABLE=(1.06,1.16,1.28,1.38),SAUT=(.74,.80,.84),DOS=(.76,.86,.95)); PGA=dict(DROITE=(.56,.62,.70,.78),GAUCHE=(.56,.62,.70,.78),HAUT=(.56,.62,.70,.78),ESTOC=(.60,.68),IMPARABLE=(1.13,),E=(.94,1.0))
 V9=['cr','ce','pr','ro','px','py','pz','psi','th']; ECH=a_([.6,.5,8,20,.25,.25,.3,18,15])
 class RR(Ct.Structure): _fields_=[('nc',Ct.c_int),('nb',Ct.c_int),('nx',Ct.c_int),('len',Ct.POINTER(Ct.c_int)),('base',Dp),('w',Dp),('chest',Dp),('sh',Dp),('boxm',Dp),('boxh',Dp),('GI',Ct.c_double*9),('ech',Dp),('limp',Ct.c_double),('cy',Ct.c_double)]
 Lb.evr.restype=Lb.cherr.restype=Ct.c_double; Lb.cherr.argtypes=[Ct.POINTER(RR),Dp,Ct.c_int,Ct.c_ulonglong,Dp]; Lb.evr.argtypes=[Ct.POINTER(RR),Dp,Dp]
@@ -52,7 +52,7 @@ def go(k):
         r=P.ch(P.x0() if sd%2 else z,int(24000 if P.deux else 16000),sd+1)
         if r[0]<best[0]: best=r
     return k,P.deux,round(c0,1),d0.round(1).tolist(),round(best[0],2),best[2].round(2).tolist(),best[1].round(3).tolist()
-N6=(*D3,'ESTOC','IMPARABLE'); PAIRES=[(a,b) for a in(*D3,'IMPARABLE','ESTOC') for b in('REPOS',*('GARDE_'+g for g in D3))]+[('REPOS',b) for b in N6]+[(a,b) for a in D3 for b in N6]+[(a,b) for a in PSP for b in D3]
+N6=(*D3,'ESTOC','IMPARABLE','E'); PAIRES=[(a,b) for a in(*D3,'IMPARABLE','ESTOC','E') for b in('REPOS',*('GARDE_'+g for g in D3))]+[('REPOS',b) for b in N6]+[(a,b) for a in D3 for b in N6]+[(a,b) for a in PSP for b in D3]
 def boucle(tours=2):
     from multiprocessing import Pool; import time
     for t in range(tours):

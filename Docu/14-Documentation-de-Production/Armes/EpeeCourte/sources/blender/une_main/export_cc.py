@@ -4,7 +4,7 @@ orig=Clip.__init__; rec={}
 def init(s,nom,dur,g0,g1=None,coupe=None,lam=2.0e-6,**p): orig(s,nom,dur,g0,g1,coupe,lam,**p); rec[nom]=(s,p)
 Clip.__init__=init
 import gestes_cc as ge, rel_cc as rl, axes_cc as ax
-for f in(ge.droite,ge.gauche,ge.haut,ge.milieu,ge.imparable,ge.saut,ge.dos): f()
+for f in(ge.droite,ge.gauche,ge.haut,ge.milieu,ge.technique,ge.imparable,ge.saut,ge.dos): f()
 def n(x): s=('%.3f'%x).rstrip('0').rstrip('.'); s=s.replace('-0.','-.'); s=s[1:] if s.startswith('0.') else s; return '0' if s in('','-0','-') else s
 def tab(v): return '{'+','.join('%s=%s'%(k,n(x)) for k,x in v.items() if n(x)!='0')+'}'
 O=["-- Épée courte façon Centurion : courbes des gestes dessinés dans Blender (coups_cc.py, gestes_cc.py, pass_cc.py). Temps en s, valeur ; g = valeur de la garde. Exporté par export_cc.py, ne pas modifier à la main.","local g = 1e9","return { gardes = {"]
