@@ -99,3 +99,14 @@ Reprise de zéro le 28/12, une étape à la fois. Référence : le Centurion de 
 - Calcul : poignet 27° au plus en garde ; coup encaissé en garde haute et esquive à droite, jusqu'à 59° un court instant.
 - Restes : ces deux poignets ; E avec le bouclier.
 - Retour en arrière : `ServerStorage.Sauvegardes.avant_E_et_gardes_20270102`.
+
+## Coude gauche, buste et déplacements (02/01/2027)
+
+- Estoc : le bras gauche pendait, tendu, pendant la frappe. Il pointe maintenant l'adversaire à l'armement, puis le coude tire en arrière, poing à la hanche (`estoc_avant.jpg`, `estoc_apres.jpg`, `planche_estoc.jpg`). À-coup du bras gauche : 5,9° au lieu de 12 pour le premier dessin (`estopt.py`).
+- Pas en garde : le coude était figé (109 à 116°). Il s'ouvre et se referme avec les pas (90 à 125°), `planche_pas_garde.jpg`.
+- Marche épée en main : le bras libre balance depuis l'épaule.
+- Buste : en pas de côté à droite il se détournait à -63° ; il reste entre -47 et -35 (garde : -37). Jusqu'à -55 sur les inversions rapides.
+- Pas en garde, huit directions et inversions : les pieds ne se croisent jamais (écart 0,60 au moins), glisse médiane 0,1 à 0,4 stud/s.
+- Accroupi : descendre, avancer, côté, reculer, se relever. Au demi-tour accroupi, un pied passait devant l'autre (écart 0,18) ; 0,49 maintenant.
+- Outil commun à toutes les armes : `../_Commun/README.md`.
+- Restes : coup de pied, genou plié à 150° et cheville à 90° ; deux clics, cou à 79°.

@@ -57,6 +57,13 @@ def gauche():   # le tranchant se tourne un peu plus tôt vers la coupe (ro.py) 
     c=_g0()
     if BRUT[0]: return c
     c.p['ro']=[(t,{.35:-108,.40:-85,.45:-12,.5:11}.get(round(t,2),v)) for t,v in c.p['ro']]; c.f['ro']=piste(c.p['ro']); return c
+_m0=milieu
+def milieu():   # 02/01/2027 : bras gauche de l'estoc redessiné : il pointe l'adversaire à l'armement, puis le coude tire en arrière, poing à la hanche (il pendait, tendu) ; lissé par estopt.py
+    X=_j.load(open('/home/claude/ep2/estoc_gauche.json')); o=Clip.__init__
+    def init(s,n,d,g0,g1=None,coupe=None,lam=2.0e-6,**p): o(s,n,d,g0,g1,coupe,lam,**{**p,**{k:[(0,None)]+[tuple(x) for x in v] for k,v in X.items()}})
+    Clip.__init__=init
+    try: return _m0()
+    finally: Clip.__init__=o
 import coups9 as _c7   # refonte du 27/12 : trois coups redessinés (coups7.py)
 droite=lambda:_c7.coup('DROITE')
 gauche=lambda:_c7.coup('GAUCHE')
